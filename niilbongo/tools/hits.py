@@ -272,6 +272,13 @@ family("Listeners' Drums", 'Myth', dict(TALE, seed=(531, 532, 533, 534), hz=(72,
 family('Deep Voices', 'Myth', dict(HELD, seed=541, hz=146.8324, crack=-17, smack=-9, thump=-3, stage=-9, own=-4, ownT=3.6), dict(MYTH, tuned=1, voices=16, voice=8, cents=85, attack=0.022, hold=.2, ring=0.6, shut=2.5, open=26, opens=.035, closes=.5, q=.7, mouth1=680, gain1=5, mouth2=1120, gain2=5, push=9, crook=.12, haze=0.03, hazeHz=14, flutter=43, depth=0.25, uneven=1.5, scoop=-5, scoopT=0.06, dive=6, diveT=.35, bottom=90,
     air=0, airUp=.03, airLow=-12, air1=900, air2=1500, airQ=.9, airT=.55, hiss=-5, hiss1=3000, hiss2=3600, width=.8, sub=-15, subT=1.3, subHold=.18), pads=('',))
 
+# two more low ones and a second horn, so that the Watch Horn need not carry every groove (the owner, 2026-12-26: "Lets do all 3")
+OF = {f[0]: f for f in FAMILIES}
+family('Dark Horn', 'Myth', dict(HELD, seed=551, hz=73.41619, stage=-9, own=-3, ownT=4.5, smack=-9, thump=-6), dict(MYTH, tuned=1, voices=4, voice=8, cents=5, attack=.06, hold=.9, ring=1.1, shut=2.6, open=18, opens=.12, closes=1.1, q=1.1, mouth1=250, gain1=3, mouth2=640, gain2=4, push=12, crook=.4, buzz=.8, haze=.004, hazeHz=9, flutter=26, depth=.25, uneven=1.8, scoop=-5, scoopT=.09, dive=1.2, diveT=.7,
+    air=-14, airUp=.08, airLow=-16, air1=300, air2=700, airT=1.6, width=.75, sub=-10, subT=2, subHold=.8, bottom=60), pads=('',))
+family('Tower Bell', 'Bell', dict(OF['Bell and Sub'][2], seed=561, hz=73.41619, crack=-12, smack=-5, smackMs=95, thump=-2, thumpT=.36, own=-4, press=3, hot=2.5), dict(OF['Bell and Sub'][3], bell=-13.5, bright=4.8, ring=9, beat=.8, octave=-9, cents=2.2, clank=-8, sub=-13, sub2=-16, subT=2.6, subHold=.3, drive=.08, drum=-6, knock=3), pads=('',))
+family('Giant Gong', 'Gong', dict(OF['Tam-Tam'][2], seed=(571, 572), hz=(50, 70), size=(.55, .75), crack=-18, smack=(-2, -1), smackMs=(210, 175), land=(4, 2.5), thump=-2, wallT=(5, 4.4), own=-6, ownT=(4.2, 3.6)), dict(OF['Tam-Tam'][3], plate=(.36, .52), low=-9, lowT=1.5, wash=14.5, weight=7, high=(-7, -5), bloom=(1.9, 1.45), dip=1.1, metal=3, metalT=(.9, .75), airT=(.85, .72), boom=(3, 1.5), boomT=(3, 2.4), boomFast=(1.9, 1.5), rise=(.012, .009)), pads=('Low', 'High'))
+
 HERE = os.path.dirname(os.path.abspath(__file__)); ENGINE = os.path.join(HERE, '..', 'engine')
 LEVELS = os.path.join(HERE, 'hit_levels.txt') # one line a pad, strength and note: name | velocity | note | top peak over out body, as dev/hitlevels.sh wrote them
 def levels(): # name -> note -> strength -> the five numbers

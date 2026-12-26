@@ -826,12 +826,13 @@ KITS.append(("Cinematic Synthetic", 3, {}, sum([
     hitFamily("Riser", "Riser", (1, 1, -1.5, -1.7), "tone", ("1 Bar", "2 Bars", "4 Bars", "8 Bars"), group=1), hitFamily("Downlifter", "Downlifter", (-1.3, -3.2, -4.2, -4.7), names=BEATS), hitFamily("Whoosh-By", "Whoosh-By", (-1.9, -4.5, -4.6, 1), names=BEATS),
     hitFamily("Reverse Suck", "Reverse Suck", (-.1, -3.1, 1, 1), names=BEATS)], [])))
 # 27 Cinematic Fantasy (1.3.0; the owner: "I want some iconic hits", out of old tales): halls, forges, beasts, fire, ice, a horn, an organ, voices.
+# Two horns, an organ and a bell, light and a gong share a row of four pads: the low sounds need company (the owner, 2026-12-26).
 # A Stormwall and Ten Heartbeats lead up to their blow for a number of the song's beats, as a riser does.
 AHEAD = BEATS[::-1]
 KITS.append(("Cinematic Fantasy", 3, {}, sum([
     hitFamily("Drums in the Deep", "Drums in the Deep", (1, -1, -1.1, -0.2)), hitFamily("Fire Demon", "Fire Demon", (-0.2, -2.8, -3.4, -3.5)), hitFamily("War Forge", "War Forge", (0.5, -1.8, -2.5, -0.8)), hitFamily("The Lure", "The Lure", (-3.4, -6.5, -7.3, -8.1)),
     hitFamily("Wraith Scream", "Wraith Scream", (-7, -8.3, -9.2, -10.3)), hitFamily("Dragon Wings", "Dragon Wings", (-2.3, -3.4, -3.3, -3.3)), hitFamily("Dragon Fire", "Dragon Fire", (-3.2, -4.4, -6.8, -7.1), names=("Hot Long", "Hot Short", "Cold Long", "Cold Short")), hitFamily("Ice Walker", "Ice Walker", -7.8, "tone"),
-    hitFamily("Watch Horn", "Watch Horn", -5.8, "tone"), hitFamily("Fateful Organ", "Fateful Organ", -4.7, "tone"), hitFamily("Stormwall", "Stormwall", (1, 1, -0.7, -1.8), names=AHEAD), hitFamily("Crashing Light", "Crashing Light", -5.0, "tone"),
+    hitFamily("Watch Horn", "Watch Horn", -5.8, "tone")[:2], hitFamily("Dark Horn", "Dark Horn", -5.4, "tone")[:2], hitFamily("Fateful Organ", "Fateful Organ", -4.7, "tone")[:2], hitFamily("Tower Bell", "Tower Bell", -2.8, "tone")[:2], hitFamily("Stormwall", "Stormwall", (1, 1, -0.7, -1.8), names=AHEAD), hitFamily("Crashing Light", "Crashing Light", -5.0, "tone")[:2], hitFamily("Giant Gong", "Giant Gong", (-.4, 0), names=("Low", "High")),
     hitFamily("Ten Heartbeats", "Ten Heartbeats", (0.2, -1.5, -5.6, -5.4), names=AHEAD), hitFamily("Stone Giant", "Stone Giant", (-0.9, -2.9, -4, -4)), hitFamily("Listeners' Drums", "Listeners' Drums", (1, 1, 1, 1), names=("Low", "Mid", "High", "Shell")), hitFamily("Deep Voices", "Deep Voices", -5.0, "tone")], [])))
 
 # ---------------------------------------------------------------- writing

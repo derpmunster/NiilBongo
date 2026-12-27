@@ -24,7 +24,7 @@ inline float chipVolume(float since, float length) { return since >= length ? 0.
 // How many semitones over Tune the sound is in a frame. slide and slideTime: Pitch and Pitch time
 inline float chipPitch(int way, int frame, int each, float slide, float slideTime, uint32_t seed) {
     const float left = std::exp(-frame * kChipFrame / std::max(slideTime, .001f)); const int n = frame / each;
-    static constexpr int climb[] = {0, 4, 7, 12, 16, 19, 24}, major[] = {0, 4, 7}, minor[] = {0, 3, 7};
+    static constexpr int climb[] = {0, 4, 7, 12, 16, 19, 24}, major[] = {0, 4, 7}, minor[] = {0, 3, 7}, scale[] = {0, 3, 5, 7, 10};
     switch (way) {
         case ChipRise: return slide * (1 - left);
         case ChipOctave: return slide * left + 12.f * (n & 1);
@@ -33,9 +33,9 @@ inline float chipPitch(int way, int frame, int each, float slide, float slideTim
         case ChipMinor: return slide * left + minor[n % 3];
         case ChipClimb: return (float)climb[std::min(n, 6)];
         case ChipTumble: return (float)climb[6 - std::min(n, 6)];
-        case ChipTwo: return n ? 9.f : 0.f;
+        case ChipTwo: return n ? 7.f : 0.f;
         case ChipSiren: return slide * (.5f - .5f * std::cos(6.2831853f * frame / (8.f * each)));
-        case ChipDice: { uint32_t x = (seed + n) * 2654435761u; x ^= x >> 15; x *= 2246822519u; x ^= x >> 13; return slide * (x >> 8) / 16777216.f; }
+        case ChipDice: { uint32_t x = (seed + n) * 2654435761u; x ^= x >> 15; x *= 2246822519u; x ^= x >> 13; const int note = (int)((x >> 8) / 16777216.f * (slide * 5 / 12 + 1)); return 12.f * (note / 5) + scale[note % 5]; } // up to Pitch, on the notes of a minor pentatonic, so that it is in the song's key too
         default: return slide * left;
     }
 }

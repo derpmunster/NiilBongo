@@ -848,17 +848,19 @@ drumKit("Chiptune", {}, [wave(TRI, 52, .24, pitch=33, pitchTime=.028), wave(SQUA
         [hiss(12, .17), wave(TRI, 196, .09, pitch=12, pitchTime=.02, level=.9)], [hiss(11, .03), hiss(12, .16, attack=.03, level=.8)], [hiss(13, .11), wave(SQUARE, 294, .05, pitch=12, pitchTime=.015, level=.3)],
         [(chipTom(i, hz), dict(pan=tomPan(i))) for i, hz in enumerate(nineHz(65.41, "pent"))], [hiss(14, .045)], [hiss(14, .02)], [hiss(14, .26)], [hiss(13, 1.1), hiss(14, .5, level=.6)], [hiss(15, .3, True, level=.6), hiss(14, .1, level=.8)], [hiss(13, .02, True)],
         [P("Pulse Bell", "perc", [wave(PULSE, 1046.5, .24, "fifth", 1)]), P("Beep", "perc", [wave(SQUARE, 1568, .05)]), P("Bongo Hi", "perc", [wave(TRI, 392, .11, pitch=9, pitchTime=.03)]), P("Bongo Lo", "perc", [wave(TRI, 262, .13, pitch=9, pitchTime=.03)]),
-         P("Shaker", "hat", [hiss(13, .05, attack=.012)]), P("Zap", "fx", [wave(THIN, 220, .2, pitch=36, pitchTime=.05)]), P("Zap Hi", "fx", [wave(PULSE, 660, .11, pitch=30, pitchTime=.03)]), P("Blip", "perc", [wave(THIN, 880, .06, "octave", 1)]),
-         P("Kick Short", "kick", [wave(TRI, 62, .11, pitch=30, pitchTime=.018), hiss(12, .015, level=.35)]), P("Laser Tom", "tom", [wave(SQUARE, 130, .26, pitch=30, pitchTime=.07)]), P("Clap Short", "clap", [hiss(12, .07), wave(THIN, 523, .02, level=.2)]),
+         P("Shaker", "hat", [hiss(13, .05, attack=.012)]), P("Zap", "fx", [wave(THIN, 261.63, .2, pitch=36, pitchTime=.05)]), P("Zap Hi", "fx", [wave(PULSE, 784, .11, pitch=30, pitchTime=.03)]), P("Blip", "perc", [wave(THIN, 1046.5, .06, "octave", 1)]),
+         P("Kick Short", "kick", [wave(TRI, 62, .11, pitch=30, pitchTime=.018), hiss(12, .015, level=.35)]), P("Laser Tom", "tom", [wave(SQUARE, 130.81, .26, pitch=30, pitchTime=.07)]), P("Clap Short", "clap", [hiss(12, .07), wave(THIN, 523, .02, level=.2)]),
          P("Snare Metal", "snare", [hiss(13, .13, True), hiss(12, .1, level=.7)]), P("Click", "perc", [hiss(11, .017, True)]), P("Kick Deep", "kick", [wave(TRI, 41.2, .6, pitch=36, pitchTime=.05), hiss(9, .03, level=.4)]),
          P("Ride Bell", "cym", [hiss(15, .5, True), wave(THIN, 2093, .2, level=.15)]), P("Hat Long", "ohat", [hiss(14, .5)], choke=HATS)])
-next(k[3] for k in KITS if k[0] == "Chiptune").extend([None] * 4 + [ # pads 36 to 47 and 48 to 55
-         P("Coin", "fx", [wave(PULSE, 1108.7, .5, "two", 4)]), P("Jump", "fx", [wave(PULSE, 233, .26, "rise", 1, 22, .13)]), P("Power-Up", "fx", [wave(PULSE, 349.2, .72, "climb", 4)]), P("Laser", "fx", [wave(THIN, 185, .34, pitch=44, pitchTime=.1)]),
-         P("Explosion", "fx", [hiss(5, 1.3, pitch=36, pitchTime=.3), wave(TRI, 41.2, .5, pitch=30, pitchTime=.1, level=.8)]), P("Enemy Hit", "fx", [hiss(9, .16, True, pitch=14, pitchTime=.05), wave(SQUARE, 110, .13, "dice", 1, 24, level=.7)]),
-         P("Game Over", "fx", [wave(SQUARE, 196, 1.25, "tumble", 8), wave(TRI, 98, 1.25, "tumble", 8)]), P("Bonus", "fx", [wave(SQUARE, 523.3, .5, "major", 2, 12, .09)]), P("Alarm", "fx", [wave(PULSE, 440, .8, "siren", 2, 12)]),
-         P("Warp", "fx", [wave(PULSE, 110, .8, "siren", 1, 36), wave(THIN, 111.5, .8, "siren", 1, 36, level=.6)]), P("Menu Select", "fx", [wave(SQUARE, 987.8, .09, "fifth", 2)]), P("Computer Talk", "fx", [wave(PULSE, 294, .5, "dice", 2, 30)]),
-         P("Bass Root", "perc", [wave(TRI, 65.41, .3), wave(PULSE, 65.41, .22, level=.4)]), P("Bass Fifth", "perc", [wave(TRI, 98, .3), wave(PULSE, 98, .22, level=.4)]), P("Bass Seventh", "perc", [wave(TRI, 116.54, .3), wave(PULSE, 116.54, .22, level=.4)]), P("Bass Octave", "perc", [wave(TRI, 130.81, .3), wave(PULSE, 130.81, .22, level=.4)]),
-         P("Arp Minor", "perc", [wave(PULSE, 523.25, .45, "minor", 2)]), P("Arp Major", "perc", [wave(PULSE, 622.25, .45, "major", 2)]), P("Arp Octave", "perc", [wave(SQUARE, 261.63, .35, "octave", 3)]), P("Arp Fifth", "perc", [wave(THIN, 392, .4, "fifth", 3)])])
+next(k[3] for k in KITS if k[0] == "Chiptune").extend([None] * 4 + [ # pads 36 to 47 and 48 to 63
+         P("Coin", "fx", [wave(PULSE, 1046.5, .5, "two", 4)]), P("Jump", "fx", [wave(PULSE, 261.63, .26, "rise", 1, 24, .13)]), P("Power-Up", "fx", [wave(PULSE, 311.13, .72, "climb", 4)]), P("Laser", "fx", [wave(THIN, 196, .34, pitch=44, pitchTime=.1)]),
+         P("Explosion", "fx", [hiss(5, 1.3, pitch=36, pitchTime=.3), wave(TRI, 41.2, .5, pitch=30, pitchTime=.1, level=.8)]), P("Enemy Hit", "fx", [hiss(9, .16, True, pitch=14, pitchTime=.05), wave(SQUARE, 130.81, .13, "dice", 1, 24, level=.7)]),
+         P("Game Over", "fx", [wave(SQUARE, 155.56, 1.25, "tumble", 8), wave(TRI, 77.78, 1.25, "tumble", 8)]), P("Bonus", "fx", [wave(SQUARE, 622.25, .5, "major", 2, 12, .09)]), P("Alarm", "fx", [wave(PULSE, 523.25, .8, "siren", 2, 12)]),
+         P("Warp", "fx", [wave(PULSE, 130.81, .8, "siren", 1, 36), wave(THIN, 132.3, .8, "siren", 1, 36, level=.6)]), P("Menu Select", "fx", [wave(SQUARE, 1046.5, .09, "fifth", 2)]), P("Computer Talk", "fx", [wave(PULSE, 261.63, .5, "dice", 2, 30)]),
+         *[P("Bass " + n, "perc", [wave(TRI, hz, .3), wave(PULSE, hz, .22, level=.4)]) for n, hz in (("Root", 65.41), ("Third", 77.78), ("Fourth", 87.31), ("Fifth", 98), ("Sixth", 103.83), ("Seventh", 116.54), ("Octave", 130.81))],
+         *[P("Arp " + n, "perc", [wave(shape, hz, .45, way, frames)]) for n, hz, way, shape, frames in ( # the chords of a minor key, over the basses, and the major one on the root
+             ("Minor", 523.25, "minor", PULSE, 2), ("Major", 523.25, "major", PULSE, 2), ("Third", 622.25, "major", PULSE, 2), ("Fourth", 349.23, "minor", PULSE, 2), ("Fifth", 392, "minor", PULSE, 2),
+             ("Sixth", 415.3, "major", PULSE, 2), ("Seventh", 466.16, "major", PULSE, 2), ("Octave", 261.63, "octave", SQUARE, 3), ("Open", 261.63, "fifth", THIN, 3))]])
 
 # ---------------------------------------------------------------- writing
 ROLE_TARGET = {"riser": -24, "ride": -24, "kick": -7, "snare": -9, "clap": -10, "tom": -10, "hat": -18.5, "ohat": -18, "cym": -19, "perc": -12, "fx": -13}
@@ -1203,6 +1205,9 @@ KEYED = {
     "Orchestral": "Timpani Lo, Timpani Hi, Glockenspiel, Tubular Bell, Xylophone, Marimba, Crotale", "Foley": "Bottle Blow, Rubber Band", "Metal and Bells": "Great Bell, Iron Bell, Singing Bowl, Tubular Bell, Dark Bell",
     "Synthetic": "FM Bell, Square Perc, Pluck Perc",
 }
+# 1.4.0 (the owner, on Chiptune: "let's make sure we can tune this kit since there are a lot of tuned chirps, beeps, etc"): everything in it with a note was made in C and
+# goes to the song's key as one, toms and zaps too. Kicks, snares, claps, hats and cymbals stay
+KEYED["Chiptune"] = ", ".join(p[0] for p in next(k[3] for k in KITS if k[0] == "Chiptune") if p and p[1] in ("tom", "perc", "fx") and p[0] not in ("Side Stick", "Click", "Explosion"))
 NEW_BRUSHES = { # pad: its layers, level, pan, choke group
     3: ([slapWire(), wiresAlone(noiseMode=BAND, tone=.19, noiseRes=.15, noiseDecay=.14, attack=.0038, velTone=.6, level=.23)], 6.8, -.06, LEFT), # laid flat on the head: a "pah" at 300 to 600 Hz
     4: ([stir(spread=0)], -29.4, .06, RIGHT), 18: ([tapWire()], 4.6, -.06, LEFT), 19: ([stir(attack=.06, noiseDecay=.6, decay=1.2, tone=.62)], -29.1, -.05, LEFT),

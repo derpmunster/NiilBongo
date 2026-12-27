@@ -312,6 +312,8 @@ private:
 // as metal and noise do, or it is still falling when it fades (a drop, a zap).
 inline float ownNote(const Sound& l) {
     const int m = (int)std::lround(l.model); if (l.on < .5f || l.body <= 0 || m == Metal || m == Cymbal || m == Bronze || (m == Hit && !kHits[std::clamp((int)std::lround(l.pitch), 0, kHitCount - 1)].tonal())) return -1;
+    if (m == Chip) { // where its way ends or begins, if that is a note
+        const int way = chipWay(l.spread); if (way == ChipSiren || way == ChipDice) return -1; if (way == ChipRise) return 69 + 12 * std::log2(l.tune / 440) + l.pitch; if (way > ChipMinor) return 69 + 12 * std::log2(l.tune / 440); }
     if (m != Hit && l.pitch * std::exp(-l.decay / 3 / std::max(l.pitchTime, .001f)) > 1) return -1;
     return 69 + 12 * std::log2(l.tune / 440);
 }
@@ -321,6 +323,7 @@ inline float ownNote(const Sound& l) {
 inline float keyShift(const Kit& kit, const Pad& p) {
     const int key = (int)std::lround(kit.tuning[TuneKey]) - 1; if (key < 0 || !followsKey(p.fx)) return 0;
     if ((int)std::lround(p.layer[0].model) == Hit) return (float)((key + 4) % 12 - 6);
+    if ((int)std::lround(p.layer[0].model) == Chip) return (float)((key + 6) % 12 - 6); // 1.4.0: and so do the notes, chirps and beeps of Chiptune, made in C
     float own = -1; for (const Sound& l : p.layer) if (own < 0) own = ownNote(l); if (own < 0) return 0;
     const auto way = [&](int to) { return std::remainder((float)to - own, 12.f); }; const float root = way(key), fifth = way(key + 7);
     if (own < 40) return own + root < 24.5f ? root + 12 : root; // no lower than 34 Hz, where few speakers follow

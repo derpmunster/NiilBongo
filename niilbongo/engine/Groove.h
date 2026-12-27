@@ -230,7 +230,7 @@ template <class R, class P> inline void cinemaFill(P&& put, uint64_t used, uint6
 }
 inline void applyFlair(Pattern& p, const Flair& f, uint64_t mask, bool drums, float swing) {
     if (!f.on || p.count == 0 || p.steps < 16 || p.steps % 16) return;
-    const bool now = f.on >= kFlairNow && p.kit >= 0 && p.kit < kFlairKits; const int bar = now && p.steps % 12 == 0 ? 12 : 16, eight = 8 * bar; // 48 sixteenths are four bars of a waltz: no groove has three bars of four beats
+    const bool now = f.on >= kFlairNow && p.kit >= 0 && p.kit < kFlairKits; const int bar = now && p.steps % 12 == 0 ? 12 : now && p.steps == 80 && p.kit > kChiptune ? 20 : 16, eight = 8 * bar; // 48 sixteenths are four bars of a waltz: no groove has three bars of four beats. 1.5.0: 80 are four bars of five beats in Cinematic Hybrid; Cinematic Fantasy's Pit of Anvils keeps the fills it was released with
     const uint64_t kickPads = now ? kKicksOf[p.kit] : 1, snarePads = now ? kSnaresOf[p.kit] : 12 /* pads 3 and 4 */; auto low = [&](int pad) { return (kickPads >> (pad & 63) & 1) != 0; }; auto snare = [&](int pad) { return (snarePads >> (pad & 63) & 1) != 0; };
     const int reps = std::max(1, std::min((eight + p.steps - 1) / p.steps, 240 / p.steps)), total = p.steps * reps, bars = total / bar;
     Few<GrooveHit, 2 * kMaxHits> v; for (int r = 0; r < reps; ++r) for (int i = 0; i < p.count; ++i) { GrooveHit h = p.hit[i]; h.at += r * p.steps; h.step = (uint8_t)std::min(255, (int)h.step + r * p.steps); v.push_back(h); }

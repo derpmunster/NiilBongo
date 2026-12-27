@@ -158,7 +158,9 @@ static const wchar_t* const kHitShort[] = { // a hit's name on a knob 76 px wide
     L"Deep Sub", L"Deep Low", L"Deep Mid", L"Deep High", L"Demon Sub", L"Demon Low", L"Demon Mid", L"Demon High", L"Forge Sub", L"Forge Low", L"Forge Mid", L"Forge High", L"Lure Sub", L"Lure Low", L"Lure Mid", L"Lure High",
     L"Wraith Sub", L"Wraith Low", L"Wraith Mid", L"Wraith High", L"Wings Sub", L"Wings Low", L"Wings Mid", L"Wings High", L"Hot Long", L"Hot Short", L"Cold Long", L"Cold Short", L"Ice Walker", L"Watch Horn", L"Organ",
     L"Storm 2 bars", L"Storm 1 bar", L"Storm 2/4", L"Storm 1/4", L"Light", L"Hearts 2 bars", L"Hearts 1 bar", L"Hearts 2/4", L"Hearts 1/4", L"Stone Sub", L"Stone Low", L"Stone Mid", L"Stone High",
-    L"Circle Low", L"Circle Mid", L"Circle High", L"Circle Shell", L"Voices", L"Dark Horn", L"Tower Bell", L"Giant Gong"};
+    L"Circle Low", L"Circle Mid", L"Circle High", L"Circle Shell", L"Voices", L"Dark Horn", L"Tower Bell", L"Giant Gong",
+    L"Hybrid Sub", L"Hybrid Low", L"Hybrid Mid", L"Hybrid High", L"Distort Sub", L"Distort Low", L"Distort Mid", L"Distort High", L"Cavern Sub", L"Cavern Low", L"Cavern Mid", L"Cavern High", L"Heart Sub", L"Heart Low", L"Heart Mid", L"Heart High", L"Big Tick", L"Big Tock", L"Small Tick", L"Small Tock", L"Sonar Near",
+    L"Sting Low", L"Sting Mid", L"Sting High", L"Sting Falling", L"Piano + Sub", L"Glass Tone", L"Gong Drone", L"Swell 2 bars", L"Swell 1 bar", L"Swell 2/4", L"Swell 1/4", L"Stop Sub", L"Stop Low", L"Stop Mid", L"Stop High", L"Logo Hit", L"Final Sub", L"Final Low", L"Final Mid", L"Final High", L"Sonar Far"};
 static_assert(sizeof kHitShort / sizeof *kHitShort == kHitCount, "every hit has a short name");
 static const OwnKnob kBeatsKnob = {2, L"Length", L"How long it takes, in beats of the song. It always ends on the beat."}; // 1.2.0: a riser, a downlifter, a fly-by or a reverse suck
 static const OwnKnob kStirKnobs[] = { // 1.1.0: a brush that stays on the head
@@ -775,7 +777,7 @@ private:
         { const int first = (int)d.kit.pad[0].fx.note; bool row = true; for (int i = 0; i < kPads; ++i) row &= (int)d.kit.pad[i].fx.note == std::min(127, first + i);
           MenuItem notes{0, L"Pad notes"}; notes.sub = {{3, L"From C5, where FL Studio's piano roll starts (MIDI 60)", row && first == kFirstNote}, {4, L"General MIDI drums: kick on " + noteName(36) + L" (MIDI 36)", row && first == 36}}; m.push_back(notes); }
         m.push_back({5, L"Export every pad as a WAV file"}); m.push_back(MenuItem::line());
-        m.push_back(look); m.push_back(size); m.push_back(MenuItem::line()); MenuItem about{0, L"NiilBongo 1.4.0"}; about.grayed = true; m.push_back(about);
+        m.push_back(look); m.push_back(size); m.push_back(MenuItem::line()); MenuItem about{0, L"NiilBongo 1.5.0"}; about.grayed = true; m.push_back(about);
         const Box& b = btn[BMenu]; const int r = popup(m, (int)(b.x * scale()), (int)((b.y + b.h) * scale()));
         if (r >= 20000) { host.appPick(r); dirty(); }
         else if (r >= 100) { gScale = r / 100.f; platform::remember("Scale", r); follow(); }
@@ -1223,7 +1225,7 @@ private:
         if (hover >= 2000 + BFlairCell && hover <= 2000 + BFlairLast) { static const wchar_t* const h[4] = {L"How often it comes: never, or in the last bar of every 1, 2, 4 or 8 bars.", L"How long it lasts: half a beat, a beat, half a bar or the whole bar.", L"Where in the bar it sits: at the start, in the middle or at the end.", L"How much it changes the groove."}; return std::wstring(h[(hover - 2000 - BFlairCell) % 4]) + L"\nClick for the next choice, right-click for the one before."; }
         if (hover == 2000 + BUndo) return L"Undo: takes back the last change to the kit, fifty steps deep.";
         if (hover == 2000 + BRedo) return L"Redo: brings back what Undo took away.";
-        if (hover == 2000 + BKit) return L"Kits: 17 drum kits, 8 percussion kits, 3 cinematic ones and your own, in categories.\nMultitrack kits are the same kits, spread out on eight " + std::wstring(host.insideFL() ? L"mixer tracks" : L"outputs") + L". Drop a kit, category or sound file on the window to add it.";
+        if (hover == 2000 + BKit) return L"Kits: 17 drum kits, 8 percussion kits, 4 cinematic ones and your own, in categories.\nMultitrack kits are the same kits, spread out on eight " + std::wstring(host.insideFL() ? L"mixer tracks" : L"outputs") + L". Drop a kit, category or sound file on the window to add it.";
         if (hover == 2000 + BName) return L"The selected pad. Click to rename it.";
         if (hover == 2000 + BPrev || hover == 2000 + BNext) return std::wstring(hover == 2000 + BPrev ? L"The kit before this one." : L"The next kit.") + L"\nUndo brings back the one you had, with everything you changed in it."; // 1.0.15: every button has a line of its own
         if (hover == 2000 + BMenu) return std::wstring(L"The menu: ") + (host.standalone() ? L"the sound output and the MIDI keyboard, " : L"") + L"Undo, the notes the pads answer to,\nevery pad as a WAV file, the look and the size of the window.";

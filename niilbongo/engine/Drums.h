@@ -263,7 +263,7 @@ inline void placeHits(Pattern& p, const Kit& kit, float humanize) {
 // 1.1.0: a groove writes a cymbal's swell where it peaks, and here it starts as much earlier as it takes: 2.56 and 1.30 s at any tempo, so the
 // groove is read again when the song's tempo has moved (Drums::gBpm). 1.2.0: so do the hits that lead somewhere, which take a number of beats.
 inline void landSwells(Pattern& p, const Kit& kit, double bpm) {
-    if (p.kit < kFirstCinema) return; bool any = false;
+    if (!ofCinema(p.kit)) return; bool any = false;
     for (int i = 0; i < p.count; ++i) { GrooveHit& h = p.hit[i]; if (h.pad >= kPads) continue; const Sound& s = kit.pad[h.pad].layer[0]; const int which = (int)std::lround(s.model) == Hit ? std::clamp((int)std::lround(s.pitch), 0, kHitCount - 1) : -1; if (which < 0) continue;
         const float steps = which == 48 ? 2.56f * (float)bpm / 15 : which == 49 ? 1.30f * (float)bpm / 15 : kHits[which].beats() > 0 ? 4 * beatsOf(s) : 0; if (steps == 0) continue;
         h.at = std::fmod(h.at - steps, (float)p.steps); if (h.at < 0) h.at += p.steps; h.at = std::min(h.at, p.steps - .01f); h.step = (uint8_t)std::min(255, (int)h.at); any = true; }
@@ -478,7 +478,7 @@ public:
             while (!g.try_lock() && std::chrono::steady_clock::now() < late) if (file) std::this_thread::yield();
             if (!g.owns_lock()) return; // 1.0.14; until then it never waited, and an open window cost the sound a block now and then
         }
-        if (groove.number >= 0 && (gTouch[0] != kit.touch[THumanize] || gTouch[1] != kit.touch[TGhosts] || (groove.kit >= kFirstCinema && std::fabs(bpm - gBpm) > .02 * gBpm))) regroove(); // 1.0.11: Humanize or Ghost notes moved
+        if (groove.number >= 0 && (gTouch[0] != kit.touch[THumanize] || gTouch[1] != kit.touch[TGhosts] || (ofCinema(groove.kit) && std::fabs(bpm - gBpm) > .02 * gBpm))) regroove(); // 1.0.11: Humanize or Ghost notes moved
         // 1.0.15: with the audio stopped, more can wait here than there is room for. The newest count then, a brush doesn't wait for the end of
         // a note that may be lost, and of the hits only the last kBurst of the last second are played: nobody wants a hundred at once, nor the
         // clicks of a minute without sound when the audio comes back.

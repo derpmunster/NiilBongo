@@ -213,7 +213,8 @@ template <class T, int N> struct Few {
 // - A waltz has bars of three beats: a fill had come in the middle of one, and the eight bars were nine of another kind.
 // - A stroke that a variation moves, or that a fill plays, onto one of the same drum becomes one with it. In four deals of five a drum had been
 //   struck twice at a moment, mostly a hat.
-constexpr int kFirstCinema = 24, kFlairKits = (int)(sizeof kPlayerJitter / sizeof *kPlayerJitter); // 1.1.0: the cinematic kits come after all others, with one plan of pads
+constexpr int kFirstCinema = 24, kChiptune = 27, kFlairKits = (int)(sizeof kPlayerJitter / sizeof *kPlayerJitter); // 1.1.0: the cinematic kits come after all others, with one plan of pads
+inline bool ofCinema(int kit) { return kit >= kFirstCinema && kit != kChiptune; } // whose grooves are a cinematic kit's. 1.4.0: Chiptune came between them and is a drum kit
 constexpr int kSwellLong = 42, kSwellShort = 43; // the pads of Cinematic Acoustic's cymbal swells
 // 1.1.0: a fill in a cinematic kit is an ensemble that swells: one family of drums the groove plays, two pads of it in turn, from soft to hard,
 // eighths at a low amount and sixteenths at a high one, never louder than the groove (most) allows, and the last strokes with all hands. A big one leads into a hit, a crash and a cymbal's swell.
@@ -275,7 +276,7 @@ inline void applyFlair(Pattern& p, const Flair& f, uint64_t mask, bool drums, fl
                 const bool jazz = p.kit == 21; auto tomPad = [&](int q) { return q == 5 || q == 7 || q == 9 || q == 11 || q == 12 || q == 14 || (jazz ? q >= 48 && q <= 50 : q >= 32 && q <= 34); };
                 for (auto& h : v) if (stepOf(h) >= w0 && stepOf(h) < w1 && tomPad(h.pad)) h.vel = 0; // 1.0.13: the groove's own fill makes way (two fills never mix)
                 for (auto& h : v) { if (h.at < from || stepOf(h) >= w1) continue;
-                    if (!low(h.pad)) h.vel = 0; /* hats, snare, toms: the hands are on the fill */ else if (h.at >= first - 1e-3f && (kicks || (h.step % 4 && (a > .5f || trip)))) h.vel = 0; } /* the kick keeps the quarter notes, unless the fill plays it (1.0.13: and never a straight eighth under triplets) */
+                    if (p.kit == kChiptune && h.pad >= 48) continue; /* 1.4.0: its basses and runs go on under the fill */ if (!low(h.pad)) h.vel = 0; /* hats, snare, toms: the hands are on the fill */ else if (h.at >= first - 1e-3f && (kicks || (h.step % 4 && (a > .5f || trip)))) h.vel = 0; } /* the kick keeps the quarter notes, unless the fill plays it (1.0.13: and never a straight eighth under triplets) */
                 v.cut(std::remove_if(v.begin(), v.end(), [](const GrooveHit& h) { return h.vel <= 0; }));
                 // 1.0.13 (Eetu on the batch 1 demo: Flair's fills "too machine-like", "not akin to real playing, change dynamics"): two hands
                 // play it. The strokes alternate, the second hand some 15 % softer and a touch late, a move to another drum lands a little
@@ -297,7 +298,7 @@ inline void applyFlair(Pattern& p, const Flair& f, uint64_t mask, bool drums, fl
                     else { const float at = t + (on && ((int)std::lround(t) & 1) ? swing : 0.f) + dt + (human ? p.push[q.pad & 63] : 0.f); /* B6: the snare where the groove's snare sits */ if (at >= 0 && at < total && at <= 255) { bool dup = false; for (auto& h : v) if (std::fabs(h.at - at) < (now ? .35f : .01f) && h.pad == q.pad) { h.vel = std::max(h.vel, q.vel); dup = true; }
                         if (!dup) v.push_back({at, q.pad, (uint8_t)std::clamp((int)std::lround(t), 0, 255), std::clamp(q.vel, .05f, 1.f)}); } } }
                 if (q.pos == 2 && a >= .5f) landing(w1 % total, 1.f); }
-            else if (part == FFill && now && p.kit >= kFirstCinema) {
+            else if (part == FFill && now && ofCinema(p.kit)) {
                 float most = 0; for (auto& h : v) most = std::max(most, h.vel); most = std::clamp(most, .5f, 1.f);
                 for (auto& h : v) if (in(h) && (stepOf(h) > w0 || !low(h.pad)) && ((kKicksOf[p.kit] | kDrumsOf[p.kit]) >> (h.pad & 63) & 1)) h.vel = 0;
                 cinemaFill(put, used, mask, w0, len, q.pos == 2 ? w1 % total : -1, a, most, rnd, kCinemaFills[p.kit - kFirstCinema]); }
@@ -407,7 +408,7 @@ inline void readGroove(int number, Pattern& p, int speed = 1, float swingAs = kA
         }
     }
     std::sort(p.hit, p.hit + p.count, [](const GrooveHit& a, const GrooveHit& b) { return a.at < b.at || (a.at == b.at && a.pad < b.pad); });
-    if (flair) applyFlair(p, *flair, mask, g.kit < 12 || (g.kit >= 20 && g.kit < kFirstCinema), g.swing);
+    if (flair) applyFlair(p, *flair, mask, g.kit < 12 || (g.kit >= 20 && !ofCinema(g.kit)), g.swing);
     if (speed == 0 || (speed == 2 && p.steps % 2 == 0 && p.steps >= 8)) { // half as fast over twice the bars, or twice as fast
         const float k = speed == 0 ? 2.f : .5f; p.steps = (int)std::lround(p.steps * k);
         for (int i = 0; i < p.count; ++i) { GrooveHit& h = p.hit[i]; h.at *= k; h.len *= k; h.step = (uint8_t)std::min(255, (int)h.at); }

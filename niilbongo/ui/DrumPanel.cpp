@@ -681,6 +681,7 @@ private:
     bool saveKitAs(const std::string& name, const std::string& category, const wchar_t* sorry) { // the kit that plays, under My kits; it is called so from then on
         Kit k = d.kit; setName(k.name, name); k.kind = UserKit; if (!settleKit(k, category, true, true)) { dirty(); return false; }
         const std::string f = install(k, category); const bool still = d.kit.came == k.came; if (still) { std::lock_guard<std::mutex> g(d.edit); setName(d.kit.name, k.name); d.kit.kind = UserKit; } // 1.0.15: or the host has opened a project while the question stood there: the kit is saved, and the new one keeps its name
+        if (still) host.stateChanged(); // 1.4.0: before a message, during which the host may close the window
         if (f.empty()) message(sorry); else if (still) kitIsIn(f); changed(); return !f.empty();
     }
     bool saveSound(const Pad& p, const std::string& category, bool ask, std::string* where = nullptr) { // the pad's own name stays, only the file may get a number

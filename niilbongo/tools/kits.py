@@ -807,7 +807,7 @@ def hitFamily(short, family, gains, role="hit", names=("Sub", "Low", "Mid", "Hig
         pads.append((title, role, [layer], dict(fx, level=gains[i] if isinstance(gains, tuple) else gains, pan=pan[i])))
     return pads
 # Reverb size, decay, tone and every pad's send, in Room, Mix and Huge; then comp, glue and tape
-CINEMA = {name: (((.3, 1.7, .5, .3), (.5, 3.2, .47, .32), (.75, 5.5, .45, .42)), (0, 0, 0)) for name in ("Cinematic Acoustic", "Cinematic Synthetic", "Cinematic Fantasy")}
+CINEMA = {name: (((.3, 1.7, .5, .3), (.5, 3.2, .47, .32), (.75, 5.5, .45, .42)), (0, 0, 0)) for name in ("Cinematic Acoustic", "Cinematic Synthetic", "Cinematic Fantasy", "Cinematic Hybrid")}
 KITS.append(("Cinematic Acoustic", 3, {}, sum([
     hitFamily("Taiko Ensemble", "Taiko Ensemble", (-1.5, -1.7, -1.4, -2.4)), hitFamily("Solo Giant Drum", "Solo Giant Drum", (-1, -1.5, -2.3, -2.4)),
     hitFamily("Concert Bass Drum", "Concert Bass Drum", (-1.5, -4.3, -2.4, -1.4)), hitFamily("Low Tom Ensemble", "Low Tom Ensemble", (.1, -.4, .3, .3)),
@@ -861,6 +861,14 @@ next(k[3] for k in KITS if k[0] == "Chiptune").extend([None] * 4 + [ # pads 36 t
          *[P("Arp " + n, "perc", [wave(shape, hz, .45, way, frames)]) for n, hz, way, shape, frames in ( # the chords of a minor key, over the basses, and the major one on the root
              ("Minor", 523.25, "minor", PULSE, 2), ("Major", 523.25, "major", PULSE, 2), ("Third", 622.25, "major", PULSE, 2), ("Fourth", 349.23, "minor", PULSE, 2), ("Fifth", 392, "minor", PULSE, 2),
              ("Sixth", 415.3, "major", PULSE, 2), ("Seventh", 466.16, "major", PULSE, 2), ("Octave", 261.63, "octave", SQUARE, 3), ("Open", 261.63, "fifth", THIN, 3))]])
+
+# 29 Cinematic Hybrid (1.5.0): an orchestra's drums fused with a machine's, tension, signature notes and cue points. A near and a far sonar share a row.
+# A Swell and a Hard Stop share a choke group, so a stop also cuts a swell, and next to nothing of a stop goes into the hall: the silence after it is the sound.
+KITS.append(("Cinematic Hybrid", 3, {}, sum([
+    hitFamily("Trailer Slam", "Trailer Slam", (-.5, -.1, .2, .1)), hitFamily("Hybrid Taiko", "Taiko and Sub", (-.6, -3.1, -3.6, -2.9)), hitFamily("Distorted Steel", "Steel and Distortion", (-.4, -1.9, -2.6, -1.7)), hitFamily("Cavern Boom", "Cavern Boom", (.5, -2, -1.4, -.6)),
+    hitFamily("Heartbeat", "Heartbeat", (-.6, -2.1, -2.9, -4)), hitFamily("Clock", "Clock", (-6.3, -5.3, -1.9, -3.9), names=("Big Tick", "Big Tock", "Small Tick", "Small Tock")), hitFamily("Sonar Near", "Sonar Ping", -10.7, "tone")[:2], hitFamily("Sonar Far", "Sonar Far", -16.3, "tone")[:2], hitFamily("Horror Sting", "Horror Sting", (-4.9, -8.6, -12.5, -13.5), names=("Low", "Mid", "High", "Falling")),
+    hitFamily("Bell and Sub", "Bell and Sub", -.3, "tone"), hitFamily("Piano and Sub", "Piano and Sub", -5, "tone"), hitFamily("Glass Tone", "Glass Shatter Tone", -11.7, "tone"), hitFamily("Gong Drone", "Gong into Drone", -.8, "tone"),
+    hitFamily("Swell into Hit", "Swell into Hit", (1, 1, 1, 1), names=AHEAD, choke=2), hitFamily("Hard Stop", "Hard Stop", (-.5, -3, -4.4, -3.6), choke=2, hall=.1), hitFamily("Logo Hit", "Logo Hit", -3.8, "tone"), hitFamily("Final Hit", "Final Hit", (.7, -1.6, -3.5, -2.7))], [])))
 
 # ---------------------------------------------------------------- writing
 ROLE_TARGET = {"riser": -24, "ride": -24, "kick": -7, "snare": -9, "clap": -10, "tom": -10, "hat": -18.5, "ohat": -18, "cym": -19, "perc": -12, "fx": -13}
@@ -1255,8 +1263,8 @@ def main():
         if kind == 3: # a cinematic kit: its pads as they stand, its three rooms all in the hall
             rooms, bus = CINEMA[name]; at = MASTER.index; ag = [matched.get((name, s), [0] * aggrotrim.STEPS) for s in aggrotrim.STATES]
             state = lambda q, comp: dict(zip(("revSize", "revDecay", "revTone"), q), revLevel=1, **dict(zip(("comp", "glue", "tape"), comp)))
-            text = lambda st: " ".join("%d=%s" % (at(n), num(v)) for n, v in sorted(st.items(), key=lambda x: at(x[0]))); sends = lambda q: " ".join("%d:%s:0" % (i, num(q[3])) for i in range(len(pads)))
-            enc = ['"%s|%s|f %s|s %s"' % (n, role, encode(FX, FX_DEF, dict(fx, reverb=rooms[1][3])), encode(SOUND, SOUND_DEF, dict(layers[0], model=MODELS["hit"]))) for n, role, layers, fx in pads]
+            text = lambda st: " ".join("%d=%s" % (at(n), num(v)) for n, v in sorted(st.items(), key=lambda x: at(x[0]))); sends = lambda q: " ".join("%d:%s:0" % (i, num(round(q[3] * pads[i][3].get("hall", 1), 3))) for i in range(len(pads))) # hall: how much of the kit's send a pad gets
+            enc = ['"%s|%s|f %s|s %s"' % (n, role, encode(FX, FX_DEF, dict({f: v for f, v in fx.items() if f != "hall"}, reverb=round(rooms[1][3] * fx.get("hall", 1), 3))), encode(SOUND, SOUND_DEF, dict(layers[0], model=MODELS["hit"]))) for n, role, layers, fx in pads]
             rows.append('    {"%s", %d, "%s", {\n        %s}},' % (name, kind, text(dict(state(rooms[1], bus), **master)), ",\n        ".join(enc))); t = trims.get(name, [0, 0, 0, 0])
             fxrows.append('    {"%s", "%s", {%s},\n        {%s}},' % (text(state(rooms[0], (0, 0, 0))) + "|" + sends(rooms[0]), text(state(rooms[2], (0, 0, 0))) + "|" + sends(rooms[2]),
                 ", ".join("%.2ff" % x for x in t), ", ".join("{" + ", ".join("%.1ff" % x if x else "0" for x in r) + "}" for r in ag))); continue

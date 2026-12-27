@@ -18,8 +18,8 @@ FX = "level pan tune decay filter cutoff reso grit gritAmt punch sustain eqLow e
 FX_DEF = [0, 0, 0, 1, 0, 18000, .1, 0, 0, 0, 0, 0, 0, 1000, 0, 0, 0, 0, 0, None, 0, 0, 1, None, 0]
 MASTER = "volume revSize revDecay revTone revLevel dlyTime dlyFeed dlyTone dlyLevel dlyPing comp compPunch tape glue limit velocity".split()
 MASTER_DEF = [0, .45, 1.6, .5, 1, 2, .35, .5, 1, 1, 0, .5, 0, 0, 1, 1]
-MODELS = {m: i for i, m in enumerate("analog fm metal pair membrane plate bar bell tube string cymbal tom block hand bronze hit".split())}
-NOISE = {"low": 0, "band": 1, "high": 2, "clap": 3, "brush": 4, "sweep": 5, "beads": 6, "stir": 7, "wires": 8}
+MODELS = {m: i for i, m in enumerate("analog fm metal pair membrane plate bar bell tube string cymbal tom block hand bronze hit chip".split())}
+NOISE = {"low": 0, "band": 1, "high": 2, "clap": 3, "brush": 4, "sweep": 5, "beads": 6, "stir": 7, "wires": 8, "chip": 9}
 LOW, BAND, HIGH, CLAP, BEADS = "low", "band", "high", "clap", "beads"
 
 class D(dict):
@@ -835,6 +835,31 @@ KITS.append(("Cinematic Fantasy", 3, {}, sum([
     hitFamily("Watch Horn", "Watch Horn", -5.8, "tone")[:2], hitFamily("Dark Horn", "Dark Horn", -5.8, "tone")[:2], hitFamily("Fateful Organ", "Fateful Organ", -4.7, "tone")[:2], hitFamily("Tower Bell", "Tower Bell", -0.9, "tone")[:2], hitFamily("Stormwall", "Stormwall", (1, 1, -0.7, -1.8), names=AHEAD), hitFamily("Crashing Light", "Crashing Light", -5.0, "tone")[:2], hitFamily("Giant Gong", "Giant Gong", -2.7, "tone")[:2],
     hitFamily("Ten Heartbeats", "Ten Heartbeats", (0.2, -1.5, -5.6, -5.4), names=AHEAD), hitFamily("Stone Giant", "Stone Giant", (-0.9, -2.9, -4, -4)), hitFamily("Listeners' Drums", "Listeners' Drums", (1, 1, 1, 1), names=("Low", "Mid", "High", "Shell")), hitFamily("Deep Voices", "Deep Voices", -5.0, "tone")], [])))
 
+# 28 Chiptune (1.4.0; the owner: "Let's build a videogame/8bit/chiptune kit"): the drums, zaps and runs of an old game console's sound chip (engine/Chip.h).
+# Its drums stand where Electro's do, so that kit's grooves and all others play on it. Bank C is what happens in a game, bank D basses and chords in runs.
+THIN, PULSE, SQUARE, TRI = 0, 1 / 3, 2 / 3, 1
+WAY = {n: i / 10 for i, n in enumerate("slide rise octave fifth major minor climb tumble two siren dice".split())}
+def wave(shape, tune, decay, way="slide", frames=1, pitch=0, pitchTime=.05, **k): # frames: how many sixtieths of a second a note of a run lasts
+    return S("chip", tune=tune, decay=decay, chr=shape, spread=WAY[way], snap=1 - math.log2(frames) / 3.6, pitch=pitch, pitchTime=pitchTime, velTone=.3, velLevel=.8, vary=0).o(k)
+def hiss(speed, decay, loop=False, **k): # speed: 0 the slowest and deepest of the chip's sixteen, 15 the fastest
+    return S("chip", body=0, noise=1, noiseMode="chip", tone=speed / 15, noiseDecay=decay, noiseRes=float(loop), pitch=0, spread=0, snap=1, velTone=.15, velLevel=.8, vary=0).o(k)
+def chipTom(i, hz): return [wave(TRI, hz, .34 - .14 * i / 8, pitch=14, pitchTime=.05), hiss(9 + i // 3, .035, level=.3)]
+drumKit("Chiptune", {}, [wave(TRI, 52, .24, pitch=33, pitchTime=.028), wave(SQUARE, 104, .035, pitch=24, pitchTime=.02, level=.35), hiss(10, .018, level=.4)],
+        [hiss(12, .17), wave(TRI, 196, .09, pitch=12, pitchTime=.02, level=.9)], [hiss(11, .03), hiss(12, .16, attack=.03, level=.8)], [hiss(13, .11), wave(SQUARE, 294, .05, pitch=12, pitchTime=.015, level=.3)],
+        [(chipTom(i, hz), dict(pan=tomPan(i))) for i, hz in enumerate(nineHz(65.41, "pent"))], [hiss(14, .045)], [hiss(14, .02)], [hiss(14, .26)], [hiss(13, 1.1), hiss(14, .5, level=.6)], [hiss(15, .3, True, level=.6), hiss(14, .1, level=.8)], [hiss(13, .02, True)],
+        [P("Pulse Bell", "perc", [wave(PULSE, 1046.5, .24, "fifth", 1)]), P("Beep", "perc", [wave(SQUARE, 1568, .05)]), P("Bongo Hi", "perc", [wave(TRI, 392, .11, pitch=9, pitchTime=.03)]), P("Bongo Lo", "perc", [wave(TRI, 262, .13, pitch=9, pitchTime=.03)]),
+         P("Shaker", "hat", [hiss(13, .05, attack=.012)]), P("Zap", "fx", [wave(THIN, 220, .2, pitch=36, pitchTime=.05)]), P("Zap Hi", "fx", [wave(PULSE, 660, .11, pitch=30, pitchTime=.03)]), P("Blip", "perc", [wave(THIN, 880, .06, "octave", 1)]),
+         P("Kick Short", "kick", [wave(TRI, 62, .11, pitch=30, pitchTime=.018), hiss(12, .015, level=.35)]), P("Laser Tom", "tom", [wave(SQUARE, 130, .26, pitch=30, pitchTime=.07)]), P("Clap Short", "clap", [hiss(12, .07), wave(THIN, 523, .02, level=.2)]),
+         P("Snare Metal", "snare", [hiss(13, .13, True), hiss(12, .1, level=.7)]), P("Click", "perc", [hiss(11, .017, True)]), P("Kick Deep", "kick", [wave(TRI, 41.2, .6, pitch=36, pitchTime=.05), hiss(9, .03, level=.4)]),
+         P("Ride Bell", "cym", [hiss(15, .5, True), wave(THIN, 2093, .2, level=.15)]), P("Hat Long", "ohat", [hiss(14, .5)], choke=HATS)])
+next(k[3] for k in KITS if k[0] == "Chiptune").extend([None] * 4 + [ # pads 36 to 47 and 48 to 55
+         P("Coin", "fx", [wave(PULSE, 1108.7, .5, "two", 4)]), P("Jump", "fx", [wave(PULSE, 233, .26, "rise", 1, 22, .13)]), P("Power-Up", "fx", [wave(PULSE, 349.2, .72, "climb", 4)]), P("Laser", "fx", [wave(THIN, 185, .34, pitch=44, pitchTime=.1)]),
+         P("Explosion", "fx", [hiss(5, 1.3, pitch=36, pitchTime=.3), wave(TRI, 41.2, .5, pitch=30, pitchTime=.1, level=.8)]), P("Enemy Hit", "fx", [hiss(9, .16, True, pitch=14, pitchTime=.05), wave(SQUARE, 110, .13, "dice", 1, 24, level=.7)]),
+         P("Game Over", "fx", [wave(SQUARE, 196, 1.25, "tumble", 8), wave(TRI, 98, 1.25, "tumble", 8)]), P("Bonus", "fx", [wave(SQUARE, 523.3, .5, "major", 2, 12, .09)]), P("Alarm", "fx", [wave(PULSE, 440, .8, "siren", 2, 12)]),
+         P("Warp", "fx", [wave(PULSE, 110, .8, "siren", 1, 36), wave(THIN, 111.5, .8, "siren", 1, 36, level=.6)]), P("Menu Select", "fx", [wave(SQUARE, 987.8, .09, "fifth", 2)]), P("Computer Talk", "fx", [wave(PULSE, 294, .5, "dice", 2, 30)]),
+         P("Bass Root", "perc", [wave(TRI, 65.41, .3), wave(PULSE, 65.41, .22, level=.4)]), P("Bass Fifth", "perc", [wave(TRI, 98, .3), wave(PULSE, 98, .22, level=.4)]), P("Bass Seventh", "perc", [wave(TRI, 116.54, .3), wave(PULSE, 116.54, .22, level=.4)]), P("Bass Octave", "perc", [wave(TRI, 130.81, .3), wave(PULSE, 130.81, .22, level=.4)]),
+         P("Arp Minor", "perc", [wave(PULSE, 523.25, .45, "minor", 2)]), P("Arp Major", "perc", [wave(PULSE, 622.25, .45, "major", 2)]), P("Arp Octave", "perc", [wave(SQUARE, 261.63, .35, "octave", 3)]), P("Arp Fifth", "perc", [wave(THIN, 392, .4, "fifth", 3)])])
+
 # ---------------------------------------------------------------- writing
 ROLE_TARGET = {"riser": -24, "ride": -24, "kick": -7, "snare": -9, "clap": -10, "tom": -10, "hat": -18.5, "ohat": -18, "cym": -19, "perc": -12, "fx": -13}
 
@@ -852,7 +877,7 @@ def encode(fields, defaults, values):
 
 # 1.0.1 (Eetu): risers and swells must not play in grooves, and any groove plays on any kit. So every kit keeps
 # its effect pads in the last two slots (B15, B16), which grooves.py never uses; and risers and rides are quieter.
-TRIM = {("Techno", "Metal Hit"): -3, ("Jazz", "Cowbell"): -3, ("Synthwave", "Cowbell"): -7.5, ("Electro", "Cowbell 808"): -8, ("Electro", "Clave"): -2, ("Electro", "Conga Hi"): -1.5, ("Electro", "Conga Lo"): -1.5, ("Electro", "Blip"): -2, ("Electro", "Robot Click"): -2, ("Electro", "Maracas"): -1.5, ("Breakbeat", "Kick"): 1.5, ("Breakbeat", "Closed Hat"): -3, ("Breakbeat", "Pedal Hat"): -3, ("Breakbeat", "Open Hat"): -2, ("Breakbeat", "Hat Half Open"): -2, ("Breakbeat", "Tambourine"): -3, ("Jazz", "Brush Swirl"): -7, ("Afro", "Dundun"): -4, ("Afro", "Kalimba"): -5, ("Middle Eastern", "Riq Jingles"): -5, ("Middle Eastern", "Darbuka Doum"): -3, ("Afro", "Dundun Bell"): -3, ("Indian", "Ghungroo"): -3, ("Middle Eastern", "Bell Tree"): -9, ("Indian", "Manjira"): -6, ("Indian", "Manjira Muted"): -4, ("Indian", "Mridangam Dhi"): -5, ("Orchestral", "Anvil"): -8, ("Orchestral", "Crotale"): -8, ("Orchestral", "Tam-tam"): -5, ("Orchestral", "Gong"): -5, ("Orchestral", "Tubular Bell"): -5, ("Orchestral", "Glockenspiel"): -5, ("Orchestral", "Sleigh Bells"): -3, ("Orchestral", "Xylophone"): -2, ("Synthetic", "FM Bell"): -7, ("House", "Cowbell"): -2.5, ("House", "Conga Hi"): -8, ("House", "Conga Lo"): -7, ("House", "Open Hat 2"): -4, ("House", "Conga Slap"): -3, ("House", "Bongo"): -4, ("House", "Tambourine"): -2} # 1.0.7 and 1.0.8 (Eetu: too loud): decibels on top of the role's level
+TRIM = {("Chiptune", "Ride"): 5, ("Techno", "Metal Hit"): -3, ("Jazz", "Cowbell"): -3, ("Synthwave", "Cowbell"): -7.5, ("Electro", "Cowbell 808"): -8, ("Electro", "Clave"): -2, ("Electro", "Conga Hi"): -1.5, ("Electro", "Conga Lo"): -1.5, ("Electro", "Blip"): -2, ("Electro", "Robot Click"): -2, ("Electro", "Maracas"): -1.5, ("Breakbeat", "Kick"): 1.5, ("Breakbeat", "Closed Hat"): -3, ("Breakbeat", "Pedal Hat"): -3, ("Breakbeat", "Open Hat"): -2, ("Breakbeat", "Hat Half Open"): -2, ("Breakbeat", "Tambourine"): -3, ("Jazz", "Brush Swirl"): -7, ("Afro", "Dundun"): -4, ("Afro", "Kalimba"): -5, ("Middle Eastern", "Riq Jingles"): -5, ("Middle Eastern", "Darbuka Doum"): -3, ("Afro", "Dundun Bell"): -3, ("Indian", "Ghungroo"): -3, ("Middle Eastern", "Bell Tree"): -9, ("Indian", "Manjira"): -6, ("Indian", "Manjira Muted"): -4, ("Indian", "Mridangam Dhi"): -5, ("Orchestral", "Anvil"): -8, ("Orchestral", "Crotale"): -8, ("Orchestral", "Tam-tam"): -5, ("Orchestral", "Gong"): -5, ("Orchestral", "Tubular Bell"): -5, ("Orchestral", "Glockenspiel"): -5, ("Orchestral", "Sleigh Bells"): -3, ("Orchestral", "Xylophone"): -2, ("Synthetic", "FM Bell"): -7, ("House", "Cowbell"): -2.5, ("House", "Conga Hi"): -8, ("House", "Conga Lo"): -7, ("House", "Open Hat 2"): -4, ("House", "Conga Slap"): -3, ("House", "Bongo"): -4, ("House", "Tambourine"): -2} # 1.0.7 and 1.0.8 (Eetu: too loud): decibels on top of the role's level
 # The places (1.0.13). A kit is seen from the drummer's seat: hats a little left, ride and floor toms right, kick, snare and clap in the middle;
 # the machine kits narrower, as a programmed record is mixed; percussion around the kit, so nothing stacks on the hats or the snare.
 # A percussion kit has one place for all the strokes of a drum, its low drums within .1 of the middle (surdo, dundun, doums, bayan, dhol, booms), and
@@ -1008,7 +1033,7 @@ CHARACTER = {n: v for v, names in {
     .2: "Conga Bass|Atumpan Lo|Log Drum|Dundun|Sangban|Surdo Open|Surdo Mute|Darbuka Doum|Doum Deep|Davul Boom|Tabl Baladi|Tar Frame|Dhol Dagga|Khol",
 }.items() for n in names.split("|")}
 # the machines' own notes stay as pure as a machine's (a cowbell of two square waves, a clave that is one short beep); House's hand drums are wooden and dry on Eetu's word
-KIT_CHARACTER = {"House": {"Conga Hi": .5, "Conga Lo": .5, "Bongo": .5, "Cowbell": .15, "Clave": .3}, "Synthwave": {"Cowbell": 0, "Clave": .3}, "Electro": {"Clave": .3}, "Hip-Hop": {"Cowbell": .15},
+KIT_CHARACTER = {"Chiptune": {"Side Stick": 0, "Bongo Hi": 0, "Bongo Lo": 0}, "House": {"Conga Hi": .5, "Conga Lo": .5, "Bongo": .5, "Cowbell": .15, "Clave": .3}, "Synthwave": {"Cowbell": 0, "Clave": .3}, "Electro": {"Clave": .3}, "Hip-Hop": {"Cowbell": .15},
                  "Trance": {"Cowbell": 0}}
 def characterOf(kit, pad): return KIT_CHARACTER.get(kit, {}).get(pad, CHARACTER.get(pad, 0))
 SOUNDCHECK = {}
@@ -1197,6 +1222,9 @@ NEW_BRUSHES[34] = (NEW_BRUSHES[3][0], 6.8, .06, RIGHT)
 # 1.1.0: Tech DnB stands where DnB does: its pads are the same ones
 PAN["Tech DnB"] = {("Synth Bongo" if n == "Bongo" else n): x for n, x in PAN["DnB"].items()}; CYM_LOUD["Tech DnB"] = CYM_LOUD["DnB"]
 for table in (BIG, MIX_ROOM, MIX_BUS, SPACE): table["Tech DnB"] = table["DnB"]
+# 1.4.0: Chiptune as Electro, a touch of width that such a chip never had
+for table in (BIG, MIX_ROOM, MIX_BUS, SPACE): table["Chiptune"] = table["Electro"]
+DRY_MIX.add("Chiptune"); LEVEL["Chiptune"] = -1.6; PAN["Chiptune"] = {"Closed Hat": -.15, "Pedal Hat": -.15, "Open Hat": -.15, "Hat Long": -.15, "Ride": .2, "Ride Bell": .2, "Crash": -.15, "Shaker": .2, "Bongo Hi": .25, "Bongo Lo": .15, "Pulse Bell": -.25, "Beep": -.2, "Blip": .25}
 DRY_MIX.add("Tech DnB"); LEVEL["Tech DnB"] = -1.2
 
 def main():

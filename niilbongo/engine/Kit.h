@@ -20,16 +20,16 @@ constexpr int kChokes = 8;
 constexpr int kFirstNote = 60; // bank A starts at C5 in FL Studio (MIDI 60), where its piano roll draws notes; 1.0 had 36, the General MIDI drum map, which kits saved by 1.0 keep
 
 // The tonal part of a sound. Analog ones are oscillators, the rest are physical models struck by a mallet.
-enum Model { Sine, FM, Metal, Pair, Membrane, Plate, Bar, Bell, Tube, String, Cymbal, Tom, Block, Hand, Bronze, Hit, kNumModels }; // saved by number: add new ones at the end
-inline const char* const kModelNames[kNumModels] = {"Analog", "FM", "Metal", "Pair", "Membrane", "Plate", "Bar", "Bell", "Tube", "String", "Cymbal", "Tom", "Block", "Hand", "Bronze", "Hit"}; // 1.0.11: Tom, a drum head with a falling pitch, its shell and the snare beside it; Block, a cowbell or wood block (four partials). 1.0.13: Hand, a drum played with bare hands. 1.0.14: Bronze, a cymbal with all of its modes (Bronze.h). 1.1.0: Hit, a cinematic hit with its players, its sub and its hall (Hits.h)
+enum Model { Sine, FM, Metal, Pair, Membrane, Plate, Bar, Bell, Tube, String, Cymbal, Tom, Block, Hand, Bronze, Hit, Chip, kNumModels }; // saved by number: add new ones at the end
+inline const char* const kModelNames[kNumModels] = {"Analog", "FM", "Metal", "Pair", "Membrane", "Plate", "Bar", "Bell", "Tube", "String", "Cymbal", "Tom", "Block", "Hand", "Bronze", "Hit", "Chip"}; // 1.0.11: Tom, a drum head with a falling pitch, its shell and the snare beside it; Block, a cowbell or wood block (four partials). 1.0.13: Hand, a drum played with bare hands. 1.0.14: Bronze, a cymbal with all of its modes (Bronze.h). 1.1.0: Hit, a cinematic hit with its players, its sub and its hall (Hits.h)
 // What Char and Spread mean for each model, for the window
-inline const char* const kCharNames[kNumModels] = {"Shape", "FM depth", "Ring", "Shape", "Material", "Material", "Material", "Material", "Breath", "Damping", "Wash", "Shell", "Material", "Shell", "Swell", "Size"};
-inline const char* const kSpreadNames[kNumModels] = {"Bend", "FM ratio", "Spread", "Interval", "Position", "Position", "Position", "Position", "Overblow", "Pick", "Edge", "Position", "Position", "Position", "Width", "Spread"};
-enum NoiseMode { NoiseLow, NoiseBand, NoiseHigh, NoiseClap, NoiseBrush, NoiseSweep, NoiseBeads, NoiseStir, NoiseWires, kNumNoiseModes }; // saved by number: add new ones at the end
-inline const char* const kNoiseModeNames[kNumNoiseModes] = {"Low", "Band", "High", "Clap", "Brush", "Sweep", "Beads", "Stir", "Wires"}; // 1.0.10: Brush, wires dragged over a head. 1.0.11: Sweep, a brush stroke; Beads, a shaker's beads hitting its wall. 1.0.15: Stir, a brush that stays on the head from note to note; Wires, a brush landing on it
+inline const char* const kCharNames[kNumModels] = {"Shape", "FM depth", "Ring", "Shape", "Material", "Material", "Material", "Material", "Breath", "Damping", "Wash", "Shell", "Material", "Shell", "Swell", "Size", "Wave"};
+inline const char* const kSpreadNames[kNumModels] = {"Bend", "FM ratio", "Spread", "Interval", "Position", "Position", "Position", "Position", "Overblow", "Pick", "Edge", "Position", "Position", "Position", "Width", "Spread", "Way"};
+enum NoiseMode { NoiseLow, NoiseBand, NoiseHigh, NoiseClap, NoiseBrush, NoiseSweep, NoiseBeads, NoiseStir, NoiseWires, NoiseChip, kNumNoiseModes }; // saved by number: add new ones at the end
+inline const char* const kNoiseModeNames[kNumNoiseModes] = {"Low", "Band", "High", "Clap", "Brush", "Sweep", "Beads", "Stir", "Wires", "Chip"}; // 1.0.10: Brush, wires dragged over a head. 1.0.11: Sweep, a brush stroke; Beads, a shaker's beads hitting its wall. 1.0.15: Stir, a brush that stays on the head from note to note; Wires, a brush landing on it
 // 1.0.15: how many of each list the window's knobs offer. The last ones are made and play, but they come to the window with their kits and not before.
 // A sound that has one shows it, with its own knobs. kNumModels and kNumNoiseModes offer them all
-constexpr int kModelsOffered = Hit + 1, kNoisesOffered = kNumNoiseModes;
+constexpr int kModelsOffered = Hit + 1, kNoisesOffered = NoiseWires + 1;
 constexpr int kCymbalsMade = 53, kHitsMade = 172; // how many cymbals (Bronze.h) and hits (FactoryHits.h) there are, for loadKit. Voice.h checks it
 
 // One sound: what plays when a pad is hit within a velocity range. All values in real units.

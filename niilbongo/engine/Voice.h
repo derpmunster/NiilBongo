@@ -10,6 +10,7 @@
 #include "Kit.h"
 #include "Dsp.h"
 #include "Bronze.h"
+#include "Chip.h"
 #include "Hits.h"
 
 namespace nb {
@@ -199,6 +200,7 @@ public:
         if (model == Block) setBlock();
         if (model == Hand) setHand(std::clamp(velocity, 0.f, 1.f));
         if (character < 0 && p.body > 0 && (model == Tom || model == Hand || model == Block || (model >= Membrane && model <= Bell))) clearModes();
+        if (model == Chip || noiseMode == NoiseChip) setChip(s, seed);
         if (noiseMode == NoiseBeads) setBeads(std::clamp(velocity, 0.f, 1.f));
         if (noiseMode == NoiseWires) setWires(std::clamp(velocity, 0.f, 1.f));
         if (model == Cymbal) cym.start(s.tune, p.decay, p.tone, p.chr, p.spread, hard, std::clamp(velocity, 0.f, 1.f), v, (uint32_t)std::lround(s.tune * 8) + 31u * (uint32_t)std::lround(s.spread * 16), rng, fades ? p.attack - std::max(0.f, p.begins) : 0.f); // pads tuned alike are the same cymbal
@@ -214,7 +216,7 @@ public:
     void setCurves() {
         const auto much = [](float knob) { return std::fabs(knob) < .004f ? 0.f : std::exp2(-4 * std::clamp(knob, -1.f, 1.f)) - 1; };
         upBend = much(p.attackCurve); downBend = much(p.decayCurve); bends = (upBend != 0 || downBend != 0) && noiseMode != NoiseStir; if (!bends) return; // a brush that stays on the head is the player's hand, not an envelope
-        const bool fadesIn = model <= Pair || model == Tube || p.body <= 0; // what follows its Attack from the first moment
+        const bool fadesIn = model <= Pair || model == Chip || model == Tube || p.body <= 0; // what follows its Attack from the first moment
         climb = (model == Hit ? fadeIn() : grow > 0 ? grow : model == Bronze ? 0.f : fadesIn && p.attack > .0005f ? p.attack : 0.f) * sr;
         const float lasts = model >= Cymbal && (model == Cymbal || model == Bronze || model == Hit) ? p.decay : p.body <= 0 || model == Tube /* it sounds as long as its breath */ ? p.noiseDecay : p.noise > 0 ? std::max(p.decay, p.noiseDecay) : p.decay;
         sunk = 1; aims = downBend < 0 ? -.001f * downBend : 0; sinks = std::exp(-6.9f / (std::max(lasts, .004f) * sr)); passed = 0; ended = false;
@@ -300,12 +302,14 @@ public:
                     if (buzz > 1e-6f) { sum += bp[0].bandpass(rng.next()) * buzz * std::min(1.f, time * 500); buzz *= buzzK; } // the snare's wires answer a hard hit
                     x = sum * .9f; break; }
                 case Hand: x = runHand(time); break;
+                case Chip: x = chipOsc.next(p.tune * chipRatio(time) * dt) * chipVolume(time - p.attack, p.decay) * .7f; break;
                 default: { float sum = 0; for (int k = 0; k < nModes; ++k) sum += runMode(mode[k], push * mode[k].in); x = sum; }
             }
             x *= p.body; if (haze) x = inHaze(x);
             // noise
             if (p.noise > 0 && noiseMode == NoiseSweep) { const float a = p.attack > .0005f ? std::min(1.f, time / p.attack) : 1.f; const float e = nenv * a * a * (3 - 2 * a); if (e > 1e-5f || wenv > 1e-5f) x += sweep(e, time) * p.noise; }
             else if (p.noise > 0 && noiseMode == NoiseWires) { x = nf.high(x); if (landing > 0 || whisper > 1e-5f || slide > 1e-5f) x += tapWires() * p.noise; } // and no thump under the drum's lowest note
+            else if (p.noise > 0 && noiseMode == NoiseChip) { const float e = chipVolume(time - p.attack, p.noiseDecay); if (e > 0) x += chipNoise.next(chipSpeed * (p.body <= 0 ? chipRatio(time) : 1.f) * dt) * e * att * p.noise; } // alone it goes the way of the pitch, too
             else if (p.noise > 0 && noiseMode == NoiseBeads) {
                 while (nextBead < nBeads && t >= (uint64_t)beadAt[nextBead]) { bead += beadAmp[nextBead]; sand += beadAmp[nextBead] * .3f; ++nextBead; }
                 if (sand > 1e-5f && rng.next() * .5f + .5f < grainP) bead += sand * (.3f + .4f * (rng.next() * .5f + .5f)); // the sand: smaller beads, ever fewer
@@ -318,9 +322,9 @@ public:
                 if (e > 1e-5f) { const float w = white(); float y = noiseMode == NoiseBrush ? brush(w, e * att, dt) : noiseMode == NoiseLow ? nf.low(w) : noiseMode == NoiseHigh ? nf.high(w) : nf.bandpass(w) * (1 + 1.5f * p.noiseRes); x += y * e * p.noise * ((model == Tube && !fades) || ramps ? 1 : att); }
             }
             // the click: a short knock that tells a soft mallet from a hard stick
-            if (p.snap > 0 && cenv > 1e-4f && model != Hand) { const float w = tick * rng.next() + .8f * (time < .00035f ? 1.f : -.4f); x += cf.bandpass(w) * cenv * p.snap * (model == Tom ? 1.6f : fades && model == Cymbal ? .6f * att : .6f); cenv *= clickK; }
+            if (p.snap > 0 && cenv > 1e-4f && model != Hand && model != Chip) { const float w = tick * rng.next() + .8f * (time < .00035f ? 1.f : -.4f); x += cf.bandpass(w) * cenv * p.snap * (model == Tom ? 1.6f : fades && model == Cymbal ? .6f * att : .6f); cenv *= clickK; }
             if (p.drive > 0) x = std::tanh(hot * x) / cooled * (1 + .5f * p.drive);
-            x *= gain * (model <= Pair || ramps ? att : 1.f);
+            x *= gain * (model <= Pair || model == Chip || ramps ? att : 1.f);
             if (fading > 0) { fade -= fading; if (fade <= 0) { on = false; return false; } x *= fade; }
             if (relK < 1) { x *= rel; rel *= relK; if (rel < 1e-4f) { on = false; return false; } }
             out[i] += x;
@@ -420,7 +424,7 @@ private:
         growing = late > 0; grow = late; if (p.body <= 0) { is = p.noise * p.noise; behind(); return; }
         const bool struck = (model >= Membrane && model <= Bell) || model == Block || model == Tom || model == String || (model == Hand && p.attack > kFlick);
         if (!struck) {
-            if (model <= Pair || model == Cymbal) p.body *= even(fall); if (model == Tube) p.body *= even(hiss); // a tube sounds as long as its breath
+            if (model <= Pair || model == Cymbal || model == Chip) p.body *= even(fall); if (model == Tube) p.body *= even(hiss); // a tube sounds as long as its breath
             if (model == Sine) ph[0] = turned((float)-std::fmod(turnsUntil(p.attack - own), 1.));
             is = p.body * p.body + p.noise * p.noise; behind(); return;
         }
@@ -488,6 +492,7 @@ private:
     // How strong a layer's noise is behind its filter (white noise of +-1 in), heard by an ear, which is keener over 1 kHz
     float noisePower(float res) const { return noisePower(noiseMode, 200 * std::exp2(p.tone * 6.3f) * shift, res, sr / over); }
     static float noisePower(int kind, float hz, float res, float sr) {
+        if (kind == NoiseChip) return 1; // its two loops are as strong
         const float q = .5f + 7.5f * res * res, top = .5f * sr, wide = 1.57f * std::min(hz, .45f * sr);
         return (kind == NoiseLow ? wide * q : kind == NoiseHigh ? std::max(.1f * top, top - hz) + wide * q : (1 + 1.5f * res) * (1 + 1.5f * res) * wide / q) / top / 3 * keen(kind == NoiseHigh ? 2 * hz : hz);
     }
@@ -501,6 +506,11 @@ private:
         const float g = std::min(8.f, std::sqrt(before / std::max(after, 1e-12f)));
         for (int k = 0; k < count; ++k) { const float by = g * (k == own ? 1.f : clear); if (model == Tom) ta[k] *= by; else if (model == Hand) for (auto& f : finger) f.in[k] *= by; else mode[k].in *= by; }
     }
+    // 1.4.0: the Chip model and the Chip noise (Chip.h). Char is the wave, Spread the way its pitch goes, Snap how fast a run of notes is, Tone the speed of the noise, and
+    // Noise reso over the middle makes it loop
+    void setChip(const Sound& s, uint32_t seed) {
+        chipOsc.start(chipWave(p.chr)); chipNoise.start(p.noiseRes > .5f); chipSpeed = ChipNoise::speed(p.tone) * shift; way = chipWay(s.spread); each = chipFrames(s.snap); dice = seed; frame = -1; }
+    float chipRatio(float time) { if (const int now = (int)(time * 60); now != frame) { frame = now; chipBend = std::exp2(chipPitch(way, now, each, p.pitch, p.pitchTime, dice) / 12); } return chipBend; }
     float white() { const float w = rng.next(); return over > 1 ? lid.low(w) : w; } // the noise of a layer. At high sample rates it stops where 44.1 or 48 kHz would: what nobody hears must not push the rest down in a drive, nor fold into it in a crusher
     float inHaze(float x) {
         splitLow += (x - splitLow) * splitA; const float part[2] = {splitLow, x - splitLow}; float note = 0, air = 0;
@@ -900,6 +910,7 @@ private:
     static constexpr int kString = 4096; // lowest string 11 Hz at 44.1 kHz, 47 Hz at 192 kHz
     Sound p; int model = 0, noiseMode = 0, nModes = 0, retune = 0, w = 0; uint64_t t = 0;
     float sr = 44100, fr = 44100, gain = 1, hard = .5f, env = 1, nenv = 1, cenv = 1, bend = 1, fade = 1, fading = 0, peak = 0, hp = 0, lp = 0, len = 100, z = 0, dull = 1; int quiet = 0;
+    ChipOsc chipOsc; ChipNoise chipNoise; float chipSpeed = 0, chipBend = 1; int way = 0, each = 1, frame = -1; uint32_t dice = 0;
     float ph[2] = {}, mph[6] = {};
     Mode mode[kModes]; Svf nf, cf, lid, bp[2]; Rng rng; std::unique_ptr<float[]> buf; CymbalBank cym; BronzeBank bronze;
 };

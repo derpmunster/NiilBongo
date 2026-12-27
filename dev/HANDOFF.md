@@ -110,6 +110,7 @@ The companion synth, started 2026-12-19 on branch `claude/project-thread-ecg3ys`
 - **The window**: `kChipKnobs`, `kLoopKnob`; Wave and Way are knobs with steps. All models and noises are offered now.
 - **Fixed on the way**: Save kit as told the host about the change too late (f553c62); a bronze cymbal turned into a hit and then into another model could keep a Pitch over 48.
 - **Tests**: "1.4.0: Chiptune" in EngineTest.
+- **State**: draft made on 2026-12-27 (run 52104697816, from 471bf40), its six files checked. It holds all of 1.2.0 and 1.3.0, whose drafts were still unpublished then.
 
 ### NiilBongo 1.3.0, the version after 1.2.0 (branch `claude/project-thread-ecg3ys`)
 1.3.0 is one new kit, **Cinematic Fantasy, number 26**: 13 families of four pads and six of two, grooves 416 to 431, asked for on 2026-12-26 ("Let's do a Fantasy kit too"; "I want some iconic hits"). The list with its sources: https://claude.ai/artifact/PWNfdiC1cgNSV7hHSENP6K; two of its 18 sounds, Gate Ram and City Bell, are spares. Eetu heard each half and the grooves as files first and approved them all ("Yes, all eight" twice, "Yes, all 16"). Nothing in it copies a sound, a melody or a name from a film, a series or a book.

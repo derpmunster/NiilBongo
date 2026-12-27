@@ -115,6 +115,7 @@ The companion synth, started 2026-12-19 on branch `claude/project-thread-ecg3ys`
   - *The chirps*: the runs of Title Screen and Bonus Round are 5 dB softer (they stood 7 dB under the drums, the others 8 to 11), and Title Screen's coin and blips too. Never released before, so no old version is kept.
   - *The reel*: one groove of each cinematic kit, two of Chiptune instead of five. Techno Peak and Breakbeat Florida are out and Metal Thrash is in for Metal Groove, as the ones closest to another example in color and rhythm.
 - **Release notes** say "New since 1.1.0", for 1.2.0 and 1.3.0 stayed drafts.
+- **After 1.4.0**: the kit button's hint counts the kits (17, 8 and 3; 1.4.0 says 15, 8 and 2). A new kit has to change it. The hand test before a release: https://claude.ai/artifact/9PHNCJkoKeTPo4ZeXqij5L, section 1 is written anew for each version.
 
 ### NiilBongo 1.3.0, the version after 1.2.0 (branch `claude/project-thread-ecg3ys`)
 1.3.0 is one new kit, **Cinematic Fantasy, number 26**: 13 families of four pads and six of two, grooves 416 to 431, asked for on 2026-12-26 ("Let's do a Fantasy kit too"; "I want some iconic hits"). The list with its sources: https://claude.ai/artifact/PWNfdiC1cgNSV7hHSENP6K; two of its 18 sounds, Gate Ram and City Bell, are spares. Eetu heard each half and the grooves as files first and approved them all ("Yes, all eight" twice, "Yes, all 16"). Nothing in it copies a sound, a melody or a name from a film, a series or a book.

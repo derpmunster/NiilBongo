@@ -1,6 +1,6 @@
 """The pictures in the user's guide, taken from the plugin's own window. Build the DLL first (bash niilbongo/dev-test.sh), then
     python3 niilbongo/dev/guidepics.py /tmp/guidepics
-writes 1-window, 2-stickers, 3-aggro, 4-sound, 5-touch, 6-flair, 7-looks, 8-cinematic, 9-synthetic and 10-fantasy as PNG files. They are uploaded to the online guide by
+writes 1-window, 2-stickers, 3-aggro, 4-sound, 5-touch, 6-flair, 7-looks, 8-cinematic, 9-synthetic, 10-fantasy and 11-chiptune as PNG files. They are uploaded to the online guide by
 hand; dev/HANDOFF.md says where each one goes. Everything is taken at 200 %, so the pictures stay sharp in print."""
 import shlex, subprocess, sys
 from pathlib import Path
@@ -30,6 +30,7 @@ shots(0, 'kit 0 rename 21 "My sound" shot gsta click 80 567 pump 200 shot gstb')
 shots(0, f'click 212 32 pump 600 click 212 32 pump 600 click 212 32 pump 600 click 80 567 pump 200 click 70 473 pump 1500 {QUICK} {AWAY} shot gcin')  # the last kit but two in the menu, its bank B
 shots(0, f'click 212 32 pump 600 click 212 32 pump 600 click 165 567 pump 200 click 185 473 pump 1500 {QUICK} {AWAY} shot gsyn')  # the last kit but one, its bank D
 shots(0, f'click 212 32 pump 600 click 122 567 pump 200 click 70 473 pump 1500 {QUICK} {AWAY} shot gfan')  # the last kit, its bank C
+shots(0, f'kit 27 click 122 567 pump 200 click 70 357 pump 1500 {QUICK} {AWAY} shot gchip')                      # Chiptune, its bank of game sounds
 
 # 1. The whole window, its four areas numbered in the margins.
 win = shot('gwin'); m = 42; page = Image.new('RGBA', (win.width + 2 * m * S, win.height), (0, 0, 0, 0)); page.paste(win, (m * S, 0)); d = ImageDraw.Draw(page)
@@ -71,3 +72,6 @@ save(shot('gsyn'), '9-synthetic')
 
 # 10. The fantasy one, its bank with the horn, the organ and the storm.
 save(shot('gfan'), '10-fantasy')
+
+# 11. Chiptune, its bank with the game sounds.
+save(shot('gchip'), '11-chiptune')

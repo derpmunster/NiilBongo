@@ -9,30 +9,31 @@
 # switching is a dry final mix (Mix, mastered by master.h); Room, Big and AGGRO are heard only in the examples at the end that show them off (1.0.13);
 # a crash only after a fill or where a part starts, at most one in an electronic example; no pad named after its echo, no cowbell all the way, no vinyl crackle (1.0.14).
 > NiilBongo {V} groove reel ({LEN}). Every groove is a factory groove, played and mixed by NiilBongo {V} itself, then mastered like a finished track (bus compression and a limiter). Every sound is synthesized; there are no recordings in it.
-> New in {V}: the kit Cinematic Fantasy, 64 hits out of old tales, from deep drums and dragon wings to a tower bell and a storm that breaks on the beat. The electronic kits are completely dry.
-> Reverb is heard only in the cinematic kit, which plays in its hall, and at the end, where two examples switch their settings as they play: the FX setting goes Dry, Mix, Room, Big, and AGGRO rises from 0 (mellow) to 100 (max AGGRO).
-0:6:2:4:516@3 | House Disco | (House; 122 BPM)
-23:53:2:8:772@4 | DnB Jump Up | (Tech DnB; 174 BPM)
-5:86:2:4:518 | Hip-Hop West Coast | (Hip-Hop; 94 BPM)
-1:28:2:4:516@6 | Techno Monday Machine | (Techno; 130 BPM)
-3:62:2:8:516@2 | DnB Tramen | (DnB; 174 BPM)
-7:114:2:4:6 | Synthwave Outrun | (Synthwave; 124 BPM)
-4:69:2:4:772@2 | Jungle Think | (Jungle; 168 BPM)
-6:108:2:4:518 | Trap Atlanta Bando | (Trap; 140 BPM)
-9:146:2:4:518 | Breakbeat Big Beat | (Breakbeat; 128 BPM)
-2:39:2:4:516@4 | Trance Anthem | (Trance; 138 BPM)
-10:169:2:4:518 | Lo-fi Bedroom | (Lo-fi Chill; 80 BPM)
-8:139:2:4:516@1 | Electro Detroit | (Electro; 128 BPM)
-11:185:2:4:1030 | Pop Funk | (Pop Rock; 108 BPM)
-21:347:2:4:1030 | Jazz Funk | (Jazz; 100 BPM)
-20:321:2:4:1030 | GM Rock | (GM Acoustic; 122 BPM)
-22:361:2:4:6 | Metal Power | (Metal; 140 BPM)
-0:1:2:4:518:13:209:2 | House Deep + Afro Kuku | (House and Afro kits together; 120 BPM)
-9:144:2:4:518:14:227:2 | Breakbeat + Ayoub | (Breakbeat and Middle Eastern kits together; 112 BPM)
-12:194:2:4:518 | Latin Samba | (Latin; 104 BPM)
-15:244:2:4:518 | Bollywood Dance | (Indian; 112 BPM)
-26:420:3:4:514 | Siege March | (Cinematic Fantasy, a new kit, in its hall; 84 BPM)
-26:417:3:5:514 | Pit of Anvils | (Cinematic Fantasy; 108 BPM): the forge, with five beats to a bar
-26:431:3:8:518 | Last Stand | (Cinematic Fantasy; 120 BPM)
-0:5:0:4:526 | House Garage, the FX settings | (130 BPM, AGGRO at 50) | Dry;Mix, dry too in this kit;Room;Big
-9:159:2:8:534 | Breakbeat Chemical Block, AGGRO | (128 BPM, in Mix) | AGGRO 0;AGGRO 25;AGGRO 50;AGGRO 75, rising to 100
+> New in {V}: the kit Chiptune, the drums, basses, chords and beeps of an old video game, and all of its notes can be tuned to your song's key. The electronic kits are completely dry.
+> Reverb is heard only at the end, where two examples switch their settings as they play: the FX setting goes Dry, Mix, Room, Big, and AGGRO rises from 0 (mellow) to 100 (max AGGRO).
+0:10:2:4:516@3 | House Soulful | (House; 120 BPM)
+23:56:2:8:772@4 | DnB Steppy | (Tech DnB; 174 BPM)
+5:90:2:4:518 | Hip-Hop Trunk Rattle | (Hip-Hop; 96 BPM)
+1:25:2:4:516@6 | Techno Peak | (Techno; 138 BPM)
+3:61:2:8:516@2 | DnB Brown Paper | (DnB; 172 BPM)
+7:119:2:4:6 | Synthwave Darksynth | (Synthwave; 126 BPM)
+4:78:2:4:772@2 | Jungle Sound Clash | (Jungle; 168 BPM)
+6:106:2:4:518 | Trap Rage | (Trap; 155 BPM)
+9:149:2:4:518 | Breakbeat Florida | (Breakbeat; 132 BPM)
+2:42:2:4:516@4 | Trance Classic | (Trance; 136 BPM)
+10:172:2:4:518 | Lo-fi Detroit Lean | (Lo-fi Chill; 84 BPM)
+8:135:2:4:516@1 | Electro Miami | (Electro; 134 BPM)
+27:432:2:4:518 | Title Screen | (Chiptune, a new kit; 120 BPM)
+27:434:2:8:518 | Boss Fight | (Chiptune; 160 BPM)
+27:438:2:4:518 | Night City | (Chiptune; 108 BPM)
+27:445:2:4:518 | Coin Funk | (Chiptune; 104 BPM)
+11:190:2:4:1030 | Rock Aero Funk | (Pop Rock; 108 BPM)
+21:351:2:4:1030 | Jazz Second Line | (Jazz; 104 BPM)
+20:323:2:4:1030 | GM Disco | (GM Acoustic; 118 BPM)
+22:354:2:4:6 | Metal Groove | (Metal; 110 BPM)
+0:3:2:4:518:13:210:2 | House Tribal + Afrobeat | (House and Afro kits together; 124 BPM)
+5:92:2:4:518:14:224:2 | Hip-Hop President + Maqsum | (Hip-Hop and Middle Eastern kits together; 96 BPM)
+12:195:2:4:518 | Latin Mambo Bell | (Latin; 108 BPM)
+15:247:2:4:518 | Dholak Folk | (Indian; 112 BPM)
+27:433:0:8:526 | First Level, the FX settings | (Chiptune; 140 BPM, AGGRO at 50) | Dry;Mix;Room;Big
+1:17:2:8:534 | Techno Driving, AGGRO | (134 BPM, in Mix) | AGGRO 0;AGGRO 25;AGGRO 50;AGGRO 75, rising to 100

@@ -100,9 +100,20 @@ The companion synth, started 2026-12-19 on branch `claude/project-thread-ecg3ys`
 - Names that clash with the Mac SDK and broke the Mac build: `wide`, `Pattern` (use `toWide`, `nb::Pattern` in files that include MacGdi.h); `small`, `far` and `near` are macros in the Windows headers.
 - Not checked by ear (levels and tone are set by measurement against CC0 recordings that are not shipped), and song sync was only run in the stand-in host, not in real FL Studio.
 
+### NiilBongo 1.4.0, the version after 1.3.0 (branch `claude/project-thread-ecg3ys`)
+1.4.0 is one new kit, **Chiptune, number 27**: a drum kit with 63 pads, grooves 432 to 447, asked for on 2026-12-27 ("Let's build a videogame/8bit/chiptune kit"). Eetu heard the sounds and the grooves on a page first (https://claude.ai/artifact/VNbmJfZ6gVnGm22XkTt3hK) and approved them ("Yes, write the grooves", "Yes, all 16"). No game, console or maker is named or copied in it.
+- **The chip**: `engine/Chip.h`, new model `Chip` (16) and new noise `NoiseChip` (9). Char is the wave (`ChipWave`), Spread the way of the pitch (`ChipWay`), Snap the speed of a run, Noise reso over .5 the short loop of 93 steps. Char and Spread are saved as fractions of the two lists, so **neither list can ever grow**. The waves are read as their mean over a sample, so they alias little; the loop's own mean is taken off, or it thumps.
+- **Key** ("let's make sure we can tune this kit"): it is the one drum kit that follows Key. `keyShift()` moves a pad whose first layer is a Chip by up to six semitones, all pads together, since the kit is made in C minor. Kicks, snares, claps, hats, cymbals, Side Stick, Click and Explosion stay.
+- **It stands after the cinematic kits by number and with the drum kits in the menu.** `ofCinema(kit)` replaces `kit >= kFirstCinema`; use it. `kCinemaFills[]` is indexed by kit minus 24, so Hybrid (28) needs a row for 27 or an index of its own.
+- **Bank D** (pads 48 to 63) plays the tune: a fill of Flair leaves it alone (Groove.h). In `Tracks.h` the kit has a plan of its own.
+- **Grooves**: `tools/chipgrooves.py`. Water Stage has twelve steps to a bar.
+- **The window**: `kChipKnobs`, `kLoopKnob`; Wave and Way are knobs with steps. All models and noises are offered now.
+- **Fixed on the way**: Save kit as told the host about the change too late (f553c62); a bronze cymbal turned into a hit and then into another model could keep a Pitch over 48.
+- **Tests**: "1.4.0: Chiptune" in EngineTest.
+
 ### NiilBongo 1.3.0, the version after 1.2.0 (branch `claude/project-thread-ecg3ys`)
 1.3.0 is one new kit, **Cinematic Fantasy, number 26**: 13 families of four pads and six of two, grooves 416 to 431, asked for on 2026-12-26 ("Let's do a Fantasy kit too"; "I want some iconic hits"). The list with its sources: https://claude.ai/artifact/PWNfdiC1cgNSV7hHSENP6K; two of its 18 sounds, Gate Ram and City Bell, are spares. Eetu heard each half and the grooves as files first and approved them all ("Yes, all eight" twice, "Yes, all 16"). Nothing in it copies a sound, a melody or a name from a film, a series or a book.
-- **Next kit**: 27, Cinematic Hybrid (1.4.0).
+- **Next kits**: 27 is Chiptune (1.4.0), 28 Cinematic Hybrid (1.5.0).
 - **Three late ones** (2026-12-26, "The low horn is a big overused in the grooves"; "Lets do all 3"): Dark Horn (169), Tower Bell (170) and Giant Gong (171), each with a Root and a Fifth, on pads 34/35, 38/39 and 46/47. Watch Horn, Fateful Organ and Crashing Light gave up their Octave and Twelfth, which no groove played. Five grooves changed (417, 418, 420, 427, 431). Two rounds; horn B, the hollow one that slides up into its note, was picked on 2026-12-27. The gong is a `GongHit` with a note: the new fields `deep` to `speak` at the end of the struct, off (-60 dB) in Tam-Tam, which stays bit for bit the same.
 - **The hits**: recipes 120 to 169, of the kind `MythHit` in `engine/Hits.h` (skins, plates, small things, breath, a throat and glass; each is heard only where a hit asks for it).
 - **Stormwall and Ten Heartbeats** lead up to a blow: `MythHit::beats` above 0 works as `FutureHit::beats`, and `HitKind::beats()` asks both. The blow is struck at the end, and rings on for some beats more (`beatsLong()`: its beats + 4). `landSwells()` starts them earlier in a groove.
@@ -112,7 +123,7 @@ The companion synth, started 2026-12-19 on branch `claude/project-thread-ecg3ys`
 
 ### NiilBongo 1.2.0, the version after 1.1.0 (branch `claude/project-thread-ecg3ys`)
 1.1.0 was published on 2026-12-26, 14:22 UTC (tag `niilbongo-v1.1.0`, from 5ce5e48). 1.2.0 is one new kit, **Cinematic Synthetic, number 25**: 16 families of four pads, grooves 400 to 415. Eetu heard every bank and the grooves as files first and approved them all on 2026-12-26 ("Yes, all eight" twice, "Yes, all 16"), after a first round that got: "both sounded great. What I am looking for is more Cyberpunk and Scifi".
-- **Next kits**: 26 is Cinematic Fantasy (1.3.0; the list: https://claude.ai/artifact/PWNfdiC1cgNSV7hHSENP6K), 27 Cinematic Hybrid (1.4.0).
+- **Next kits**: 26 is Cinematic Fantasy (1.3.0; the list: https://claude.ai/artifact/PWNfdiC1cgNSV7hHSENP6K), 27 Chiptune (1.4.0), 28 Cinematic Hybrid (1.5.0).
 - **The hits**: recipes 58 to 119 in `engine/Hits.h` (`tools/hits.py`, levels in `tools/hit_levels.txt`). 58 to 70 are the first round: no pad uses them, the Hit model on the Sound page has them, and Hybrid may. In hits.py all fields on a line of a struct must be one declaration.
 - **Time in beats**: `FutureHit::beats` above 0 leads up to an arrival, below 0 takes that long to go, 0 has its own time. `Voice` takes the song's tempo when it starts. `onTheBeat()` keeps Length on whole steps. `beatsLong()` is how long a pad takes, a fly-by twice its beats. `landSwells()` in Drums.h starts such a pad of a groove earlier by its beats, and `readFrom()` knows about it.
 - A pad's Decay goes to 12 s and is what a project saves: a hit's `wallT` must not be longer (the riser of 8 bars had 16).

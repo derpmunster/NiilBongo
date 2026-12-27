@@ -461,7 +461,7 @@ private:
         const float c = std::clamp(character, -1.f, 1.f), less = std::max(0.f, -c); clear = 1 - .9f * less; haze = c > 0 && p.body > 0;
         if (p.body <= 0) { // a sound that is all noise: its filter begins to whistle, or opens. A brush has none
             if (c == 0 || noiseMode == NoiseBrush || noiseMode == NoiseSweep || noiseMode == NoiseWires) return;
-            if (c < 0 && !alone) { p.noise *= 1 - less; return; } // beside a layer that has the note, the noise steps back
+            if (c < 0 && !alone) { p.noise *= 1 - (noiseMode == NoiseChip ? .45f : 1.f) * less; return; } // beside a layer that has the note, the noise steps back. 1.4.0: a chip's not all the way (its note is often no more than a click)
             const float was = noisePower(p.noiseRes); p.noiseRes = c < 0 ? p.noiseRes + (1 - p.noiseRes) * .9f * less : p.noiseRes * (1 - c); p.noise *= std::sqrt(was / noisePower(p.noiseRes)); return; }
         spare = 0;
         if (less > 0) { // towards the note: no noise, a softer click, fewer overtones, a longer ring
@@ -469,7 +469,7 @@ private:
             if (p.noise > 0 && !brush) spare = 4 * noisePower(p.noiseRes) * p.noise * p.noise * less * (2 - less) * p.noiseDecay * sr / 13.8f; // what the noise gives up, the note takes over
             if (!brush) p.noise *= 1 - less; p.snap *= 1 - .7f * less; p.decay *= 1 + .4f * less;
             if (model == Sine) p.chr *= 1 - less; if (model == FM) p.chr *= 1 - .8f * less; if (model == Pair) p.chr += (1 - p.chr) * less;
-            others *= less * (2 - less) / std::max(p.level * p.level, 1e-6f); if (model <= Pair) p.body *= std::sqrt(std::clamp(others / (.5f * p.body * p.body * keen(p.tune) * heardFor(p.decay) + 1e-12f), 1.f, 16.f)); return; }
+            others *= less * (2 - less) / std::max(p.level * p.level, 1e-6f); if (model <= Pair || model == Chip) p.body *= std::sqrt(std::clamp(others / (.5f * p.body * p.body * keen(p.tune) * heardFor(p.decay) + 1e-12f), 1.f, 16.f)); return; }
         if (!haze) return;
         const bool skin = model == Membrane || model == Hand || model == Tom || model == Sine;
         auto ease = [](float u) { u = std::clamp(u, 0.f, 1.f); return u * u * (3 - 2 * u); };

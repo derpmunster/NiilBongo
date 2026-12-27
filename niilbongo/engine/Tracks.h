@@ -17,6 +17,8 @@ inline const char* const kDrumTracks[kTracks] = {"Kicks and subs", "Snares", "Cl
 inline const TrackPlan kTrackPlans[] = {
     {"Jazz", {"Kicks", "Snares", "Snaps", "Toms", "Hats", "Cymbals", "Percussion", "Brushes"}, // a drum kit, but its brushes on the snare are quiet, and want a track of their own
         {"0 24", "1 2 20 21", "27", "5 7 9 11 12 14 25 42 43 48 49 50", "6 8 10 26 44", "13 15 16 17 22 23 45 46 47", "28 29", "3 4 18 19 32 33 34 35 36 37 38 39 40 41"}},
+    {"Chiptune", {"Kicks", "Snares", "Claps", "Toms", "Hats and cymbals", "Percussion and game sounds", "Basses", "Chords"}, // a drum kit whose first five are the others', but its basses and chords play a tune
+        {"0 24 29", "1 2 4 27", "3 26", "5 7 9 11 12 14 25 32 33 34", "6 8 10 13 15 30 31", "16 17 18 19 20 21 22 23 28 36 37 38 39 40 41 42 43 44 45 46 47", "48 49 50 51 52 53 54", "55 56 57 58 59 60 61 62 63"}},
     {"Latin", {"Surdos", "Congas and bongos", "Slaps and touches", "Wood", "Shakers and scrapers", "Bells", "Timbales", "Cuicas and whistle"},
         {"18 19", "0 3 4 5 6 32", "1 2 33 34 35 36 37", "12 25 30", "13 14 15 24 26 27", "10 11 16 17", "7 8 9 23", "20 21 22 28 29"}},
     {"Afro", {"Low drums", "Djembes and drums", "Slaps and touches", "Wood and claps", "Shakers", "Bells", "Balafons and log drums", "Talking drums and udus"},

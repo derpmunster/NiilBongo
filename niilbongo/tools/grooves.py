@@ -2043,7 +2043,7 @@ def main():
     # what Flair deals doesn't change when somebody moves a pad to another tuning knob
     def group(role, name):
         if role == "hit": return "kick" if name.endswith(" Sub") and name.startswith(CINEMA_DRUMS) else "drum" if name.startswith(CINEMA_DRUMS) else "" # 1.1.0: a cinematic kit's drums; steel, doors, cymbals and tones are in none
-        if name.startswith(("Bass ", "Arp ")): return "" # 1.4.0: Chiptune's harmony is no drum
+        if name.startswith(("Bass ", "Arp ")) and "Drum" not in name: return "" # 1.4.0: Chiptune's harmony is no drum
         if role == "kick": return "kick"
         if role in ("snare", "clap") or name.startswith(("Side Stick", "Cross Stick", "Rim", "Brush Rim")): return "snare"
         return "drum" if role in ("hat", "ohat", "tom", "perc") else ""

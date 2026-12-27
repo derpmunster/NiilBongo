@@ -110,7 +110,11 @@ The companion synth, started 2026-12-19 on branch `claude/project-thread-ecg3ys`
 - **The window**: `kChipKnobs`, `kLoopKnob`; Wave and Way are knobs with steps. All models and noises are offered now.
 - **Fixed on the way**: Save kit as told the host about the change too late (f553c62); a bronze cymbal turned into a hit and then into another model could keep a Pitch over 48.
 - **Tests**: "1.4.0: Chiptune" in EngineTest.
-- **State**: draft made on 2026-12-27 (run 52104697816, from 471bf40), its six files checked. It holds all of 1.2.0 and 1.3.0, whose drafts were still unpublished then.
+- **After the first draft** (run 52104697816; Eetu's test list passed but for the reel, 2026-12-27): "the tabla/bongo sound is too loud and good use a more interesting rhythm" (DnB Brown Paper), "Title Screen - chirps are too high volume", and "lets get an example of a groove from each cinematic kits and replace segments that appear in abundance".
+  - *The bongo*: `BONGO` in `tools/grooves.py`, 14 grooves of the family, version A of two that Eetu heard. A released groove keeps its number: its old strokes are in `kBefore14` (Grooves.h), read where `Drums::before14` is on, which is a project without mark 8 in "PLC1", until a groove is picked. The next groove that changes needs a mark and a table of its own.
+  - *The chirps*: the runs of Title Screen and Bonus Round are 5 dB softer (they stood 7 dB under the drums, the others 8 to 11), and Title Screen's coin and blips too. Never released before, so no old version is kept.
+  - *The reel*: one groove of each cinematic kit, two of Chiptune instead of five. Techno Peak and Breakbeat Florida are out and Metal Thrash is in for Metal Groove, as the ones closest to another example in color and rhythm.
+- **Release notes** say "New since 1.1.0", for 1.2.0 and 1.3.0 stayed drafts.
 
 ### NiilBongo 1.3.0, the version after 1.2.0 (branch `claude/project-thread-ecg3ys`)
 1.3.0 is one new kit, **Cinematic Fantasy, number 26**: 13 families of four pads and six of two, grooves 416 to 431, asked for on 2026-12-26 ("Let's do a Fantasy kit too"; "I want some iconic hits"). The list with its sources: https://claude.ai/artifact/PWNfdiC1cgNSV7hHSENP6K; two of its 18 sounds, Gate Ram and City Bell, are spares. Eetu heard each half and the grooves as files first and approved them all ("Yes, all eight" twice, "Yes, all 16"). Nothing in it copies a sound, a melody or a name from a film, a series or a book.

@@ -527,11 +527,12 @@ public:
     int dealt = kFlairNow; // 1.0.15: whose rules Flair deals by when it is switched on again: a project from before keeps its own until somebody rolls again or turns its Pause
     bool places = true; // 1.0.14: hits land beside their pads' places (a groove's, see placeHits, and notes with a pan). Off in a project from before, which plays as it did until a groove is picked or sent to the piano roll
     bool leans = true; // 1.1.0: a drummer's hand keeps the time in the drummers' kits (timeHand), and two hands are enough (twoHands). Off in a project from before, until a groove is picked
+    bool before14 = false; // 1.4.0: a project from before, whose groove keeps the strokes it was made with (kBefore14), until a groove is picked
     bool ends = true; // 1.0.15: the end of a note ends the hit it began, and no other. Off in a project from before, where the first of two notes that overlap on one pad cut the second one short as well, and the very first hits rang on past their notes
     void setGroove(int number) { readTouched(number); running = false; }
     uint64_t padMask() const { uint64_t mask = 0; for (int i = 0; i < kPads && i < 64; ++i) if (!kit.pad[i].empty()) mask |= 1ull << i; return mask; }
     bool stale() const { return groove.number >= 0 && gKit != readFrom(kit); } // 1.0.15: the kit has changed in a way that changes the groove: regroove() then. Inside the edit lock
-    void readTouched(int number) { gTouch[0] = kit.touch[THumanize]; gTouch[1] = kit.touch[TGhosts]; gKit = readFrom(kit); readGroove(leans ? writtenAnew(number) : number, groove, gSpeed, gSwing, gFeel, &flair, padMask(), 2 * gTouch[0], 2 * gTouch[1], kit.even);
+    void readTouched(int number) { gTouch[0] = kit.touch[THumanize]; gTouch[1] = kit.touch[TGhosts]; gKit = readFrom(kit); readGroove(leans ? writtenAnew(number) : number, groove, gSpeed, gSwing, gFeel, &flair, padMask(), 2 * gTouch[0], 2 * gTouch[1], kit.even, before14);
         if (groove.number >= 0) groove.number = number; // also of one written anew
         oneHat(groove, kit, gSpeed == 0 ? .6f : gSpeed == 2 ? .15f : .3f); if (leans) { const float slow = gSpeed == 0 ? 2.f : gSpeed == 2 ? .5f : 1.f; timeHand(groove, 2 * gTouch[0], slow); twoHands(groove, slow); realHats(groove, slow); playRolls(groove, 2 * gTouch[0]); } if (places) placeHits(groove, kit, 2 * gTouch[0]); landSwells(groove, kit, gBpm = bpm); ++written; }
     // 1.0.11: the groove read again under a playing clock (a Touch knob moved): it carries on from where it was. 1.0.15: each hit is a little
@@ -696,8 +697,8 @@ private:
 // What a project keeps: the kit, then the groove and whether it goes with the song. Older projects end after the kit.
 inline std::vector<uint8_t> saveState(Drums& d) {
     auto k = std::make_unique<Kit>(); int32_t tail[3] = {0x31565247, -1, 1}; // "GRV1"
-    struct { int32_t tag, speed; float swing, feel; } gs{0x31435247}; struct { int32_t tag; Flair f; } fl{0x31524C46}; int32_t pl[4] = {0x31434C50, 0, 0x31444E45, 0}; // "GRC1", 1.0.4, "FLR1", 1.0.5, "PLC1", 1.0.14 (1.1.0: + 2 for `leans`, 1.1.0: + 4 for a multitrack kit, any number but 0 is yes to the versions before), and "END1", 1.0.15
-    { std::lock_guard<std::mutex> g(d.edit); *k = d.kit; tail[1] = d.groove.number; tail[2] = d.follow.load(); gs.speed = d.gSpeed; gs.swing = d.gSwing; gs.feel = d.gFeel; fl.f = d.flair; pl[1] = d.places + 2 * d.leans + 4 * d.kit.multi; pl[3] = d.ends; }
+    struct { int32_t tag, speed; float swing, feel; } gs{0x31435247}; struct { int32_t tag; Flair f; } fl{0x31524C46}; int32_t pl[4] = {0x31434C50, 0, 0x31444E45, 0}; // "GRC1", 1.0.4, "FLR1", 1.0.5, "PLC1", 1.0.14 (1.1.0: + 2 for `leans`, 1.1.0: + 4 for a multitrack kit, 1.4.0: + 8 for the grooves as they are now, any number but 0 is yes to the versions before), and "END1", 1.0.15
+    { std::lock_guard<std::mutex> g(d.edit); *k = d.kit; tail[1] = d.groove.number; tail[2] = d.follow.load(); gs.speed = d.gSpeed; gs.swing = d.gSwing; gs.feel = d.gFeel; fl.f = d.flair; pl[1] = d.places + 2 * d.leans + 4 * d.kit.multi + 8 * !d.before14; pl[3] = d.ends; }
     auto o = saveKit(*k); const auto* b = (const uint8_t*)tail; o.insert(o.end(), b, b + sizeof tail);
     const struct { int32_t tag = 0x31524741; float aggro; } ag{0x31524741, k->aggro}; b = (const uint8_t*)&ag; o.insert(o.end(), b, b + sizeof ag); // "AGR1", 1.0.1
     b = (const uint8_t*)&gs; o.insert(o.end(), b, b + sizeof gs); b = (const uint8_t*)&fl; o.insert(o.end(), b, b + sizeof fl);
@@ -713,7 +714,7 @@ inline bool loadState(Drums& d, const uint8_t* data, size_t size) {
     struct { int32_t tag; Flair f; } fl{}; if (size - used >= sizeof tail + 8 + sizeof gs + sizeof fl) { std::memcpy(&fl, data + used + sizeof tail + 8 + sizeof gs, sizeof fl); if (fl.tag != 0x31524C46 || !flairOk(fl.f)) fl.f = Flair(); } // older projects: no flair
     { const size_t at = used + sizeof tail + 8 + sizeof gs + sizeof fl; if (size >= at) getRest(*k, data + at, size - at); } // 1.0.8; older projects: their effects as saved are Mix. 1.0.11: then the Touch knobs, 1.0.13: then the tuning knobs
     int32_t pl[4] = {}; { const size_t at = used + sizeof tail + 8 + sizeof gs + sizeof fl + kRestChunks; if (size > at) std::memcpy(pl, data + at, std::min(size - at, sizeof pl) & ~(size_t)7); if (size > at + sizeof pl) getKey(*k, data + at + sizeof pl, size - at - sizeof pl); } // 1.0.14; older projects: every hit on its pad's own place. 1.0.15; older projects: a note's end ends every hit of its pad
-    { std::lock_guard<std::mutex> g(d.edit); d.bringIn(*k); d.kit.came = ++d.arrived; d.places = pl[0] == 0x31434C50 && pl[1] & 3; d.kit.multi = pl[0] == 0x31434C50 && pl[1] & 4; d.leans = d.places && pl[1] & 2; d.ends = pl[2] == 0x31444E45 && pl[3]; d.flair = fl.f; d.dealt = fl.f.on ? fl.f.on : kFlairNow; d.gSpeed = gs.speed; d.gSwing = gs.swing; d.gFeel = gs.feel; d.setGroove(tail[1]); d.follow = tail[2] != 0; d.grooveOn = false; }
+    { std::lock_guard<std::mutex> g(d.edit); d.bringIn(*k); d.kit.came = ++d.arrived; d.places = pl[0] == 0x31434C50 && pl[1] & 3; d.kit.multi = pl[0] == 0x31434C50 && pl[1] & 4; d.leans = d.places && pl[1] & 2; d.before14 = !(d.places && pl[1] & 8); d.ends = pl[2] == 0x31444E45 && pl[3]; d.flair = fl.f; d.dealt = fl.f.on ? fl.f.on : kFlairNow; d.gSpeed = gs.speed; d.gSwing = gs.swing; d.gFeel = gs.feel; d.setGroove(tail[1]); d.follow = tail[2] != 0; d.grooveOn = false; }
     d.makeReady(); ++d.revision; return true;
 }
 

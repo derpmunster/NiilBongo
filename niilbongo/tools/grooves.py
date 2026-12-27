@@ -1991,6 +1991,19 @@ def tom_checks(verbose=False):
         for h in house[:20]: print("  house", h)
     return bad, flat + rules + house, nine, few
 
+# 1.4.0 (Eetu, of DnB Brown Paper in the reel: "the tabla/bongo sound is too loud and could use a more interesting rhythm"): its bongo, pad 25,
+# talks with the snare now: two loud strokes a bar where the break leaves room, soft ones between them, none on a backbeat. By the label of
+# the groove in its family; the Intro has none. A project from before keeps the strokes it was made with (kBefore14 in Grooves.h).
+BONGO = {"Main": "--25--3--2-4--23-2-5--24--3--235"}
+BONGO.update({k: BONGO["Main"] for k in ("Tight", "Loose", "Ghost notes", "Open hats", "Ride")})
+BONGO.update({"Variation": "--25--3--2-4--23-2-4--35--2--3-4", "Busy": "-325-23--235--23-235-324--3--345", "Break": "--35--3--2-5--34-2-5--34--4--345", "Fill": "--25--3--2-4--23-2-5--24--------",
+              "Crash in": "--25--3--2-5--23-2-5--24--3--245", "Sparse": "---4--2----3------24------3-----", "Syncopated": "--25--3--5-2--4--3-5--24-3-5--23", "Accents": "--25--2---25--2--2-5--2---25--25"})
+def bongo(num, parts):
+    fam, label = FAMILY.get(num, (num, "Main"))
+    if fam != 61 or 25 not in parts: return None
+    new = BONGO[label or "Main"]; assert len(new) == len(parts[25]) and all(new[i] == "-" for i in range(4, 32, 8)), label
+    return {p: new if p == 25 else s for p, s in parts.items()}
+
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     assert len({g[0] for g in GROOVES}) == len(GROOVES)
@@ -2004,7 +2017,7 @@ def main():
     for f, (family, some) in enumerate(brushes.FAMILIES):
         for i, (label, g) in enumerate(some):
             assert i < 16; brush.append('    {%d, 21, %d, "%s", "%s", %g, %.6g, 1, %d, 0, "%s"},' % (brushes.FIRST + f * 16 + i, brushes.FIRST + f * 16, family + " " + label if i else family, label, g.bpm, g.swing, g.steps, brushes.pack(g)))
-    rows = []
+    rows, before = [], []
     def order(g):
         fam, label = FAMILY.get(g[0], (g[0], ""))
         return (g[1], fam if g[0] in FAMILY else 10000 + g[0], g[0])
@@ -2017,7 +2030,9 @@ def main():
             if who: push, drift = -2, 7 # 1.0.13: a hand drum's player, on a clock of their own
             return "%d%s%s%s" % (p, "@%g" % push if push else "", "~%g" % drift if drift else "", "^%d" % who if who else "")
         own = ["%d@%g~%g:%s" % (p, push, drift, s) for p, push, drift, s in EXTRA.get(num, ()) if fl > 0 or push > 0] # first: a pad's own row comes after its flams (readGroove keeps the last push)
-        rows.append('    {%d, %d, %d, "%s", "%s", %g, %g, %g, %d, %d, "%s"%s},' % (num, kit, fam, name, label, bpm, swing, fl, steps, LILT.get(num, 0) if fl > 0 else 0, ";".join(own + ["%s:%s" % (head(p), s) for p, s in parts.items()]), ", true" if num in old else ""))
+        hits = lambda parts: ";".join(own + ["%s:%s" % (head(p), s) for p, s in parts.items()])
+        if new := bongo(num, parts): before.append('    {%d, "%s"},' % (num, hits(parts))); parts = new
+        rows.append('    {%d, %d, %d, "%s", "%s", %g, %g, %g, %d, %d, "%s"%s},' % (num, kit, fam, name, label, bpm, swing, fl, steps, LILT.get(num, 0) if fl > 0 else 0, hits(parts), ", true" if num in old else ""))
     rows[last + 1:last + 1] = brush
     out = ["// Written by niilbongo/tools/grooves.py. Do not edit: change the script and run it again.", "#pragma once", "", "namespace nb {",
            "// number: kit * 16 + place, or for a variation 4096 + groove * 8 + place or (1.0.2) 16384 + groove * 16 + place: what a project saves (1.1.0: a brush groove 32768 + family * 16 + place). family: the groove a variation",
@@ -2027,7 +2042,8 @@ def main():
            "constexpr float kLilt[%d][4] = {%s};" % (len(LILTS), ", ".join("{0, %gf, %gf, %gf}" % l[1:] if i else "{}" for i, l in enumerate(LILTS)).replace("-0.", "-.").replace(" 0.", " .")),
            "struct FactoryGroove { int number, kit, family; const char* name; const char* label; float bpm, swing, feel; int steps, lilt; const char* hits; bool hidden = false; };",
            "// hidden (1.1.0): only for the projects that have it. No menu shows it, no arrow steps to it.",
-           "inline const FactoryGroove kFactoryGrooves[] = {"] + rows + ["};", "constexpr int kNumFactoryGrooves = %d;" % len(rows)]
+           "inline const FactoryGroove kFactoryGrooves[] = {"] + rows + ["};", "constexpr int kNumFactoryGrooves = %d;" % len(rows),
+           "// 1.4.0: grooves whose strokes changed, as they were: for the projects that were made with them (readGroove).", "struct GrooveBefore { int number; const char* hits; };", "inline const GrooveBefore kBefore14[] = {"] + before + ["};"]
     # 1.0.13 (long run, B6): the player's accent map per kit for Flair's own notes, so a Flair groove is played by the same drummer:
     # the time-keeping hand's map times the bar's accent cycle (the hand drums: a hand's map), the loudest place 1; and how much
     # a stroke varies (0: a machine)

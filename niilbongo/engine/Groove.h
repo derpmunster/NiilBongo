@@ -353,9 +353,10 @@ inline void readBrushes(const FactoryGroove& g, Pattern& p, int speed, bool swun
     partBrushes(v, p.steps, g.bpm); // the kick under brushes is felt more than heard, 5 dB softer than under sticks, and the foot's hat a small chick
     for (auto& h : v) if (p.count < kMaxHits) { if (foot(h.pad)) h.vel = std::clamp(h.vel * (h.pad == FootHat ? 1.41f : .55f), .02f, 1.f); p.hit[p.count++] = h; }
 }
-inline void readGroove(int number, Pattern& p, int speed = 1, float swingAs = kAsWritten, float feelAs = kAsWritten, const Flair* flair = nullptr, uint64_t mask = ~0ull, float humanize = 1, float ghosts = 1, bool whole = false) {
+inline void readGroove(int number, Pattern& p, int speed = 1, float swingAs = kAsWritten, float feelAs = kAsWritten, const Flair* flair = nullptr, uint64_t mask = ~0ull, float humanize = 1, float ghosts = 1, bool whole = false, bool before14 = false) { // before14: with the strokes it had up to 1.3.0
     p = Pattern(); const int at = grooveIndex(number); if (at < 0) return;
-    FactoryGroove g = kFactoryGrooves[at]; if (swingAs != kAsWritten) g.swing = std::clamp(swingAs, 0.f, .45f); if (feelAs != kAsWritten) g.feel = std::clamp(feelAs, 0.f, 1.6f);
+    FactoryGroove g = kFactoryGrooves[at]; if (before14) for (const auto& was : kBefore14) if (was.number == number) g.hits = was.hits;
+    if (swingAs != kAsWritten) g.swing = std::clamp(swingAs, 0.f, .45f); if (feelAs != kAsWritten) g.feel = std::clamp(feelAs, 0.f, 1.6f);
     p.number = g.number; p.kit = g.kit; p.steps = g.steps; p.bpm = g.bpm; p.swing = g.swing; p.feel = whole ? g.feel * humanize : g.feel; std::snprintf(p.name, sizeof p.name, "%s", g.name);
     if (number >= kBrushGrooves) { readBrushes(g, p, speed, kFactoryGrooves[at].swing != 0, flair, mask, humanize, ghosts); return; }
     // 1.0.11 (Eetu's brief): hits can be the digits 1 to 9 as well, velocities .1 to .9 (a ghost stroke at 20-35 is a 2); a row's

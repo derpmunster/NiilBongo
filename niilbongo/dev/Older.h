@@ -20,6 +20,10 @@ inline std::vector<uint8_t> as1015(Drums& d) { // one that 1.0.15 would have wri
     auto all = saveState(d); const int32_t places = d.places; std::memcpy(all.data() + all.size() - kKeyChunk - kEndChunk - 4, &places, 4); all.resize(all.size() - kKeyChunk); return all;
 }
 
+inline std::vector<uint8_t> as130(Drums& d) { // one that 1.1.0 to 1.3.0 would have written: they had no mark for the grooves as they are since 1.4.0
+    auto all = saveState(d); int32_t marks; uint8_t* at = all.data() + all.size() - kKeyChunk - kEndChunk - 4; std::memcpy(&marks, at, 4); marks &= 7; std::memcpy(at, &marks, 4); return all;
+}
+
 inline bool alike(const Pattern& a, const Pattern& b) { // to the bit, field by field: a hit has two bytes that nobody sets
     bool same = a.number == b.number && a.steps == b.steps && a.count == b.count; for (int i = 0; same && i < a.count; ++i) { const GrooveHit &x = a.hit[i], &y = b.hit[i]; same = x.at == y.at && x.pad == y.pad && x.step == y.step && x.vel == y.vel && x.len == y.len && x.pan == y.pan; } return same;
 }

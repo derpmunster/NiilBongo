@@ -1185,7 +1185,7 @@ int main() {
             uint64_t x = 0; vel = at = 0; uint32_t dice = 7; const auto r = [&](int n) { dice = dice * 1664525u + 1013904223u; return (int)((dice >> 8) % n); };
             std::vector<int> older; for (const auto& g : kFactoryGrooves) if (g.number < kNewVariations && g.kit < kFirstCinema) older.push_back(g.number); // the ones it could have
             for (int i = 0; i < (int)older.size(); i += 3) { Flair f; f.on = on; f.seed = 1 + r(1000); for (auto& q : f.part) { static const int every[] = {0, 1, 2, 4}, len[] = {2, 4, 8, 16}; q.every = every[r(4)]; q.len = len[r(4)]; q.pos = r(3); q.amount = .25f * (1 + r(4)); }
-                Pattern p; readGroove(older[i], p, 1, kAsWritten, kAsWritten, &f, i % 2 ? ~0ull : 0xFFFFFFFFFFFFull);
+                Pattern p; readGroove(older[i], p, 1, kAsWritten, kAsWritten, &f, i % 2 ? ~0ull : 0xFFFFFFFFFFFFull, 1, 1, false, on == 1); // 1.4.0: such a project reads its grooves as they were then
                 for (int h = 0; h < p.count; ++h) { uint64_t y = (uint64_t)(i * 65536 + p.hit[h].step * 64 + p.hit[h].pad + 1) * 0x9E3779B97F4A7C15ull; x += y ^ y >> 29; vel += p.hit[h].vel; at += p.hit[h].at; } }
             return x; };
         double vel, at; const uint64_t before = deals(1, vel, at); check(before == 0xe0c467cd45f2c560ull && std::fabs(vel - 122064.6) < 1 && std::fabs(at - 11963956) < 10, "a project from before keeps what Flair dealt it, to the note"); // 1.0.14 gives these three numbers
@@ -1354,6 +1354,16 @@ int main() {
               const int bar = g == 417 ? 20 : 16; float most = 0, top = .5f, first = 0, last = 0; int a = 0, b = 0; for (int i = 0; i < w.count; ++i) top = std::max(top, w.hit[i].vel); for (int i = 0; i < p.count; ++i) { const auto& h = p.hit[i]; most = std::max(most, h.vel); if (h.step < 4 * bar - 16 || h.step >= 4 * bar || !(kDrumsOf[26] >> h.pad & 1)) continue; if (h.step < 4 * bar - 8) first += h.vel, ++a; else last += h.vel, ++b; }
               ++fills; bad += a + b < 4 || !a || !b || last / b < first / a * 1.1f; loudest += most > top + 1e-4f; }
           std::snprintf(say, sizeof say, "its fills swell from soft to hard on its own drums and are never louder than the groove (%d fills, %d don't, %d too loud)", fills, bad, loudest); check(bad == 0 && loudest == 0, say); }
+    }
+    { // 1.4.0 (Eetu, of DnB Brown Paper: "the tabla/bongo sound is too loud and could use a more interesting rhythm"): softer, more strokes, room for the backbeat; older projects keep theirs
+        auto d = std::make_unique<Drums>(), o = std::make_unique<Drums>(); d->setSampleRate(sr); o->setSampleRate(sr); switchKit(*d, factoryKit(3)); constexpr int kBongo = 25; int many = 0, kept = 0, anew = 0, loud = 0, hits = 0, others = 0;
+        for (const auto& was : kBefore14) { ++many; { std::lock_guard<std::mutex> l(d->edit); d->setGroove(was.number); } const Pattern now = d->groove; const auto st = saveState(*d), old = as130(*d);
+            anew += loadState(*o, st.data(), st.size()) && !o->before14 && alike(o->groove, now); const bool in = loadState(*o, old.data(), old.size()) && o->before14; const Pattern then = o->groove; const auto again = saveState(*o); auto e = std::make_unique<Drums>(); e->setSampleRate(sr);
+            kept += in && !alike(then, now) && loadState(*e, again.data(), again.size()) && alike(e->groove, then); // and once more, when it has been saved by this version
+            float top[2] = {}; int strokes[2] = {}, rest[2] = {}; for (int k = 0; k < 2; ++k) for (int i = 0; i < (k ? now : then).count; ++i) { const GrooveHit& h = (k ? now : then).hit[i]; if (h.pad != kBongo) { ++rest[k]; continue; } ++strokes[k]; top[k] = std::max(top[k], h.vel); hits += k && h.step % 8 == 4; }
+            loud += top[1] > top[0] - .04f; others += rest[0] != rest[1] || strokes[1] < strokes[0]; }
+        char say[250]; std::snprintf(say, sizeof say, "the bongo of DnB Brown Paper is softer than it was (%d of %d not), with as many strokes or more and nothing else changed (%d not), none on a backbeat (%d)", loud, many, others, hits); check(many == 14 && !loud && !others && !hits, say);
+        const int main = kBefore14[0].number; { std::lock_guard<std::mutex> l(d->edit); d->setGroove(main); } const auto old = as130(*d); loadState(*o, old.data(), old.size()); switchKit(*o, factoryKit(0)); const bool other = !o->before14; /* another groove */ loadState(*o, old.data(), old.size()); switchKit(*o, factoryKit(3)); check(kept == many && anew == many && other && o->before14, "projects from before 1.4.0 keep the bongo they were made with, new ones remember theirs");
     }
     { // 1.4.0: Chiptune. A drum kit whose notes, chirps and beeps follow the song's key together (Eetu: "let's make sure we can tune this kit"), made with the waves, the steps and the noise of an old game's chip
         const engine::FlushDenormals quick; const Kit made = factoryKit(kChiptune); char say[300]; const auto fresh = [&](const Kit& k, int rate) { auto d = std::make_unique<Drums>(); d->setSampleRate(rate); { std::lock_guard<std::mutex> g(d->edit); d->kit = k; } d->follow = false; d->makeReady(); return d; };

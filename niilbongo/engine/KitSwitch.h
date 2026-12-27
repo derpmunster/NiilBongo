@@ -50,7 +50,7 @@ inline void switchKit(Drums& d, const Kit& k, int multi = -1) {
     bool own = false; for (const Pad& p : in.pad) own |= in.kind == UserKit && p.fx.output != 0; // a kit of the user's own may have been saved with its outputs
     if (outs || notes) for (int i = 0; i < kPads; ++i) { if (!before) in.pad[i].fx.output = d.kit.pad[i].fx.output; in.pad[i].fx.note = d.kit.pad[i].fx.note; }
     if (after && own) { for (int i = 0; i < kPads; ++i) in.pad[i].fx.output = k.pad[i].fx.output; in.multi = true; } else if (after) spread(in); else in.multi = false;
-    d.bringIn(in); d.kit.came = ++d.arrived; if (groove != d.groove.number) { d.places = d.leans = true; d.setGroove(groove); } else if (d.stale()) d.regroove(); // 1.0.15: a groove that stays is read for the new kit's pads, without losing its place
+    d.bringIn(in); d.kit.came = ++d.arrived; if (groove != d.groove.number) { d.places = d.leans = true; d.before14 = false; d.setGroove(groove); } else if (d.stale()) d.regroove(); // 1.0.15: a groove that stays is read for the new kit's pads, without losing its place
     g.unlock(); d.makeReady(); ++d.revision; // 1.1.0: a kit with cinematic hits finds their engines ready
 }
 

@@ -67,9 +67,11 @@ struct GongHit { // a tam-tam: a mallet, metal that is soon gone, and a wide blo
     float wash, uneven, weight, high, bloom, dip;              // the bloom: level, unevenness, tilt under and over 1.4 kHz, and how slowly and how far it comes up
     float metal, metalT, airT, fall, grain;                    // the metal over the air, how long each lasts, and the plate's fine hills and valleys
     float boom, boomT, boomFast, rise;
-    void turn(const HitKnobs& q) { const float long_ = q.lasts(); lowT *= long_; airT *= long_; metalT *= long_; boomT *= long_ * std::exp2(.4f * q.weight); boomFast *= long_ * std::exp2(.4f * q.weight); plate *= std::exp2(-.4f * q.size); bloom *= std::exp2(.5f * q.size);
+    float deep, deepT, ring, ringT, ringHz, speak;             // 1.3.0: a gong with a note: that deep tone, and over it a ring of many close pairs that shimmer: level, s, where it begins (Hz), and ms until it is there
+    bool tonal() const { return deep > -40; }
+    void turn(const HitKnobs& q) { const float long_ = q.lasts(); lowT *= long_; deepT *= long_; ringT *= long_; deep += q.up(q.weight, 4, 8); ring += 5 * q.tone + q.up(q.tail, 4, 10); speak *= std::exp2(.5f * q.size); airT *= long_; metalT *= long_; boomT *= long_ * std::exp2(.4f * q.weight); boomFast *= long_ * std::exp2(.4f * q.weight); plate *= std::exp2(-.4f * q.size); bloom *= std::exp2(.5f * q.size);
         boom += q.up(q.weight, 7, 24); high += 6 * q.tone; metal += q.up(q.impact, 4, 6); rise *= std::exp2(.6f * q.size); }
-    void soften(float d) { metal -= 5 * d; lowT *= 1 - .4f * d; boomT *= 1 - .4f * d; boomFast *= 1 - .4f * d; airT *= 1 - .35f * d; metalT *= 1 - .4f * d; bloom *= 1 + .4f * d; dip *= 1 - .4f * d; high -= 12 * d; }
+    void soften(float d) { metal -= 5 * d; lowT *= 1 - .4f * d; boomT *= 1 - .4f * d; boomFast *= 1 - .4f * d; airT *= 1 - .35f * d; metalT *= 1 - .4f * d; bloom *= 1 + .4f * d; dip *= 1 - .4f * d; high -= 12 * d; ring -= 9 * d; deepT *= 1 - .2f * d; ringT *= 1 - .25f * d; }
 };
 
 struct DropHit { // a sub that falls, with a growl of saws on its pitch
@@ -246,7 +248,7 @@ inline float onTheBeat(float length) { // the part of its length that such a hit
     static constexpr float kSteps[9] = {.125f, .25f, .5f, .75f, 1, 1.5f, 2, 3, 4}; float times = 1; for (float x : kSteps) if (std::fabs(std::log2(length / x)) < std::fabs(std::log2(length / times))) times = x; return times; }
 struct HitKind { const char* name; HitBody body; const TaikoHit* taiko; const SlamHit* slam; const GongHit* gong; const DropHit* drop; const BellHit* bell; const KettleHit* kettle; const WoodHit* wood; const SteelHit* steel; const CymbalHit* cymbal; const NoteHit* note; const BraamHit* braam; const QuakeHit* quake; const FutureHit* future; const MythHit* myth; const HitLevels* levels; int notes; // one of the fourteen says which recipe it follows
     float beats() const { return future ? future->beats : myth ? myth->beats : 0.f; } // > 0: how many beats it leads up to where it arrives, < 0: how many it takes to go
-    bool tonal() const { return bell || kettle || note || braam || (future && future->tuned) || (myth && myth->tuned); }
+    bool tonal() const { return bell || kettle || note || braam || (gong && gong->tonal()) || (future && future->tuned) || (myth && myth->tuned); }
     int players() const { return taiko ? taiko->lead + taiko->row + taiko->little : slam ? 7 : gong ? 1 : drop ? 4 : kettle ? kettle->count : wood ? wood->count : steel ? steel->count : cymbal ? 2 : note ? note->count : braam ? braam->count : quake ? 1 : future ? future->count : myth ? std::max({myth->drums, myth->pieces, myth->voices, 1}) : 5; }
     float weight(const HitKnobs& q) const { return drop ? q.up(q.weight, 5, 12) : q.up(q.weight, 7, 24); } // dB the sub gains or loses. In a drop it is the hit itself
     float length() const { return body.wallT; } // s: what a pad's Decay says when the hit is as long as it was made
@@ -405,6 +407,15 @@ private:
     void gong(GongHit p) {
         static constexpr struct { float hz, level, dip, swell, fall, ring, down; } kBands[9] = {{127, -24, 3, .06f, 10, 30, 10}, {255, -11, 6, .1f, 9, 28, 10}, {620, -10, 8, .17f, 10, 22, 9}, {1018, -6.5f, 8, .2f, 10, 17, 8}, {2036, 0, 12, .2f, 7, 10.5f, 7}, {2880, -8, 17, .18f, 7, 9, 7}, {4073, -18, 29, .22f, 7, 7.6f, 7}, {6500, -28, 30, .22f, 5.5f, 6, 7}, {16000, -46, 30, .2f, 2.5f, 3, 7}}; // after a big orchestral one: strongest between 1 and 3 kHz, where it takes half a second to come up
         p.turn(q); p.soften(soft); p.plate *= std::exp2(at / 16); const int n = players(16); p.bloom *= 1 + .15f * std::log2((float)n) * std::exp2(-q.tight); const float even = 1 / std::sqrt((float)n), thump = 50 * hz / 88; melting(thump * h.thumpHz * 1.15f); Rng own; own.s = luck.s ^ 0x55u; front(thump); float when[16] = {};
+        if (p.tonal()) { // the note swells in an eighth of a second and beats with itself; over it twelve groups of four pairs, all over the width, each pair beating at a pace of its own
+            const float x = std::log2(hz / k.body.hz), grown = std::exp2(-.3f * x);
+            static constexpr struct { float times, less, ring; } kDeep[4] = {{1, 0, 1}, {2, -5, .8f}, {3, -13, .55f}, {4, -12, .5f}};
+            Tone t[8]; for (int i = 0; i < 4; ++i) { const float f = hz * kDeep[i].times, a = db(p.deep + kDeep[i].less), t60 = p.deepT * kDeep[i].ring * grown, by = .35f + .2f * i; t[2 * i] = {f - by / 3, a, t60, 0}; t[2 * i + 1] = {f + 2 * by / 3, .5f * a, .9f * t60, 0}; }
+            s.bank(0, 0, 0, 50, t, 8, 110, 120);
+            for (int i = 0; i < 12; ++i) { for (int j = 0; j < 4; ++j) { const float y = (j * 12 + i + (float)more.random()) / 48, f = p.ringHz * std::exp2(.4f * x + 3.3f * y), a = db(p.ring - 13 * y + (float)more.from(-6, 3)) / 5, by = (float)more.from(1.2, 6), t60 = p.ringT * grown * std::exp2(-1.3f * y) * (float)more.from(.7, 1.3);
+                    t[2 * j] = {f, a, t60, (float)more.from(0, 6.28)}; t[2 * j + 1] = {f + by, .8f * a, t60, (float)more.from(0, 6.28)}; }
+                s.bank(0, stand((float)more.from(-1, 1)), .0015f, 200, t, 8, 110, p.speak * (float)more.from(.25, 1.3)); }
+        }
         for (int g_ = 0; g_ < n; ++g_) { // every plate's lowest notes, one by one and in pairs that beat; above them there are too many to tell apart. More of them hang around the first, each a little larger or smaller
             Dice& own_ = g_ ? more : dice; const float other = g_ ? more.from(.7, 1.45) : 1.f, at_ = g_ ? std::max(0.f, .045f * std::exp2(.5f * q.size - 2 * q.tight) * (float)more.random() + wob(.004f)) : 0.f, x = g_ ? more.from(-1, 1) : 0.f; const int most = std::min(120, 800 / n); when[g_] = at_;
             Tone half[2][64]; int count[2] = {}, i = 0; const float u = hz / 88 * .8f * other; float f = hz * .72f * other;

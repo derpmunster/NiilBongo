@@ -30,7 +30,7 @@ shots(0, 'kit 0 rename 21 "My sound" shot gsta click 80 567 pump 200 shot gstb')
 shots(0, f'click 212 32 pump 600 click 212 32 pump 600 click 212 32 pump 600 click 80 567 pump 200 click 70 473 pump 1500 {QUICK} {AWAY} shot gcin')  # the last kit but two in the menu, its bank B
 shots(0, f'click 212 32 pump 600 click 212 32 pump 600 click 165 567 pump 200 click 185 473 pump 1500 {QUICK} {AWAY} shot gsyn')  # the last kit but one, its bank D
 shots(0, f'click 212 32 pump 600 click 122 567 pump 200 click 70 473 pump 1500 {QUICK} {AWAY} shot gfan')  # the last kit, its bank C
-shots(0, f'kit 27 click 122 567 pump 200 click 70 357 pump 1500 {QUICK} {AWAY} shot gchip')                      # Chiptune, its bank of game sounds
+shots(0, f'kit 27 click 122 567 pump 200 click 70 357 pump 1500 {QUICK} click 530 440 {AWAY} shot gchip')                      # Chiptune, its bank of game sounds
 
 # 1. The whole window, its four areas numbered in the margins.
 win = shot('gwin'); m = 42; page = Image.new('RGBA', (win.width + 2 * m * S, win.height), (0, 0, 0, 0)); page.paste(win, (m * S, 0)); d = ImageDraw.Draw(page)

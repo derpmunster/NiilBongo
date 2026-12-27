@@ -7,6 +7,9 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 mkdir -p "$1"; OUT=$(cd "$1" && pwd)
 V=$(sed -n 's/.*CFBundleShortVersionString<\/key><string>\([0-9.]*\)<.*/\1/p' "$ROOT/niilbongo/vst3/Info.plist.in")
+for f in 'ui/DrumPanel.cpp:L"NiilBongo '"$V"'"' 'vst3/NiilBongo_VST3.cpp:"'"$V"'", kVstVersionString' "app/NiilBongo.rc:FILEVERSION ${V//./,},0"; do # until 1.4.0 the main menu could name an older version
+    grep -qF -- "${f#*:}" "$ROOT/niilbongo/${f%%:*}" || { echo "${f%%:*} names another version than $V"; exit 1; }
+done
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 # The MIDI files come from the synth's own writer, so they are what dragging a groove out of the window gives: with its feel, notes as long as
 # its hits, and no closed hat on an open one. grooves.py wrote them from 1.0.9 on without all that.

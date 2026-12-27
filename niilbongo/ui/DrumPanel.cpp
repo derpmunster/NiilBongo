@@ -27,9 +27,9 @@ namespace Gdiplus { using std::max; using std::min; }
 using namespace nb;
 using namespace Gdiplus;
 
-static float gScale = 0;
+static float gScale = 0; static constexpr int kLargest = 300; // percent (200 until 1.3.0)
 float DrumPanel::scale() { // follows the display until the user picks a size
-    if (gScale <= 0) { const int d = platform::displayPercent(); gScale = std::clamp(platform::setting("Scale", d >= 190 ? 200 : d >= 150 ? 150 : d >= 120 ? 125 : 100), 100, 200) / 100.f; }
+    if (gScale <= 0) { const int d = platform::displayPercent(); gScale = std::clamp(platform::setting("Scale", d >= 190 ? 200 : d >= 150 ? 150 : d >= 120 ? 125 : 100), 100, kLargest) / 100.f; }
     return gScale;
 }
 int DrumPanel::width() { return (int)std::lround(W * scale()); }
@@ -230,7 +230,7 @@ public:
     DrumPanelImpl(void* parent, DrumHost& h) : host(h), d(h.drums()) { comeBack(); layout(); win = PanelWindow::open(parent, width(), height(), *this); }
     void* window() const override { return win->native(); }
     void destroy() override {
-        if (gone) *gone = true; endTyping(false); leave();
+        if (gone) *gone = true; if (sizing) keepSize(); endTyping(false); leave();
 #ifdef _WIN32
         fonts.clear(); for (auto& f : formats) f.reset();
 #endif
@@ -248,6 +248,24 @@ public:
         if (atLook != &skin()) { atLook = &skin(); dirty(); }
         if (atScale == scale()) return false;
         atScale = scale(); endTyping(false); win->resize(width(), height()); dirty(); host.resized(width(), height()); return true;
+    }
+    // The corner at the bottom right sizes the window under the mouse, as TapparSAW's does (1.4.0); until then only the main menu did.
+    static constexpr int kCornerHover = 3002; bool sizing = false, fitting = false, slipped = false; /* a host may take the mouse while it fits its own window to ours: that is not the end of the drag */ float cornerX = 0, cornerY = 0; // from the mouse to the corner itself, in window pixels
+    Box cornerBox() const { return {W - 16.f, H - 16.f, 16, 16}; }
+    void keepSize() { sizing = false; platform::remember("Scale", (int)std::lround(gScale * 100)); }
+    void sizeTo(float x, float y) { // window pixels. The window keeps its shape, so the mouse's place on the diagonal counts
+        const float w = W, h = H;
+#ifdef __APPLE__ // a Mac counts from the window's bottom, which moves while it grows: an event from a moment ago would push it on by itself
+        const float to = x / w; (void)y; (void)h;
+#else
+        const float to = (x * w + y * h) / (w * w + h * h);
+#endif
+        const float next = std::clamp((int)std::lround(to * 100), 100, kLargest) / 100.f; if (next == gScale) return;
+        gScale = next; fitting = true; wait([&] { return follow(); }); fitting = false; if (slipped) { slipped = false; win->capture(true); }
+    }
+    void corner(Graphics& g) {
+        const Box b = cornerBox(); if (!inDamage(b)) return; const Skin& s = skin(); Pen p(hover == kCornerHover || sizing ? s.words : s.quiet, 1.2f);
+        for (const float d : {4.f, 8.f, 12.f}) g.DrawLine(&p, b.x + b.w - 2 - d, b.y + b.h - 2, b.x + b.w - 2, b.y + b.h - 2 - d);
     }
 
     // ---------- events ----------
@@ -268,7 +286,7 @@ public:
         if (tab == TabQuick && grab < 0 && isHit() != hitPage) { layout(); hurt(kPage); } // 1.1.0: a hit came to the pad, or went
         for (int i = 0; i < kPadsPerBank; ++i) { const Pad& p = d.kit.pad[bank * kPadsPerBank + i]; const int n = showsNote(p) ? (int)std::lround(noteOfPad(d.kit, p)) : -1; if (n != seenNote[i]) { seenNote[i] = n; hurt(padBox(i)); } } // and the notes on the stickers follow Key
         if (waveDirty && platform::ticks() - waveAt > 140) drawWave();
-        watchUndo();
+        watchUndo(); watchPressed();
         noteKnobs(); // 1.0.3: a knob the host moves (automation, a controller, another window) follows on the screen
         if (const int t = (int)std::lround(d.tempo()); t != seenTempo) { seenTempo = t; hurt(btn[BKit]); if (pad().fx.delay > 0 && d.kit.master[MDlyLevel] > 0) { waveDirty = true; waveAt = platform::ticks(); } } // 1.0.13: the scoreboard shows the tempo. 1.0.15: and the pad's picture its repeats
         if (const int s = stepOf(d.grooveAt), w = d.written; s != seenStep || w != seenGroove) { seenStep = s; seenGroove = w; hurt(grooveBox); }
@@ -279,7 +297,7 @@ public:
     // drawn than what was noted (it moved between two ticks, and may be back at the next), the note becomes kUnknown, so the next tick asks again. Until then a knob, the pattern or the Play button could keep an old look.
     static constexpr int kUnknown = -9; int seenNote[kPadsPerBank] = {};
     void noteKnobs() { for (size_t c = 0; c < std::min(seenValue.size(), ctls.size()); ++c) if (const float v = *value((int)c); v != seenValue[c]) {
-        seenValue[c] = v; if ((int)c == hover) hurt(hintBox); if ((int)c != grab) { hurt(ctls[c].cell); if (ctls[c].of != OfAggro && ctls[c].of != OfMaster) waveDirty = true; } } }
+        seenValue[c] = v; if ((int)c == hover) hurt(hintBox); hurt(ctls[c].cell); /* also the one that is held: the song may move it, too */ if ((int)c != grab && ctls[c].of != OfAggro && ctls[c].of != OfMaster) waveDirty = true; } }
     void shows(int c) { if ((size_t)c < seenValue.size() && seenValue[c] != *value(c)) seenValue[c] = (float)kUnknown * 1e6f; } // whoever draws a knob's value: the knob itself, or the line at the bottom
     void onDown(float x, float y, bool, bool ctrl, bool twice) override { event([&] { down(x / scale(), y / scale(), ctrl, twice); }); }
     void onMove(float x, float y, bool fine) override { event([&] { move(x / scale(), y / scale(), fine); }); }
@@ -288,10 +306,11 @@ public:
         std::error_code ec; if (!handedOut().empty() && fs::equivalent(fs::u8path(path), fs::u8path(handedOut()), ec)) return; // 1.0.14: a drag that was let go before it left the window. Until then a message came, that this is no kit
         endTyping(false); openFile(path, true); }); }
     void onTyped(bool accepted) override { event([&] { endTyping(accepted); }); }
-    bool busy() const { return grab >= 0 || waits >= 0 || grabPad >= 0 || grabWave || grabGroove; } // the mouse holds something
+    bool busy() const { return grab >= 0 || waits >= 0 || grabPad >= 0 || grabWave || grabGroove || sizing; } // the mouse holds something
     void down(float x, float y, bool ctrl, bool twice) {
         if (busy()) up(true); /* 1.0.15: the end of a drag gets lost when something else takes the mouse */ told = false; if (typing != NoTyping) { endTyping(true); if (told) return; } // a message has been shown: this click is long over
         downX = x; downY = y; moved = false;
+        if (cornerBox().has(x, y)) { sizing = true; cornerX = (float)width() - x * scale(); cornerY = (float)height() - y * scale(); win->capture(true); return; }
         if (const int c = ctlAt(x, y); c >= 0) {
             if (ctls[c].kind == Switch) { setReal(c, *value(c) > .5f ? 0.f : 1.f); return; }
             if (ctrl) { waits = c; win->capture(true); return; } // 1.0.15: a click types a value, a drag turns in fine steps, as FL Studio's own knobs do. Until then the box opened at once
@@ -311,16 +330,18 @@ public:
     }
     void take(int c) { grab = c; grabAt = toNorm(field(c), *value(c)); lastY = downY; lastX = downX; if (const int p = param(c); p >= 0) host.beginEdit(p); } // whoever calls it holds the mouse, once: Windows tells a window that takes it a second time that it has lost it
     void move(float x, float y, bool fine) {
+        if (sizing) { sizeTo(x * scale() + cornerX, y * scale() + cornerY); return; }
         if (waits >= 0) { if (std::hypot(x - downX, y - downY) < 3) return; const int c = waits; waits = -1; take(c); }
         if (grab >= 0) { const SoundField& f = field(grab); const float per = f.steps ? f.steps * std::clamp(300.f / f.steps, 3.f, 24.f) : 170; /* 1.0.15: 24 pixels a step where there are few, never under 3 (the more steps a knob had, the fewer pixels the whole of it took) */ const bool bar = ctls[grab].kind == Bar; const float by = bar ? (x - lastX) / (kBarW - 6) : (lastY - y) / per; grabAt = std::clamp(grabAt + (fine ? by / 6 : by), 0.f, 1.f); lastY = y; lastX = x; /* bit by bit: until 1.0.15 the whole way so far counted anew when Shift was pressed or let go in the middle of a drag, and the knob jumped */ set(grab, grabAt); return; }
         if (grabPad >= 0) { if (std::fabs(x - downX) + std::fabs(y - downY) > 10) { moved = true; win->cursor(PanelWindow::Move); const int over = padAt(x, y); const int to = over >= 0 ? bank * kPadsPerBank + over : -1; if (to != dropPad) { if (dropPad >= 0) hurt(padBox(dropPad % kPadsPerBank)); dropPad = to; if (to >= 0) hurt(padBox(over)); show(); } } return; }
         if (grabWave) { if (std::fabs(x - downX) + std::fabs(y - downY) > 6) { grabWave = false; win->capture(false); dragOut(); } return; }
         if (grabGroove) { if (std::fabs(x - downX) + std::fabs(y - downY) > 6) { grabGroove = false; win->capture(false); dragGroove(); } return; }
-        int h = -1; if (const int c = ctlAt(x, y); c >= 0) h = c; else if (const int p = padAt(x, y); p >= 0) h = 1000 + p; else if (waveBox.has(x, y)) h = 3000; else if (grooveBox.has(x, y)) h = 3001; else for (int i = 0; i < kNumBtns; ++i) if (shown(i) && btn[i].has(x, y)) h = 2000 + i;
-        if (h != hover) { hurtHover(); hover = h; hurtHover(); hurt(hintBox); win->cursor(h >= 0 && h < 1000 ? PanelWindow::Hand : h == 3000 || (h == 3001 && d.groove.count) ? PanelWindow::Move : PanelWindow::Arrow); show(); }
+        int h = -1; if (cornerBox().has(x, y)) h = kCornerHover; else if (const int c = ctlAt(x, y); c >= 0) h = c; else if (const int p = padAt(x, y); p >= 0) h = 1000 + p; else if (waveBox.has(x, y)) h = 3000; else if (grooveBox.has(x, y)) h = 3001; else for (int i = 0; i < kNumBtns; ++i) if (shown(i) && btn[i].has(x, y)) h = 2000 + i;
+        if (h != hover) { steppedText.clear(); hurtHover(); hover = h; hurtHover(); hurt(hintBox); win->cursor(h == kCornerHover ? PanelWindow::Corner : h >= 0 && h < 1000 ? PanelWindow::Hand : h == 3000 || (h == 3001 && d.groove.count) ? PanelWindow::Move : PanelWindow::Arrow); show(); }
     }
     void up(bool lost) { // lost: something else has taken the mouse, the button may still be down
-        const int c = waits; waits = -1; win->capture(false);
+        if (lost && fitting) { slipped = true; return; }
+        const int c = waits; waits = -1; win->capture(false); if (sizing) { keepSize(); hurt(cornerBox()); show(); }
         if (grab >= 0) { if (const int p = param(grab); p >= 0) host.endEdit(p); hurt(ctls[grab].cell); grab = -1; show(); }
         if (grabPad >= 0) { if (moved && dropPad >= 0 && dropPad != grabPad) swapPads(grabPad, dropPad); if (dropPad >= 0) hurt(padBox(dropPad % kPadsPerBank)); grabPad = dropPad = -1; win->cursor(PanelWindow::Arrow); show(); }
         grabWave = grabGroove = false; if (c >= 0 && !lost) typeValue(c);
@@ -567,7 +588,20 @@ private:
         watchFlush(); if (from.empty()) return; // in this order: a change made a moment ago leaves nothing to redo (asked the other way round, Redo took a kit from an empty list and could crash the host)
         look(); { const std::vector<uint8_t> now = image(seen); while (!from.empty() && image(from.back()) == now) from.pop_back(); } if (from.empty()) { dirty(); return; } /* 1.0.15: a knob turned here that the song has moved since: nothing is left of that step */
         to.push_back(seen); held = from.back(); from.pop_back(); { std::lock_guard<std::mutex> g(d.edit); if (std::strcmp(d.kit.name, held.name)) d.bringIn(held); else d.kit = held; ++d.revision; } heldImage = image(held); pendingImage.clear();
+        pressed = &from == &undo ? BUndo : BRedo; pressedAt = platform::ticks(); steppedText = std::wstring(pressed == BUndo ? L"Undo: " : L"Redo: ") + between(to.back(), held) + L"\n" + (from.empty() ? L"Nothing" : std::to_wstring(from.size())) + (from.empty() ? L" is left" : from.size() == 1 ? L" step is left" : L" steps are left") + (pressed == BUndo ? L" to undo." : L" to redo.");
         host.kitChanged(); changed();
+    }
+    // 1.4.0 (the owner asked for a cue when they are pressed): the arrow lights up for a moment, and the line at the bottom says what the step changed
+    static constexpr uint32_t kPressedFor = 300, kSteppedFor = 4000; int pressed = -1; uint32_t pressedAt = 0; std::wstring steppedText;
+    void watchPressed() { const uint32_t since = platform::ticks() - pressedAt; if (pressed >= 0 && since > kPressedFor) { hurt(btn[pressed]); pressed = -1; } if (!steppedText.empty() && since > kSteppedFor) { steppedText.clear(); hurt(hintBox); } }
+    std::wstring between(const Kit& was, const Kit& is) const { // the one thing that differs, by its name and its value, or how much does
+        if (std::strcmp(was.name, is.name)) return L"the kit is now " + toWide(is.name) + L".";
+        auto at = [](const Kit& k, int p) { return *paramPtr(const_cast<Kit&>(k), p); }; auto named = [&](int p) { char v[64] = ""; formatParam(p, at(is, p), v, sizeof v); return toWide(paramName(p)) + L" is now " + toWide(v) + L"."; };
+        if (at(was, kFxParam) != at(is, kFxParam)) return named(kFxParam);
+        int knobs = 0, knob = 0, pads = 0, pad = 0; for (int p = 0; p < kNumParams; ++p) if (at(was, p) != at(is, p)) { ++knobs; knob = p; } if (knobs == 1) return named(knob);
+        for (int i = 0; i < kPads; ++i) { const Pad &a = was.pad[i], &b = is.pad[i]; if (std::strcmp(a.name, b.name) || std::memcmp(a.layer, b.layer, sizeof a.layer) || std::memcmp(&a.fx, &b.fx, sizeof a.fx)) { ++pads; pad = i; } }
+        if (pads == 1) return std::wstring(L"pad ") + (wchar_t)(L'A' + pad / kPadsPerBank) + std::to_wstring(pad % kPadsPerBank + 1) + (is.pad[pad].empty() ? std::wstring() : L" " + toWide(is.pad[pad].name)) + L" has changed.";
+        return pads ? std::to_wstring(pads) + L" pads have changed." : L"the kit's settings have changed.";
     }
     // Where a kit was saved or opened from under My kits, and its name there. 1.0.15: and which kit that was (Kit::came), for a project that the host opens may bring another one with the same name, and so may Undo;
     // and what the file held, for another NiilBongo may have saved its own there since. Only while all of it holds, the kit that plays may take the place of the file without a question.
@@ -735,12 +769,13 @@ private:
     void mainMenu() {
         std::vector<MenuItem> m; if (host.standalone()) { host.appMenu(m); m.push_back(MenuItem::line()); }
         MenuItem look{0, L"Look"}, size{0, L"Window size"}; for (int i = 0; i < kNumSkins; ++i) look.sub.push_back({10 + i, kSkins[i].name, &skin() == &kSkins[i]});
-        for (int s : {100, 125, 150, 200}) size.sub.push_back({s, std::to_wstring(s) + L" %", (int)std::lround(scale() * 100) == s});
+        { const int now = (int)std::lround(scale() * 100); std::vector<int> all{100, 125, 150, 175, 200, 250, 300}; if (std::find(all.begin(), all.end(), now) == all.end()) all.insert(std::lower_bound(all.begin(), all.end(), now), now); // one that the corner was dragged to
+          for (int p : all) size.sub.push_back({p, std::to_wstring(p) + L" %", now == p}); }
         { MenuItem un{1, L"Undo"}, re{2, L"Redo"}; un.grayed = undo.empty(); re.grayed = redo.empty(); m.push_back(un); m.push_back(re); m.push_back(MenuItem::line()); }
         { const int first = (int)d.kit.pad[0].fx.note; bool row = true; for (int i = 0; i < kPads; ++i) row &= (int)d.kit.pad[i].fx.note == std::min(127, first + i);
           MenuItem notes{0, L"Pad notes"}; notes.sub = {{3, L"From C5, where FL Studio's piano roll starts (MIDI 60)", row && first == kFirstNote}, {4, L"General MIDI drums: kick on " + noteName(36) + L" (MIDI 36)", row && first == 36}}; m.push_back(notes); }
         m.push_back({5, L"Export every pad as a WAV file"}); m.push_back(MenuItem::line());
-        m.push_back(look); m.push_back(size); m.push_back(MenuItem::line()); MenuItem about{0, L"NiilBongo 1.1.0"}; about.grayed = true; m.push_back(about);
+        m.push_back(look); m.push_back(size); m.push_back(MenuItem::line()); MenuItem about{0, L"NiilBongo 1.4.0"}; about.grayed = true; m.push_back(about);
         const Box& b = btn[BMenu]; const int r = popup(m, (int)(b.x * scale()), (int)((b.y + b.h) * scale()));
         if (r >= 20000) { host.appPick(r); dirty(); }
         else if (r >= 100) { gScale = r / 100.f; platform::remember("Scale", r); follow(); }
@@ -857,7 +892,7 @@ private:
     void hurt(const Box& b) { // once, however often it changes before somebody looks. 1.0.14: a window that nobody sees is never drawn, and until then its list grew for as long as something sounded, gone through thirty times a second
         if (all) return; const Box k{b.x - 3, b.y - 3, b.w + 6, b.h + 6}; for (const Box& o : damage) if (o.x <= k.x && o.y <= k.y && o.x + o.w >= k.x + k.w && o.y + o.h >= k.y + k.h) return;
         damage.push_back(k); if (damage.size() > 64) dirty(); }
-    void hurtHover() { if (hover < 0) return; if (hover < 1000) { if (hover < (int)ctls.size()) hurt(ctls[hover].cell); } else if (hover < 2000) hurt(padBox(hover - 1000)); else if (hover < 3000) hurt(btn[hover - 2000]); else hurt(hover == 3001 ? grooveBox : waveBox); }
+    void hurtHover() { if (hover < 0) return; if (hover < 1000) { if (hover < (int)ctls.size()) hurt(ctls[hover].cell); } else if (hover < 2000) hurt(padBox(hover - 1000)); else if (hover < 3000) hurt(btn[hover - 2000]); else hurt(hover == kCornerHover ? cornerBox() : hover == 3001 ? grooveBox : waveBox); }
     bool inDamage(const Box& b) const { if (all) return true; for (const Box& k : damage) if (b.x < k.x + k.w && k.x < b.x + b.w && b.y < k.y + k.h && k.y < b.y + b.h) return true; return false; }
     Area device(const Box& b) const { const int x = std::max(0, (int)std::floor(b.x * scale())), y = std::max(0, (int)std::floor(b.y * scale())); return {x, y, std::min(width(), (int)std::ceil((b.x + b.w) * scale())) - x, std::min(height(), (int)std::ceil((b.y + b.h) * scale())) - y}; }
     void show() { if (!win || all) return; for (const Box& k : damage) win->redrawArea(device(k)); asked = damage.size(); }
@@ -1033,8 +1068,8 @@ private:
     }
     void tools(Graphics& g) { // undo and redo as arrows, the menu as three lines: drawn, so that no font is needed
         const Skin& s = skin();
-        for (int u = 0; u < 2; ++u) { const int id = u ? BRedo : BUndo; const Box& q = btn[id]; if (!inDamage(q)) continue; const bool can = !(u ? redo : undo).empty(), hot = hover == 2000 + id && can;
-            if (hot) fill(g, q, fade(s.bandWords, 40)); const Color c = can ? s.bandWords : s.bandOff;
+        for (int u = 0; u < 2; ++u) { const int id = u ? BRedo : BUndo; const Box& q = btn[id]; if (!inDamage(q)) continue; const bool can = !(u ? redo : undo).empty(), hot = hover == 2000 + id && can, lit = pressed == id;
+            if (lit) fill(g, q, s.accent); else if (hot) fill(g, q, fade(s.bandWords, 40)); const Color c = lit ? s.onAccent : can ? s.bandWords : s.bandOff;
             const float cx = q.x + q.w / 2, cy = q.y + q.h / 2 + 2, dir = u ? 1.f : -1.f; Pen arc(c, 2.2f); g.DrawArc(&arc, cx - 8, cy - 8, 16.f, 16.f, u ? 180.f : 250.f, 110.f);
             PointF t[3] = {PointF(cx + dir * 12, cy - 1), PointF(cx + dir * 4, cy - 3), PointF(cx + dir * 9, cy - 9)}; SolidBrush tip(c); g.FillPolygon(&tip, t, 3); }
         if (const Box& q = btn[BMenu]; inDamage(q)) { if (hover == 2000 + BMenu) fill(g, q, fade(s.bandWords, 40)); SolidBrush f(s.bandWords); for (int i = 0; i < 3; ++i) g.FillRectangle(&f, q.x + q.w / 2 - 8, q.y + 10 + i * 5.5f, 16.f, 2.f); }
@@ -1163,10 +1198,12 @@ private:
         return kPadHints[k.field];
     }
     std::wstring hintText() {
+        if (!steppedText.empty()) return steppedText;
         if (hover >= 0 && hover < (int)ctls.size()) { const Ctl& k = ctls[hover]; std::wstring l = k.of == OfAggro ? L"Aggro" : k.of == OfTouch ? toWide(paramName(kTouchParam + k.field)) : k.of == OfMaster ? toWide(kMasterFields[k.field].name) : (k.of == OfEvery || tab == TabQuick) && !ownKnob(hover) ? std::wstring(k.label) : k.of == OfSound && k.field >= 20 ? L"Vel range" : labelOf(hover); return l + L": " + valueText(hover) + L"\n" + hintOf(hover); }
         if (hover >= 1000 && hover < 2000) { const int i = hover - 1000; const Pad& p = d.kit.pad[bank * kPadsPerBank + i]; std::wstring id = std::wstring(1, L'A' + bank) + std::to_wstring(i + 1); // 1.0.13: the name in full, whatever the sticker could hold
             return id + (p.empty() ? std::wstring(L": an empty pad.") : L" " + toWide(p.name) + L".") + L" Click a pad to hear and select it: higher up is harder.\nDrag it onto another pad to swap them. Right-click for more."; }
         if (hover == 3000) return L"The selected pad's hit.\nDrag it out of the window to get it as a WAV file.";
+        if (hover == kCornerHover) return L"Drag this corner to size the window, from 100 to 300 %. It is " + std::to_wstring((int)std::lround(scale() * 100)) + L" % now.\nEvery NiilBongo window goes along, and keeps it.";
         if (hover == 3001) return d.groove.count ? L"The groove, one row for each pad it plays.\nDrag it out of the window to get it as a MIDI file with this kit's notes." : L"Grooves are drum patterns for every kit.\nClick to pick one.";
         if (hover == 2000 + BGPlay) return L"Plays the groove on its own, at the song's tempo.\nClick again to stop.";
         if (hover == 2000 + BGroove || hover == 2000 + BGPrev || hover == 2000 + BGNext) return (d.groove.count ? toWide(d.groove.name) + L", " + grooveTempo() + L". Grooves in the style of each kit, with variations (Intro, Break, Fill...). This kit's own come first." // 1.0.13: the whole name, also when the field has to cut it
@@ -1255,7 +1292,7 @@ private:
         for (int i = 0; i < kPadsPerBank; ++i) drawPad(g, i);
         banks(g); padBand(g); page(g);
         for (size_t c = 0; c < ctls.size(); ++c) knob(g, (int)c);
-        foot(g);
+        foot(g); corner(g);
     }
 
     DrumHost& host; Drums& d; std::unique_ptr<PanelWindow> win; Typeface face;

@@ -9,6 +9,8 @@ NiilBongo @V@ for Windows 10 and 11 and for macOS 10.15 or later, on Intel and A
 - **Chip, a new model and a new noise** on the Sound page, for a layer of any pad in any kit.
 - All three kits have a multitrack version. Chiptune's has tracks of its own for the basses and the chords.
 - **DnB Brown Paper** has a softer bongo with a livelier rhythm. Projects that use the groove keep the old one until you pick it again.
+- **Drag the corner** at the bottom right to size the window, from 100 to 300 %.
+- **Undo and Redo** light up when you press them, and the line at the bottom says what has changed.
 
 Your projects sound as they did. If you come from an older version: [1.1.0](https://github.com/derpmunster/TapparSAW/releases/tag/niilbongo-v1.1.0) brought Tech DnB, Cinematic Acoustic, multitrack kits, new jazz brushes, Key and Low keys.
 

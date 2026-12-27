@@ -159,7 +159,7 @@ template <class Screen> void Run<Screen>::random() {
     else if (a < 22) { say("drag %.0f %.0f", x, y); s->down(x * k, y * k, shift, false, false); for (int i = 1 + pick(7); i > 0; --i) { x += pick(121) - 60; y += pick(121) - 60; s->move(x * k, y * k, shift); if (one(2)) s->paint(); if (one(3)) s->tick(); } if (!one(5)) { say("  to %.0f %.0f", x, y); s->up(); } else say("  at %.0f %.0f, held", x, y); }
     else if (a < 24) { say("right click %.0f %.0f", x, y); s->right(x * k, y * k); }
     else if (a < 27) { const float n = one(2) ? 1.f : -1.f; say("wheel %.0f %.0f", x, y); for (int i = 1 + pick(5); i > 0; --i) s->wheel(x * k, y * k, n, shift); }
-    else if (a < 29) { say("the mouse leaves"); s->leave(); }
+    else if (a < 29) { if (one(3)) { const float c = DrumPanel::scale(), cx = DrumPanel::width() - 5.f, cy = DrumPanel::height() - 5.f, to = 1.f + pick(101) / 100.f; say("the corner to %.0f %%", to * 100); s->down(cx, cy, false, false, false); for (int i = 1; i <= 3; ++i) { const float q = (to - c) * i / 3; s->move(cx + q * DrumPanel::W, cy + q * DrumPanel::H, false); if (one(2)) s->paint(); } s->up(); } else { say("the mouse leaves"); s->leave(); } }
     else if (a < 32) { const int q = one(6) ? kFxParam : one(6) ? kTouchParam + THumanize + pick(2) : pick(kNumParams); const float v = one(4) ? (float)pick(2) : unit(); say("the song moves %s to %.2f", paramName(q).c_str(), v); d.transport(true, unit() * 64); d.setByHost(q, v); }
     else if (a < 36) { say("notes"); for (int i = 1 + pick(4); i > 0; --i) d.tapNote(kFirstNote + pick(kPads), unit()); sound(1 + pick(6)); }
     else if (a == 36) { const int n = pick(kNumFactoryKits); say("the host picks kit %d", n); switchKit(d, factoryKit(n)); }

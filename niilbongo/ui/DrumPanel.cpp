@@ -156,7 +156,7 @@ static const wchar_t* const kHitShort[] = { // a hit's name on a knob 76 px wide
     L"Deep Sub", L"Deep Low", L"Deep Mid", L"Deep High", L"Demon Sub", L"Demon Low", L"Demon Mid", L"Demon High", L"Forge Sub", L"Forge Low", L"Forge Mid", L"Forge High", L"Lure Sub", L"Lure Low", L"Lure Mid", L"Lure High",
     L"Wraith Sub", L"Wraith Low", L"Wraith Mid", L"Wraith High", L"Wings Sub", L"Wings Low", L"Wings Mid", L"Wings High", L"Hot Long", L"Hot Short", L"Cold Long", L"Cold Short", L"Ice Walker", L"Watch Horn", L"Organ",
     L"Storm 2 bars", L"Storm 1 bar", L"Storm 2/4", L"Storm 1/4", L"Light", L"Hearts 2 bars", L"Hearts 1 bar", L"Hearts 2/4", L"Hearts 1/4", L"Stone Sub", L"Stone Low", L"Stone Mid", L"Stone High",
-    L"Circle Low", L"Circle Mid", L"Circle High", L"Circle Shell", L"Voices"};
+    L"Circle Low", L"Circle Mid", L"Circle High", L"Circle Shell", L"Voices", L"Dark Horn", L"Tower Bell", L"Giant Gong"};
 static_assert(sizeof kHitShort / sizeof *kHitShort == kHitCount, "every hit has a short name");
 static const OwnKnob kBeatsKnob = {2, L"Length", L"How long it takes, in beats of the song. It always ends on the beat."}; // 1.2.0: a riser, a downlifter, a fly-by or a reverse suck
 static const OwnKnob kStirKnobs[] = { // 1.1.0: a brush that stays on the head

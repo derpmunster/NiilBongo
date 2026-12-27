@@ -1,18 +1,13 @@
 NiilBongo @V@ for Windows 10 and 11 and for macOS 10.15 or later, on Intel and Apple Silicon Macs.
 
-**New since 1.1.0**
-- **Cinematic Synthetic, a new kit:** 64 hits of machines and neon cities, with risers that follow the song's tempo, and 16 grooves.
-- **Cinematic Fantasy, a new kit:** 64 hits out of old tales, from deep drums and dragon wings to a tower bell and a giant gong, and 16 grooves.
-- **Chiptune, a new kit:** 63 sounds of an old video game: drums made of simple waves and rough noise, twelve game sounds such as Coin, Jump, Laser and Game Over, seven bass notes, and nine chords played as quick runs.
-- **It follows Key:** pick your song's key on the Touch page, and its toms, beeps, chirps, basses and chords move there together. The kick, the snares and the hats stay.
-- **16 grooves** for the kit, with drums, bass and chords, from Title Screen to End Credits.
-- **Chip, a new model and a new noise** on the Sound page, for a layer of any pad in any kit.
-- All three kits have a multitrack version. Chiptune's has tracks of its own for the basses and the chords.
-- **DnB Brown Paper** has a softer bongo with a livelier rhythm. Projects that use the groove keep the old one until you pick it again.
-- **Drag the corner** at the bottom right to size the window, from 100 to 300 %.
-- **Undo and Redo** light up when you press them, and the line at the bottom says what has changed.
+**New since 1.4.0**
+- **Cinematic Hybrid, a new kit:** 64 hits, an orchestra's drums fused with a machine's. Trailer slams, taiko with a sub, distorted steel, a heartbeat, a ticking clock, a sonar near and far, stings, bells, piano, glass and a gong.
+- **Cue points:** swells that start before the beat and land on it at your song's tempo, hard stops that leave silence, a logo hit and a final hit with a long tail.
+- **It follows Key:** its sonar, bell, piano, glass, gong and logo tones move to your song's key together.
+- **16 grooves** for the kit, from the quiet Resting Pulse to The Last Minute. Broken Clock has five beats to a bar.
+- It has a multitrack version too, with its sounds spread out on eight mixer tracks.
 
-Your projects sound as they did. If you come from an older version: [1.1.0](https://github.com/derpmunster/TapparSAW/releases/tag/niilbongo-v1.1.0) brought Tech DnB, Cinematic Acoustic, multitrack kits, new jazz brushes, Key and Low keys.
+Your projects sound as they did.
 
 The user's guide lists every change under New in @V@.
 

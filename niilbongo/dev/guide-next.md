@@ -1,6 +1,6 @@
 # For the user's guide, with the next version
 
-What the online guide does not say yet. It has 1.4.0's list ("New in 1.4.0"), and `docs/NiilBongo Users Guide.pdf` is its export.
+What the online guide does not say yet. It has 1.5.0's list ("New in 1.5.0"), and `docs/NiilBongo Users Guide.pdf` is its export.
 Everything here is the same on Windows and on the Mac.
 
 ## Left out until somebody has seen it in the real program

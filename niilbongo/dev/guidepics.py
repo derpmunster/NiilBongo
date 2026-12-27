@@ -27,9 +27,10 @@ shots(0, f'{HOUSE} move 682 328 shot gwin '                              # over 
          f'{TOUCH} {AWAY} shot gtouch {FLAIR} click 540 175 {AWAY} shot gflair')
 shots(0, 'click 460 32 ' * 13 + f'pump 400 click 302 458 pump 1500 {SOUND} {AWAY} shot gsound')  # GM Acoustic, whose snare has two layers
 shots(0, 'kit 0 rename 21 "My sound" shot gsta click 80 567 pump 200 shot gstb')         # banks A and B, with one pad renamed as a user might
-shots(0, f'click 212 32 pump 600 click 212 32 pump 600 click 212 32 pump 600 click 80 567 pump 200 click 70 473 pump 1500 {QUICK} {AWAY} shot gcin')  # the last kit but two in the menu, its bank B
-shots(0, f'click 212 32 pump 600 click 212 32 pump 600 click 165 567 pump 200 click 185 473 pump 1500 {QUICK} {AWAY} shot gsyn')  # the last kit but one, its bank D
-shots(0, f'click 212 32 pump 600 click 122 567 pump 200 click 70 473 pump 1500 {QUICK} {AWAY} shot gfan')  # the last kit, its bank C
+shots(0, f'click 212 32 pump 600 click 212 32 pump 600 click 212 32 pump 600 click 212 32 pump 600 click 80 567 pump 200 click 70 473 pump 1500 {QUICK} {AWAY} shot gcin')  # the last kit but three in the menu, its bank B
+shots(0, f'click 212 32 pump 600 click 212 32 pump 600 click 212 32 pump 600 click 165 567 pump 200 click 185 473 pump 1500 {QUICK} {AWAY} shot gsyn')  # the last kit but two, its bank D
+shots(0, f'click 212 32 pump 600 click 212 32 pump 600 click 122 567 pump 200 click 70 473 pump 1500 {QUICK} {AWAY} shot gfan')  # the last kit but one, its bank C
+shots(0, f'click 212 32 pump 600 click 80 567 pump 200 click 70 357 pump 1500 {QUICK} {AWAY} shot ghyb')  # the last kit, its bank B
 shots(0, f'kit 27 click 122 567 pump 200 click 70 357 pump 1500 {QUICK} click 530 440 {AWAY} shot gchip')                      # Chiptune, its bank of game sounds
 
 # 1. The whole window, its four areas numbered in the margins.
@@ -75,3 +76,6 @@ save(shot('gfan'), '10-fantasy')
 
 # 11. Chiptune, its bank with the game sounds.
 save(shot('gchip'), '11-chiptune')
+
+# 12. The hybrid one, its bank with the clock and the sonar.
+save(shot('ghyb'), '12-hybrid')

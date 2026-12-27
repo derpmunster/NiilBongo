@@ -100,6 +100,18 @@ The companion synth, started 2026-12-19 on branch `claude/project-thread-ecg3ys`
 - Names that clash with the Mac SDK and broke the Mac build: `wide`, `Pattern` (use `toWide`, `nb::Pattern` in files that include MacGdi.h); `small`, `far` and `near` are macros in the Windows headers.
 - Not checked by ear (levels and tone are set by measurement against CC0 recordings that are not shipped), and song sync was only run in the stand-in host, not in real FL Studio.
 
+### NiilBongo 1.5.0, the version after 1.4.0 (branch `claude/project-thread-ecg3ys`)
+1.5.0 is one new kit, **Cinematic Hybrid, number 28**: 64 hits, grooves 448 to 463. Eetu heard the sounds and the grooves on a page first (https://claude.ai/artifact/REzZeSimSC3jHYzyB2YR2v) and approved them ("Yes, all eight", "approved", "Yes, all 16").
+- **The hits** are 172 to 213 in `tools/hits.py`, plus two families that were there already: Trailer Slam (4 to 7) and Bell and Sub (16). New fields of `MythHit`: `away`, `pings`, `shards`, `wake` (a tone and the narrow noise a sea throws back, for the sonar) and `less`, `more`, `dim`, dB that keep a hit as loud when Body or Tone is at an end. All are 0 for the older hits, which are the same to the bit. Never call a field `far`: Windows defines it.
+- **Sonar** ("make it more like an actual submarine sonar"): no free recording was found to measure, so it was built from descriptions. Near (192) and far (213) share a row of pads.
+- **In `kits.py`** a pad can take `hall=`, its share of the kit's send. Hard Stop has .1, and shares choke group 2 with Swell into Hit, so that a stop also cuts a swell.
+- **Swells** lead up to their hit (`beats`), so `landSwells()` starts them early.
+- **`kCinemaFills[]`** has an empty row for Chiptune (27), as it is indexed by kit minus 24.
+- **Flair in five beats**: `readGroove` took every bar for one of 16 steps, so the fill in a groove of 80 steps ended one beat into its last bar. Hybrid's Broken Clock counts in 20. Cinematic Fantasy's Pit of Anvils has the same fault and keeps it, because it is released.
+- **Tests**: "1.5.0: Cinematic Hybrid" in EngineTest, sets 6 and 7 of the hits' block. A sonar's tuning is judged over all semitones together, because its wake is noise around the note.
+- **Only Windows' build** of the tests found that Taiko and Sub's second pad went over the limit with Body at 0 (noise falls a little otherwise from compiler to compiler), so `less` is a little lower there. The older-project check against 1.4.0 (`old.sh 4e1fc16`): 11,322 sounds, 0 differ.
+- **For the hand test**: the resize corner and the Undo and Redo cue of 1.4.0 are in this round's list.
+
 ### NiilBongo 1.4.0, the version after 1.3.0 (branch `claude/project-thread-ecg3ys`)
 1.4.0 was published on 2026-12-27, 18:55 UTC (tag `niilbongo-v1.4.0`, from 4e1fc16); the public files are the checked ones. 1.2.0 and 1.3.0 stay unpublished drafts.
 1.4.0 is one new kit, **Chiptune, number 27**: a drum kit with 63 pads, grooves 432 to 447, asked for on 2026-12-27 ("Let's build a videogame/8bit/chiptune kit"). Eetu heard the sounds and the grooves on a page first (https://claude.ai/artifact/VNbmJfZ6gVnGm22XkTt3hK) and approved them ("Yes, write the grooves", "Yes, all 16"). No game, console or maker is named or copied in it.

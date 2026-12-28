@@ -25,7 +25,7 @@ The drum and percussion synth in `niilbongo/`: its own engine, window, kits and 
 - It ships no recordings: every sound is synthesized. No brand or drum machine names anywhere in it.
 - Its IDs never change: the VST3 ID `0xFDD78CC9,0xD999436C,0xAACBF327,0x4BAAEF2D`, and the installers' IDs, by which Windows and macOS know an installed version: Windows `{06D01360-4432-4D6D-90C4-E30E733BA475}`, Mac `com.niilbongo.pkg`.
 - Kit, groove and pad numbers, models, the fields of a layer and a pad, and host parameters are only ever appended to, and an existing model or groove keeps its sound: old projects must play as they did.
-- A release is six files made by GitHub: the installers `NiilBongo-<version>-Windows-Setup.exe` and `NiilBongo-<version>-Mac.pkg` (the owner's rule since 2026-12-22: in every release), `NiilBongo-<version>-Windows.zip` and `-Mac.zip` with the same files, and the version's groove reel with its timings. The build makes a draft; the owner publishes it.
+- A release is eight files made by GitHub: the installers `NiilBongo-<version>-Windows-Setup.exe` and `NiilBongo-<version>-Mac.pkg` (the owner's rule since 2026-12-22: in every release), `NiilBongo-<version>-Windows.zip` and `-Mac.zip` with the same files, the version's groove reel with its timings, and the reel as a video with an upright short of it (both since the version after 1.5.0). The build makes a draft; the owner publishes it.
 
 ## Quick checks
 ```

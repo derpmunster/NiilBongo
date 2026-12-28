@@ -27,6 +27,8 @@ constexpr int kSilent = 255; // the crash is pad 13, but in a cinematic kit (1.1
 constexpr int kDrumsCrash = 13; // // a hit on a pad that is not there plays nothing
 constexpr double kTail = 5;
 struct Part { int num, bars; bool last; };
+static void (*gWatch)(Drums& d, Drums* second, int at) = nullptr; // tools/reel/film.cpp looks on while an example plays: called after every block, `at` samples in. Nothing it sees changes the sound
+
 static const FactoryGroove& written(int num) { const int at = grooveIndex(num); if (at < 0) { fprintf(stderr, "no groove %d\n", num); exit(1); } return kFactoryGrooves[at]; }
 static std::unique_ptr<Drums> make(int kit, int state, double bpm) {
     auto d = std::make_unique<Drums>(); d->setSampleRate(48000); d->kit = factoryKit(kit); d->kit.applyFx(state, false); d->setTempo(bpm); return d;
@@ -72,7 +74,9 @@ static std::string example(const char* prefix, int index, const char* spec) {
         if (flags & Aggro) d->kit.aggro = (float)through;
         d->render(o, 1, n); if (e) { e->render(o2, 1, n); for (int i = 0; i < n; ++i) { L[i] += L2[i]; R[i] += R2[i]; } }
         for (int i = 0; i < n; ++i) { x.push_back(L[i]); x.push_back(R[i]); }
+        if (gWatch) gWatch(*d, e.get(), at + n);
     }
+    if (gWatch) return {}; // the film takes its sound from the finished reel
     master::Settings s; const bool alone = !pair && k >= 12 && k <= 19; if (alone) s.to -= 3; // a percussion kit alone stays an accompaniment
     s.squash = k <= 10 || k == 19 || k == 21 || k >= 23 ? .15 : alone ? .25 : s.squash; // the squeezed copy brings up what is between the hits: less of it where nothing should be (the dry electronic kits, 1.0.14), under a jazz ride, and for the hands' own dynamics
     const master::Report r = master::run(x, music, s);

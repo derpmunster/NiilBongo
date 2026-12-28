@@ -8,6 +8,8 @@
 # brushes only in the Jazz kit's brush grooves, and the percussion kits never louder than the drums (1.0.13); every example that does not show a setting
 # switching is a dry final mix (Mix, mastered by master.h); Room, Big and AGGRO are heard only in the examples at the end that show them off (1.0.13);
 # a crash only after a fill or where a part starts, at most one in an electronic example; no pad named after its echo, no cowbell all the way, no vinyl crackle (1.0.14).
+# The upright short video's examples, by their number in this list, under a minute with its three seconds of end card (dev/video.sh). For 1.5.0 a fast one, the new kit, the videogame one, AGGRO:
+# short: 2, 11, 12, 25
 > NiilBongo {V} groove reel ({LEN}). Every groove is a factory groove, played and mixed by NiilBongo {V} itself, then mastered like a finished track (bus compression and a limiter). Every sound is synthesized; there are no recordings in it.
 > New: Cinematic Hybrid, an orchestra's drums fused with a machine's, a clock, a sonar, swells and stops, plays The Last Minute. The electronic kits are completely dry.
 > Reverb is heard only in the four cinematic kits, which play in their hall, and at the end, where two examples switch their settings as they play: the FX setting goes Dry, Mix, Room, Big, and AGGRO rises from 0 (mellow) to 100 (max AGGRO).

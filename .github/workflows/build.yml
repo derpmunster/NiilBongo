@@ -10,16 +10,17 @@ name: build
 #                                 read              no tests: Microsoft's own reading of the code (/analyze)
 #                                 hosts, mac-hosts  the last published version, as people have it, in pluginval ten times
 #   reel                        the groove reel and its timings (niilbongo/dev/reel.sh)
+#   video                       the reel as a video and an upright short of it, from the window itself (niilbongo/dev/video.sh). For a release, or when the commit's message asks for them with [video]
 #   zips                        gathers one folder for each system and packs it: NiilBongo-<version>-Windows.zip and -Mac.zip (niilbongo/dev/zips.sh)
 #   setup-windows, setup-mac    make the installers from what is in the zips, then install, update and remove them for real (installer/)
-#   release                     run by hand with "release" ticked: zips, installers, reel and timings on a draft release of that version (tag
+#   release                     run by hand with "release" ticked: zips, installers, reel, timings and videos on a draft release of that version (tag
 #                               niilbongo-v<version>), all or nothing. Only the owner sees it until it is published
 on:
   push:
   workflow_dispatch:
     inputs:
       release:
-        description: Put the installers, the zips, the groove reel and its timings on a draft release of this version
+        description: Put the installers, the zips, the groove reel, its timings and its videos on a draft release of this version
         type: boolean
         default: false
       look:
@@ -173,9 +174,30 @@ jobs:
       - uses: actions/checkout@v4
       - run: command -v ffmpeg > /dev/null && python3 -c 'import numpy' 2> /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-numpy; }
       - run: bash niilbongo/dev/reel.sh reel
-        env: { RELEASE: '${{ inputs.release }}' }
+        env: { RELEASE: '${{ inputs.release }}', STARTS: '${{ github.workspace }}/starts.txt' }
       - uses: actions/upload-artifact@v4
         with: { name: groove-reel, path: reel, compression-level: 0 }
+      - uses: actions/upload-artifact@v4
+        with: { name: video-starts, path: starts.txt }
+  video: # every release carries the reel as a video and an upright short (the owner, 2026-12-28)
+    if: inputs.release || contains(github.event.head_commit.message, '[video]')
+    needs: reel
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: groove-reel, path: reel }
+      - uses: actions/download-artifact@v4
+        with: { name: video-starts, path: starts }
+      - name: Wine, a screen for it, ffmpeg and the compiler for Windows
+        run: |
+          have() { command -v wine > /dev/null && command -v Xvfb > /dev/null && command -v ffmpeg > /dev/null; }
+          for i in 1 2 3; do have && break; sudo dpkg --configure -a; sudo timeout -k 10 400 sh -c 'apt-get update -qq && apt-get install -y -qq wine wine64 xvfb ffmpeg' || sleep 10; done; have
+          pip install --break-system-packages -q ziglang==0.17.1 numpy pillow
+      - run: bash niilbongo/dev/video.sh reel starts/starts.txt video
+      - uses: actions/upload-artifact@v4
+        with: { name: groove-video, path: video, compression-level: 0 }
   pictures: # [pictures] in a commit's message: both systems' pictures of the window go on a draft that is never published, the way the zips travel (artifacts cannot be fetched from where the work is done)
     needs: [windows, mac]
     if: ${{ !cancelled() && contains(github.event.head_commit.message, '[pictures]') }}
@@ -293,7 +315,7 @@ jobs:
           bash installer/mac/test.sh "dl/NiilBongo-$V-Mac-pkg/"*.pkg files niilbongo/installer test/NBOpenTest "dl/NiilBongo-$V-Mac/"*.zip
   release:
     if: github.event_name == 'workflow_dispatch' && inputs.release
-    needs: [zips, reel, setup-windows, setup-mac, hosts-windows, hosts-mac] # one of them failed, and there is no release
+    needs: [zips, reel, video, setup-windows, setup-mac, hosts-windows, hosts-mac] # one of them failed, and there is no release
     runs-on: ubuntu-latest
     permissions: { contents: write }
     env: { V: '${{ needs.zips.outputs.version }}', GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
@@ -303,8 +325,10 @@ jobs:
         with: { pattern: 'NiilBongo-*', path: all, merge-multiple: true }
       - uses: actions/download-artifact@v4
         with: { name: groove-reel, path: all }
+      - uses: actions/download-artifact@v4
+        with: { name: groove-video, path: all }
       - run: |
-          ls -la all; for f in Windows-Setup.exe Mac.pkg Windows.zip Mac.zip Groove-reel.mp3 Groove-reel-timings.txt; do [ -s "all/NiilBongo-$V-$f" ] || { echo "::error::NiilBongo-$V-$f is missing"; exit 1; }; done
+          ls -la all; for f in Windows-Setup.exe Mac.pkg Windows.zip Mac.zip Groove-reel.mp3 Groove-reel-timings.txt Groove-reel.mp4 Short.mp4; do [ -s "all/NiilBongo-$V-$f" ] || { echo "::error::NiilBongo-$V-$f is missing"; exit 1; }; done
           ! grep -q '@NEWS@' niilbongo/dev/release-notes.md || { echo "::error::niilbongo/dev/release-notes.md does not say yet what is new"; exit 1; }
           T="niilbongo-v$V"; sed "s/@V@/$V/g" niilbongo/dev/release-notes.md > notes.md
           if ! gh release view "$T" > /dev/null 2>&1; then

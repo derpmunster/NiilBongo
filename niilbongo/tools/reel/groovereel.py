@@ -21,7 +21,7 @@ def rings(x, n, last): # how long what sounds at n goes on (until it is 40 dB un
     over = np.nonzero(e[n // hop:] > loud * 10 ** -4.)[0]; end = (over[-1] + 1) * .01 if len(over) else 0
     return (end, .3) if last or end < MOST else (MOST - 1.2, 1.2) # a long crash is let go over its last second: only the reel's last one rings all the way
 
-out, lines, t = [], [], 0.0
+out, lines, starts, t = [], [], [], 0.0
 ts = lambda t: "%d:%04.1f" % (int(round(t * 10)) // 600, int(round(t * 10)) % 600 / 10) # rounded first: never 3:60.0
 
 for r, line in zip(rows, got):
@@ -32,7 +32,8 @@ for r, line in zip(rows, got):
     lines.append("%s  %s  %s" % (ts(t), r["name"], r["what"]))
     for k, step in enumerate(r["steps"]): lines.append("    %s  %s" % (ts(t + (sum(song[:k]) if song else k * bars / len(r["steps"])) * bar), step)) # in a song a step is a section
     on, fade = rings(x, n, r is rows[-1]); end = n + int(on * sr); y = x[:end + int(fade * sr)].copy(); y[end:] *= np.linspace(1, 0, len(y) - end)[:, None] ** 2
-    out += [y, np.zeros((int(GAP * sr), 2))]; t += (len(y) + int(GAP * sr)) / sr
+    starts.append("%.4f %.4f" % (t, length)); out += [y, np.zeros((int(GAP * sr), 2))]; t += (len(y) + int(GAP * sr)) / sr
+if os.environ.get("STARTS"): open(os.environ["STARTS"], "w").write("\n".join(starts) + "\n") # for the video (dev/video.sh): where each example starts to the millisecond, and how long its bars are
 y = np.concatenate(out); ceil = 10 ** (-2 / 20); assert np.abs(y).max() <= ceil * 1.001, "an example is over the ceiling" # master.h's limiter holds it there: an MP3 comes back up to 1.5 dB higher
 os.makedirs(outdir, exist_ok=True)
 name = os.path.join(outdir, "NiilBongo-%s-Groove-reel" % V)

@@ -498,7 +498,8 @@ public:
                 if (v.stirring() ? --v.holds > 0 : ends && e & 1u << 28 && v.hit != (e & kHits)) continue; /* 1.0.15: the next note is down already, so the brush stays on the head; and another hit of the same pad has a note of its own */
                 v.held = false; v.release(); } }
         // the groove: with the song when the host plays and "With song" is on, otherwise on its own Play button
-        const bool led = ledBySong(), run = groove.count > 0 && (led || grooveOn.load());
+        const int rests = halting; if (rests > n) halting = rests - n; else if (rests) { halting = 0; grooveOn = false; }
+        const bool led = ledBySong(), run = groove.count > 0 && (led || (grooveOn && !rests));
         const double len = groove.steps, inc = bpm / 15 / sr; double rate = inc; // sixteenths a sample
         if (run) {
             double want = led ? std::fmod(hostBeats * 4, len) : 0; if (want < 0) want += len;
@@ -522,7 +523,7 @@ public:
     }
     // ---- grooves. setGroove: inside the edit lock. transport: on the audio thread before render, when the host tells where the song is.
     uint32_t played = 0, mended = 0; // for the tests: hits so far, and how often a broken sample was caught (block)
-    Pattern groove; std::atomic<bool> grooveOn{false}, follow{true}; std::atomic<float> grooveAt{-1}; std::atomic<int> written{0}; // written: counts how often `groove` was, for the window that shows it
+    Pattern groove; std::atomic<bool> grooveOn{false}, follow{true}; std::atomic<int> halting{0}; /* samples until halt() ends the groove */ std::atomic<float> grooveAt{-1}; std::atomic<int> written{0}; // written: counts how often `groove` was, for the window that shows it
     int gSpeed = 1; float gSwing = kAsWritten, gFeel = kAsWritten; // 1.0.4: how the groove is played, see readGroove. Change with shapeGroove.
     Flair flair; // 1.0.5: change it inside the edit lock, then setGroove(groove.number)
     float gTouch[2] = {.5f, .5f}; uint64_t gKit = 0; // 1.0.11: the Humanize and Ghost notes the groove was read with. 1.0.15: and what of the kit (readFrom)
@@ -556,7 +557,9 @@ public:
     void nextHit() { do ++gnext; while (gnext < groove.count && past[gnext]); if (gnext >= groove.count) { gnext = 0; glap += groove.steps; past.reset(); } }
     void shapeGroove(int speed, float swing, float feel) { gSpeed = std::clamp(speed, 0, 2); gSwing = swing; gFeel = feel; setGroove(groove.number); }
     double tempo() const { return bpm; }
-    void transport(bool playing, double beats) { hostPlaying = playing; if (std::isfinite(beats)) hostBeats = beats; }
+    // The host's Stop also ends a groove on its own Play button (Eetu, 1.5.0): it went on right after the host had silenced it
+    void transport(bool playing, double beats) { if (hostPlaying && !playing) grooveOn = false; if (playing) halting = 0; hostPlaying = playing; if (std::isfinite(beats)) hostBeats = beats; }
+    void halt() { if (grooveOn) halting = (int)(.25f * sr); } // the host may have said Stop while its song stands: the groove on Play rests, and ends unless a song begins within a quarter of a second, as a host may say the same just before it plays
     bool ledBySong() const { return follow.load() && hostPlaying; }
     float rate() const { return sr; }
     int latency() const { return lim.latency(); } // what the host is told, so the drums land on the grid

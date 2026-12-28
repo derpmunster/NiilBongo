@@ -7,6 +7,7 @@ NiilBongo @V@ for Windows 10 and 11 and for macOS 10.15 or later, on Intel and A
 - **16 grooves** for the kit, from the quiet Resting Pulse to The Last Minute. Broken Clock has five beats to a bar.
 - It has a multitrack version too, with its sounds spread out on eight mixer tracks.
 - **Each window keeps its own size:** dragging the corner of one no longer resizes the others.
+- **Stop stops everything:** Stop in FL Studio, or in another music program, now also ends a groove you started with NiilBongo's own Play button.
 - **A clean stop:** when you stop FL Studio, sounds that still ring fade out in a tenth of a second, without a click.
 
 Your projects sound as they did.

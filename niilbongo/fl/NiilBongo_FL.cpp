@@ -59,8 +59,8 @@ public:
             case FPD_SetSampleRate: if (value > 0) { { Lock l(m); d.setSampleRate((double)value); } fl->Dispatcher(HostTag, FHD_SetLatency, 0, d.latency()); } break; /* 1.0.4: FL moves the drums back onto the grid */
             case FPD_RoutingChanged: if (value & kTracksForgot && !telling) { told = 0; tellTracks(); } break;
             case FPD_ProcessMode: d.offline = (value & PM_IsRendering) != 0; break;
-            case FPD_Flush: { Lock l(m); d.flush(!d.offline); break; } // FL sends it at Stop too. A rendered file begins with nothing
-            case FPD_SetPlaying: playing = value != 0; break; // may come from the mixing thread
+            case FPD_Flush: { Lock l(m); if (!playing && !d.offline) d.halt(); d.flush(!d.offline); break; } // FL sends it at Stop too, also when the song stands already: then it ends a groove on Play. A rendered file begins with nothing
+            case FPD_SetPlaying: if (!playing.exchange(value != 0) && !value) d.halt(); break; // may come from the mixing thread
             case FPD_SetTimeSig: if (value && ((PTimeSigInfo)value)->PPQ > 0) ppq = ((PTimeSigInfo)value)->PPQ; break;
             case FPD_GetParamInfo: if (index >= 0 && index < kNumParams) { const SoundField& f = paramField((int)index); return f.steps ? PI_CantInterpolate : f.lo < 0 && !f.log ? PI_Centered : 0; } break;
         }

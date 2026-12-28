@@ -136,6 +136,7 @@ int main() {
         const uint32_t was = d->played; d->transport(false, beats); run(*d, sr); check(d->played == was, "and stops when the song stops");
         d->transport(true, 2.0); d->render(o, 1, 64); const float atStep = d->grooveAt.load(); check(atStep > 7.9f && atStep < 8.2f, "a jump in the song is followed at once");
         d->follow = false; const uint32_t off = d->played; d->transport(true, 0); run(*d, sr); check(d->played == off, "With song off: the song does not start it");
+        d->grooveOn = true; run(*d, sr); const bool plays = d->played > off; d->transport(false, 0); const uint32_t stopped = d->played; run(*d, sr); check(plays && !d->grooveOn && d->played == stopped, "the song's Stop also ends a groove on its own Play button (1.5.0)"); d->grooveOn = true; d->transport(false, 0); run(*d, sr); check(d->played > stopped, "which plays while the song stands"); d->grooveOn = false; d->transport(true, 0);
         Pattern p; readGroove(0, p); int notes[kPads]; for (int i = 0; i < kPads; ++i) notes[i] = 36 + i; const auto mid = grooveMidi(p, notes, 124);
         check(mid.size() > 100 && !std::memcmp(mid.data(), "MThd", 4) && mid[mid.size() - 3] == 0xFF && mid[mid.size() - 2] == 0x2F, "a groove leaves as a MIDI file");
         { // 1.0.13 (long-run C6): a dragged groove keeps the player's feel: every hit's place within a tick and its strength within one step of 127

@@ -568,7 +568,7 @@ private:
         else if (b == BOut) { const Box& q = btn[BOut]; if (const int r = popup(outMenu(1), (int)(q.x * scale()), (int)((q.y + q.h) * scale()))) sendPad(r - 1); }
         else if (b == BGPlay) { // starts the groove on its own; stops it however it was started. 1.0.15: with one click also when both Play and the song lead it. It went on with the song until a second one
             if (!d.groove.count) useGroove(ownGroove());
-            if (!going()) d.grooveOn = true; else { const bool led = d.ledBySong() || !d.grooveOn.load(); d.grooveOn = false; if (led) { d.follow = false; host.stateChanged(); hurt(btn[BGSong]); } }
+            if (!going()) { d.halting = 0; d.grooveOn = true; } else { const bool led = d.ledBySong() || !d.grooveOn.load(); d.grooveOn = false; if (led) { d.follow = false; host.stateChanged(); hurt(btn[BGSong]); } }
             hurt(btn[BGPlay]); show(); }
         else if (b == BGPrev || b == BGNext) { const int at = grooveIndex(d.groove.number); useGroove(at < 0 ? ownGroove() : kFactoryGrooves[stepGroove(at, b == BGNext ? 1 : -1)].number); }
         else if (b == BGroove) grooveMenu();

@@ -74,7 +74,7 @@ static void render(int blocks) {
     for (int b = 0; b < blocks; ++b) { std::memset(track, 0, sizeof track); float buf[256][2] = {}; int n = 256; rendering = buf; plug->Gen_Render((PWAV32FS)buf, n); rendering = nullptr; for (auto& f : buf) sum[0] += std::fabs(f[0]) + std::fabs(f[1]); for (int t = 1; t < 17; ++t) for (auto& f : track[t]) sum[t] += std::fabs(f[0]) + std::fabs(f[1]); }
 }
 static float hit(int key) { // a note of the piano roll at FL's default velocity, let go at once
-    plug->Dispatcher(FPD_Flush, 0, 0); render(8); static TVoiceParams p; p = {}; p.InitLevels.Vol = 1; p.InitLevels.Pitch = key * 100.f; p.FinalLevels.Vol = .5510106f; p.FinalLevels.Pitch = (key - 60) * 100.f;
+    plug->Dispatcher(FPD_Flush, 0, 0); render(24); static TVoiceParams p; p = {}; p.InitLevels.Vol = 1; p.InitLevels.Pitch = key * 100.f; p.FinalLevels.Vol = .5510106f; p.FinalLevels.Pitch = (key - 60) * 100.f;
     handles[0] = plug->TriggerVoice(&p, 0); if (handles[0] > 0) plug->Voice_Release(handles[0]); render(40); float all = 0; for (float s : sum) all += s; return all;
 }
 static int param(const char* name) { char b[256]; for (int i = 0; i < plug->Info->NumParams; ++i) { plug->GetName(FPN_Param, i, 0, b); if (!std::strcmp(b, name)) return i; } return -1; }
@@ -106,7 +106,7 @@ int main(int argc, char** argv) {
     auto click = [&](float x, float y, NSUInteger mod = 0) { [v mouseDown:ev(NSLeftMouseDown, x, y, mod)]; [v mouseUp:ev(NSLeftMouseUp, x, y, mod)]; };
     auto knobAt = [](int i) { return NSMakePoint(492 + (i % 7) * 76 + 38, 184 + (i / 7) * 120 + 24); };
     auto box = [&]() -> NSTextField* { for (NSUInteger i = 0; i < [[v subviews] count]; ++i) if ([[[v subviews] objectAtIndex:i] isKindOfClass:[NSTextField class]]) return [[v subviews] objectAtIndex:i]; return nil; };
-    { plug->Dispatcher(FPD_Flush, 0, 0); render(8); click(16 + 2 * 116 + 54, 80 + 3 * 116 + 30); render(40); check(sum[0] > 1, "a click on a pad is heard in FL's mixer"); }
+    { plug->Dispatcher(FPD_Flush, 0, 0); render(24); click(16 + 2 * 116 + 54, 80 + 3 * 116 + 30); render(40); check(sum[0] > 1, "a click on a pad is heard in FL's mixer"); }
     click(492 + 2 * 62 + 29, 32); // the Pad page
     { const int before = changes, p = param("Pad A3 Cutoff"); [v mouseDown:ev(NSLeftMouseDown, knobAt(8).x, knobAt(8).y, 0)]; for (int y = 0; y <= 60; y += 10) [v mouseDragged:ev(NSLeftMouseDragged, knobAt(8).x, knobAt(8).y + y, 0)]; [v mouseUp:ev(NSLeftMouseUp, knobAt(8).x, knobAt(8).y + 60, 0)];
       check(p >= 0 && changes > before && lastChanged == p && hinted.find("Cutoff") != std::string::npos, "FL hears of a knob that is turned, and shows it in its hint bar");

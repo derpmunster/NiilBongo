@@ -357,8 +357,10 @@ public:
     void setTempo(double b) { if (b > 10 && b < 1000) bpm = b; } double readAt() const { return gBpm; } // the tempo that the groove was read at
     // 1.0.15: another kit comes in (with `edit` held). What still rings belongs to the kit before: it goes on with that kit's settings, and leaves within 50 ms at the new kit's first hit. Through the new kit's settings it came out up to 11 dB louder
     void bringIn(const Kit& k) { kit = k; if (still) return; parting = true; for (int i = 0; i < kPads; ++i) way[i].old |= chain[i].tail > 0; }
-    // Silence, at once. softly (1.0.15): the host goes on asking for sound, as FL does after Stop, and what rang is not cut in the middle of a wave: the last sample dies away in a few ms
-    void flush(bool softly = false) { std::lock_guard<std::mutex> g(edit); flushLocked(); if (softly) std::copy(std::begin(last), std::end(last), rest); else std::fill(std::begin(rest), std::end(rest), 0.f); }
+    // Silence, at once. softly (1.0.15): the host goes on asking for sound, as FL does after Stop, and what rang is not cut in the middle of a wave. 1.5.0
+    // (Eetu: "when I play a groove and stop, nearly all grooves have a little bit of a noisy/clicky tail"): it fades out within a tenth of a second.
+    // Until then only its last sample died away, in a few ms, which is a click where a long low hit rang. A hit that comes meanwhile still ends it that way
+    void flush(bool softly = false) { std::lock_guard<std::mutex> g(edit); if (softly) { if (!fading) fading = fadeLength(); return; } flushLocked(); std::fill(std::begin(rest), std::end(rest), 0.f); }
     // 1.0.15: a controller's panic button (MIDI's "all sound off"): what sounds, what waits and the groove that plays by itself end. A groove that plays with the song goes on with its next hit
     void panic() { grooveOn = false; { std::lock_guard<std::mutex> g(edit); while (queue[r & (kQueue - 1)].exchange(0)) ++r; } flush(true); }
     // 1.0.15: call it after a kit has come in, on any thread but the audio thread and without the lock: a kit with cinematic hits gets their engines
@@ -396,7 +398,7 @@ public:
         return (float)(note - kLowerFirst - (((int)std::lround(own) - kLowerFirst) % 12 + 12) % 12);
     }
     void trigger(int padIndex, float velocity, int gate = 0, float place = 0, float melody = -99) { // melody: semitones over the pad as made, see lowerKey; gate: samples until the hit lets go by itself (0: a held note's release, or never); place: see tap
-        const Pad& pd = kit.pad[padIndex]; if (pd.fx.mute > .5f) return;
+        const Pad& pd = kit.pad[padIndex]; if (pd.fx.mute > .5f) return; if (fading && !pd.empty()) cutShort();
         const float vel = 1 - kit.master[MVelocity] * (1 - velocity); // Velocity at 0: every hit full
         const int choke = (int)pd.fx.choke;
         const float moved = (melody > -99 ? melody : kitShift(kit, pd)) + bend.load(std::memory_order_relaxed), whole = moved + (pd.fx.rules > .5f ? pd.fx.tune : 0.f); // 1.0.13: the kit's tuning knob for this pad. whole: how far its noise and its metal move, 1.0.15: with its own Tune, too, which did nothing on a pad of noise alone
@@ -512,11 +514,11 @@ public:
                 if (wait < .5) { const GrooveHit& h = groove.hit[gnext]; if (h.pad < kPads) trigger(h.pad, h.vel, std::max(1, (int)(h.len / rate)), h.pan); /* held as long as in its MIDI file */ nextHit(); continue; }
                 m = std::min(m, (int)std::ceil(wait - .5));
             }
-            block(outs, pairs, at, m); at += m; now += m;
+            soundAt = at; block(outs, pairs, at, m); if (fading) fadeOut(outs, pairs, at, m); at += m; soundAt = at; now += m;
             if (run) { gpos += m * rate; if (gpos >= len && glap >= len) { gpos -= len; glap -= len; } }
         }
         grooveAt = run ? (float)std::fmod(gpos, len) : -1.f; hostBeats += n * bpm / 60 / sr; // until the host says otherwise
-        for (int c = 0; c < std::min(pairs, (int)kOutputs) * 2 && n > 0; ++c) { if (float& x = rest[c]; x != 0) { const float k = std::exp(-1 / (.0015f * sr)); for (int i = 0; i < n; ++i) { outs[c][i] += x; x *= k; } if (std::fabs(x) < 1e-5f) x = 0; } last[c] = outs[c][n - 1]; } // see flush
+        for (int c = 0; c < std::min(pairs, (int)kOutputs) * 2 && n > 0; ++c) { if (float& x = rest[c]; x != 0) { const float k = std::exp(-1 / (.0015f * sr)); for (int i = std::min(restAt, n); i < n; ++i) { outs[c][i] += x; x *= k; } if (std::fabs(x) < 1e-5f) x = 0; } last[c] = outs[c][n - 1]; } soundAt = restAt = 0; // see flush
     }
     // ---- grooves. setGroove: inside the edit lock. transport: on the audio thread before render, when the host tells where the song is.
     uint32_t played = 0, mended = 0; // for the tests: hits so far, and how often a broken sample was caught (block)
@@ -572,7 +574,15 @@ private:
         for (int i = 0; i < HitPool::kMost; ++i) { HitSound* h = hits.at(i); bool taken = false; for (const auto& v : voices) taken |= v.on && v.strike == h; if (!taken) return h; }
         Voice* best = nullptr; for (auto& v : voices) if (v.on && v.strike && (!best || v.loud < best->loud)) best = &v; best->on = false; return best->strike;
     }
+    int fadeLength() const { return (int)(.1f * sr); }
+    void fadeOut(float* const* outs, int pairs, int at, int n) { // see flush
+        const int whole = fadeLength(), m = std::min(n, fading); float gain[kBlock]; for (int i = 0; i < m; ++i) gain[i] = .5f - .5f * std::cos(3.14159265f * (fading - 1 - i) / whole);
+        for (int c = 0; c < std::min(pairs, (int)kOutputs) * 2; ++c) { float* o = outs[c] + at; for (int i = 0; i < m; ++i) o[i] *= gain[i]; std::fill(o + m, o + n, 0.f); last[c] = o[n - 1]; }
+        fading -= m; if (!fading) flushLocked();
+    }
+    void cutShort() { flushLocked(); std::copy(std::begin(last), std::end(last), rest); restAt = soundAt; } // a new hit while the old sound fades out: it has the room for itself
     void flushLocked() {
+        fading = 0;
         for (auto& v : voices) v.on = false; for (auto& c : chain) { c.clear(); c.tail = 0; } twin.fill(false); for (auto& h : hands) h = {};
         if (verb) verb->flush(); room.flush(); if (Hall* h = hall.get()) h->flush(); echo.clear(); strip.clear(); for (auto& x : way) x.left = -1; deskLeft = -1; still = true; parting = false; lim.prepare(sr); for (auto& b : late) std::fill(b, b + kLate, 0.f); verbQuiet = quiet = 0; asleep = false; // the limiter's look-ahead too: nothing of the old sound comes out after a flush
     }
@@ -690,7 +700,7 @@ private:
     static void cross(float* was, float* now, int n, int left, int over) { for (int s = 0; s < n; ++s) { const float w = std::max(0.f, (float)(left - s - 1) / over); was[s] *= w; now[s] *= 1 - w; } }
     Desk desk{}, deskWas{}; Strip strip, stripWas; int deskLeft = -1; float roomLevel = 0, echoLevel = 0; int stateIn = kFxStates; bool roomEnds = false, echoEnds = false; // the FX state of the last block (kFxStates: a kit from before 1.0.15), and what the switch to this one ends
     std::unique_ptr<engine::Effects> verb; std::unique_ptr<engine::Patch> reverbPatch; Room room; OnDemand<Hall> hall; int roomIn = 1; Echo echo; bool echoOff = false; Limiter lim;
-    int verbQuiet = 0, quiet = 0; bool asleep = false; float last[kOutputs * 2] = {}, rest[kOutputs * 2] = {}; // the last sample of each output, and what is left of the one that a flush cut
+    int verbQuiet = 0, quiet = 0; bool asleep = false; int fading = 0, soundAt = 0, restAt = 0; /* 1.5.0: samples until a soft flush is over; how far this call to render is; and from where on `rest` counts */ float last[kOutputs * 2] = {}, rest[kOutputs * 2] = {}; // the last sample of each output, and what is left of the one that a flush cut
     static constexpr int kLate = 512; float late[(kOutputs - 1) * 2][kLate] = {}; int lw = 0;
 };
 

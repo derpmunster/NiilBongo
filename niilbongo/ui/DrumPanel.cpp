@@ -34,6 +34,8 @@ float DrumPanel::scale() { // follows the display until the user picks a size
 }
 int DrumPanel::width() { return (int)std::lround(W * scale()); }
 int DrumPanel::height() { return (int)std::lround(H * scale()); }
+int DrumPanel::width(const DrumHost& h) { return (int)std::lround(W * scale(h)); }
+int DrumPanel::height(const DrumHost& h) { return (int)std::lround(H * scale(h)); }
 
 // ---- the three looks (1.0.13). Every colour is named by its job, as in TapparSAW's ui/Skins.h; a page mixes none of its own.
 struct Skin {
@@ -229,7 +231,7 @@ class DrumPanelImpl : public DrumPanel, public PanelEvents {
     std::string askOpen(const std::vector<std::string>& kinds) { return wait([&] { return win->askOpen(kinds); }); }
 
 public:
-    DrumPanelImpl(void* parent, DrumHost& h) : host(h), d(h.drums()) { comeBack(); layout(); win = PanelWindow::open(parent, width(), height(), *this); }
+    DrumPanelImpl(void* parent, DrumHost& h) : host(h), d(h.drums()) { host.windowScale = DrumPanel::scale(host); comeBack(); layout(); win = PanelWindow::open(parent, width(), height(), *this); }
     void* window() const override { return win->native(); }
     void destroy() override {
         if (gone) *gone = true; if (sizing) keepSize(); endTyping(false); leave();
@@ -243,18 +245,19 @@ public:
     void moveKit(int by) override { if (by) press(by > 0 ? BNext : BPrev); }
     void redraw() override { dirty(); }
 
-    // Every open window of NiilBongo has the same size and look: what is picked in one of them reaches the others with their next tick (1.0.15; until then they drew a part of
-    // themselves in the new one, in a window that still had the old). The host hears of a new size last of all, because it may do anything then.
-    float atScale = scale(); const Skin* atLook = &skin();
-    bool follow() {
-        if (atLook != &skin()) { atLook = &skin(); dirty(); }
-        if (atScale == scale()) return false;
-        atScale = scale(); endTyping(false); win->resize(width(), height()); dirty(); host.resized(width(), height()); return true;
+    // Every open window of NiilBongo has the same look: what is picked in one of them reaches the others with their next tick (1.0.15; until then they drew a part of
+    // themselves in the new one). The size is each window's own since 1.5.0 (Eetu: "should only be the one I drag"), and a new window opens at the one picked last.
+    float scale() const { return host.windowScale; } int width() const { return DrumPanel::width(host); } int height() const { return DrumPanel::height(host); }
+    const Skin* atLook = &skin();
+    void follow() { if (atLook != &skin()) { atLook = &skin(); dirty(); } }
+    bool toSize(float to) { // the host hears of it last of all, because it may do anything then
+        gScale = to; if (to == scale()) return false;
+        host.windowScale = to; endTyping(false); win->resize(width(), height()); dirty(); host.resized(width(), height()); return true;
     }
     // The corner at the bottom right sizes the window under the mouse, as TapparSAW's does (1.4.0); until then only the main menu did.
     static constexpr int kCornerHover = 3002; bool sizing = false, fitting = false, slipped = false; /* a host may take the mouse while it fits its own window to ours: that is not the end of the drag */ float cornerX = 0, cornerY = 0; // from the mouse to the corner itself, in window pixels
     Box cornerBox() const { return {W - 16.f, H - 16.f, 16, 16}; }
-    void keepSize() { sizing = false; platform::remember("Scale", (int)std::lround(gScale * 100)); }
+    void keepSize() { sizing = false; platform::remember("Scale", (int)std::lround(scale() * 100)); }
     void sizeTo(float x, float y) { // window pixels. The window keeps its shape, so the mouse's place on the diagonal counts
         const float w = W, h = H;
 #ifdef __APPLE__ // a Mac counts from the window's bottom, which moves while it grows: an event from a moment ago would push it on by itself
@@ -262,8 +265,8 @@ public:
 #else
         const float to = (x * w + y * h) / (w * w + h * h);
 #endif
-        const float next = std::clamp((int)std::lround(to * 100), 100, kLargest) / 100.f; if (next == gScale) return;
-        gScale = next; fitting = true; wait([&] { return follow(); }); fitting = false; if (slipped) { slipped = false; win->capture(true); }
+        const float next = std::clamp((int)std::lround(to * 100), 100, kLargest) / 100.f; if (next == scale()) return;
+        fitting = true; wait([&] { return toSize(next); }); fitting = false; if (slipped) { slipped = false; win->capture(true); }
     }
     void corner(Graphics& g) {
         const Box b = cornerBox(); if (!inDamage(b)) return; const Skin& s = skin(); Pen p(hover == kCornerHover || sizing ? s.words : s.quiet, 1.2f);
@@ -279,7 +282,7 @@ public:
     std::vector<Area> onPaint(Graphics& g, bool fresh) override { std::vector<Area> a; event([&] { a = paint(g, fresh); }); return a; }
     void onPaintPart(Graphics& g, const Area& part) override { event([&] { paintPart(g, part); }); }
     void tick() {
-        if (follow()) return;
+        follow();
         for (int w = 0; w < 2; ++w) { const uint32_t bits = d.hit[w].exchange(0); for (int b = 0; b < 32; ++b) if (bits >> b & 1) lit[w * 32 + b] = 1; }
         for (int i = 0; i < kPadsPerBank; ++i) { float& l = lit[bank * kPadsPerBank + i]; if (l > 0) { hurt(padBox(i)); l = l < .06f ? 0 : l * .78f; } }
         for (int i = 0; i < kPads; ++i) if (i / kPadsPerBank != bank && lit[i] > 0) { lit[i] = lit[i] < .06f ? 0 : lit[i] * .78f; hurt(btn[BBank + i / kPadsPerBank]); } // a hit in another bank blinks its letter
@@ -780,7 +783,7 @@ private:
         m.push_back(look); m.push_back(size); m.push_back(MenuItem::line()); MenuItem about{0, L"NiilBongo 1.5.0"}; about.grayed = true; m.push_back(about);
         const Box& b = btn[BMenu]; const int r = popup(m, (int)(b.x * scale()), (int)((b.y + b.h) * scale()));
         if (r >= 20000) { host.appPick(r); dirty(); }
-        else if (r >= 100) { gScale = r / 100.f; platform::remember("Scale", r); follow(); }
+        else if (r >= 100) { platform::remember("Scale", r); toSize(r / 100.f); }
         else if (r >= 10) { gSkin = r - 10; platform::remember("Skin", gSkin); follow(); }
         else if (r == 1) step(undo, redo); else if (r == 2) step(redo, undo); else if (r == 3) setNotes(kFirstNote); else if (r == 4) setNotes(36); else if (r == 5) exportWavs();
     }
@@ -1205,7 +1208,7 @@ private:
         if (hover >= 1000 && hover < 2000) { const int i = hover - 1000; const Pad& p = d.kit.pad[bank * kPadsPerBank + i]; std::wstring id = std::wstring(1, L'A' + bank) + std::to_wstring(i + 1); // 1.0.13: the name in full, whatever the sticker could hold
             return id + (p.empty() ? std::wstring(L": an empty pad.") : L" " + toWide(p.name) + L".") + L" Click a pad to hear and select it: higher up is harder.\nDrag it onto another pad to swap them. Right-click for more."; }
         if (hover == 3000) return L"The selected pad's hit.\nDrag it out of the window to get it as a WAV file.";
-        if (hover == kCornerHover) return L"Drag this corner to size the window, from 100 to 300 %. It is " + std::to_wstring((int)std::lround(scale() * 100)) + L" % now.\nEvery NiilBongo window goes along, and keeps it.";
+        if (hover == kCornerHover) return L"Drag this corner to size the window, from 100 to 300 %. It is " + std::to_wstring((int)std::lround(scale() * 100)) + L" % now.\nThe next new window opens at this size, too.";
         if (hover == 3001) return d.groove.count ? L"The groove, one row for each pad it plays.\nDrag it out of the window to get it as a MIDI file with this kit's notes." : L"Grooves are drum patterns for every kit.\nClick to pick one.";
         if (hover == 2000 + BGPlay) return L"Plays the groove on its own, at the song's tempo.\nClick again to stop.";
         if (hover == 2000 + BGroove || hover == 2000 + BGPrev || hover == 2000 + BGNext) return (d.groove.count ? toWide(d.groove.name) + L", " + grooveTempo() + L". Grooves in the style of each kit, with variations (Intro, Break, Fill...). This kit's own come first." // 1.0.13: the whole name, also when the field has to cut it

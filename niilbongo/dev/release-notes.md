@@ -6,6 +6,8 @@ NiilBongo @V@ for Windows 10 and 11 and for macOS 10.15 or later, on Intel and A
 - **It follows Key:** its sonar, bell, piano, glass, gong and logo tones move to your song's key together.
 - **16 grooves** for the kit, from the quiet Resting Pulse to The Last Minute. Broken Clock has five beats to a bar.
 - It has a multitrack version too, with its sounds spread out on eight mixer tracks.
+- **Each window keeps its own size:** dragging the corner of one no longer resizes the others.
+- **A clean stop:** when you stop FL Studio, sounds that still ring fade out in a tenth of a second, without a click.
 
 Your projects sound as they did.
 

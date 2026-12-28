@@ -16,6 +16,7 @@ struct DrumHost {
     virtual void stateChanged() = 0;                // something that is not a parameter changed
     virtual void kitChanged() {}                    // another kit: every parameter may have moved
     virtual void resized(int w, int h) = 0;
+    float windowScale = 0; // 1.5.0: the size of this plugin's own window once it has been open, so that it comes back as it was. 0: the size picked last
     virtual bool insideFL() const { return false; } // then outputs are mixer tracks counted from the channel's own, and C5 is note 60
     virtual bool paramMenu(int, PanelWindow&, int, int) { return false; } // the host's own right-click menu
     virtual bool toPianoRoll() { return false; } // FL: puts the chosen groove into the piano roll of this channel
@@ -31,8 +32,9 @@ struct DrumHost {
 class DrumPanel {
 public:
     static constexpr int W = 1040, H = 708;
-    static float scale();
-    static int width(); static int height();
+    // The size that a new window opens at: the one picked last, in any window. Or, 1.5.0, the one that this host's window has or had
+    static float scale(); static float scale(const DrumHost& host) { return host.windowScale > 0 ? host.windowScale : scale(); }
+    static int width(); static int height(); static int width(const DrumHost& host); static int height(const DrumHost& host);
     static DrumPanel* create(void* parent, DrumHost& host);
     virtual ~DrumPanel() = default;
     virtual void* window() const = 0;

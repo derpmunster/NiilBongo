@@ -93,7 +93,7 @@ public:
     // how the notes melt: amount 0..1, the ms it takes, how wide (Hz, or a share of the note), and how even the noise stays (0 as it falls, 1 without swells). The booms and the lowest notes share one, so the weight of a hit moves as one thing
     void melting(float amount, float ms, float wide, float even, float lowAmount, float lowMs, float lowHz, float lowEven, float below) { melt = {amount, ms, wide, even}; lowEdge = lowAmount > 0 ? 1.4f * below : 0; addMelt(lowHz, lowAmount, lowMs, lowEven); }
     // One thing struck: its tones, at s, from a place -1..1. The lows stay in the middle, the rest stands where the player stands. bend: how much sharper it starts. solid: it keeps its notes, and takes so many ms to speak
-    void bank(float at, float pan, float bend, float bendMs, const Tone* t, int n, float together = 130, float solid = -1, float meltMs = 0, float meltWide = 0) {
+    void bank(float at, float pan, float bend, float bendMs, const Tone* t, int n, float together = 130, float solid = -1, float meltMs = 0, float meltWide = 0, float slow = 0) { // slow: ms in which it comes up, for a stroke without an edge (1.5.0)
         const float edge[4] = {0, together, std::max(together, 260.f), 20000};
         for (int part = 0; part < 3; ++part) {
             float lowest = 1e9f; for (int i = 0; i < n; ++i) if (t[i].hz >= edge[part] && t[i].hz < edge[part + 1]) lowest = std::min(lowest, t[i].hz);
@@ -105,7 +105,7 @@ public:
                 Four& f = four[fours - 1]; const float by = deep ? 4.f : 1.f, w = by * kTau * hz / sr, k = std::exp(-by * fall); f.s[lane] = amp * std::sin(ph); f.c[lane] = amp * std::cos(ph); f.r[lane] = k * std::cos(w); f.i[lane] = k * std::sin(w); f.w[lane] = w; f.amp[lane] = std::fabs(amp); f.fall[lane++] = fall; };
             for (int low = 1; low >= 0; --low) { deep = low; auto here = [&](const Tone& q) { return q.hz >= edge[part] && q.hz < edge[part + 1] && (q.hz < kDeep * sr) == deep; };
                 lane = 4; for (int i = 0; i < n; ++i) if (here(t[i])) add(t[i].hz, t[i].amp, 6.908f / (t[i].t60 * sr), t[i].ph);
-                if (solid > 0) { lane = 4; for (int i = 0; i < n; ++i) if (here(t[i])) add(t[i].hz, -t[i].amp, 6.908f / (t[i].t60 * sr) + 1000 / (solid * sr), t[i].ph); } } // speaks slowly: the same tones once more, upside down and soon gone
+                if (const float up = solid > 0 ? solid : slow; up > 0) { lane = 4; for (int i = 0; i < n; ++i) if (here(t[i])) add(t[i].hz, -t[i].amp, 6.908f / (t[i].t60 * sr) + 1000 / (up * sr), t[i].ph); } } // speaks slowly: the same tones once more, upside down and soon gone
         }
     }
     // a burst of noise in a band that slides from hz to hz2; ms: to fall by 60 dB

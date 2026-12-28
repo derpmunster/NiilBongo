@@ -264,8 +264,8 @@ struct Plugin::View : CPluginView {
     explicit View(Plugin* o) : owner(o) { owner->addRef(); rect = ViewRect(0, 0, w(), h()); }
     ~View() override { close(); owner->release(); }
     void close() { if (panel) panel->destroy(); panel = nullptr; if (owner->view == this) owner->view = nullptr; }
-    static int w() { return DrumPanel::width(); }
-    static int h() { return DrumPanel::height(); }
+    int w() const { return DrumPanel::width(*owner); }
+    int h() const { return DrumPanel::height(*owner); }
     tresult PLUGIN_API isPlatformTypeSupported(FIDString t) override { return t && !std::strcmp(t, kWindowType) ? kResultTrue : kResultFalse; }
     tresult PLUGIN_API attached(void* parent, FIDString t) override {
         if (isPlatformTypeSupported(t) != kResultTrue || panel) return kResultFalse;

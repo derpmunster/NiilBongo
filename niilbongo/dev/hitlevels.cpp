@@ -2,8 +2,10 @@
 // Every line: name | velocity | note | top peak over out body, in dB. top and peak: how much louder the press finds the strike than
 // HitSound::guess says, and how high the sound still stands behind the press, over the same guess. over: the peak once the strike's crack is
 // on top. out: the peak at the end, body: the same without the booms.
-//   hitlevels <strikes> [note ...]      the notes in semitones from the pad's own (if none is given: 0, and six over the whole range of a tonal one)
+//   hitlevels <strikes> [name ...] [note ...]      only the hits whose name begins like that (if none is given: all); the notes in semitones from the pad's own (if none is given: 0, and six over the whole range of a tonal one)
+#include <algorithm>
 #include <atomic>
+#include <cctype>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -12,9 +14,11 @@
 using namespace nb;
 
 int main(int argc, char** argv) {
-    const int strikes = argc > 1 ? std::atoi(argv[1]) : 24; std::vector<float> notes; for (int i = 2; i < argc; ++i) notes.push_back((float)std::atof(argv[i]));
+    const int strikes = argc > 1 ? std::atoi(argv[1]) : 24; std::vector<float> notes; std::vector<std::string> only;
+    for (int i = 2; i < argc; ++i) if (std::isalpha((unsigned char)argv[i][0])) only.push_back(argv[i]); else notes.push_back((float)std::atof(argv[i]));
+    const auto wanted = [&](const char* name) { return only.empty() || std::any_of(only.begin(), only.end(), [&](const std::string& o) { return !std::string(name).compare(0, o.size(), o); }); };
     struct Job { int hit; float velocity, note; std::string line; }; std::vector<Job> jobs;
-    for (int k = 0; k < kHitCount; ++k) for (float n : !notes.empty() ? notes : kHits[k].tonal() ? std::vector<float>{-6, 0, 6, 12, 19, 25} : std::vector<float>{0}) for (float v : {1.f, .75f, .5f, .25f}) jobs.push_back({k, v, n, ""});
+    for (int k = 0; k < kHitCount; ++k) if (wanted(kHits[k].name)) for (float n : !notes.empty() ? notes : kHits[k].tonal() ? std::vector<float>{-6, 0, 6, 12, 19, 25} : std::vector<float>{0}) for (float v : {1.f, .75f, .5f, .25f}) jobs.push_back({k, v, n, ""});
     HitRecipe::warm(); std::atomic<int> next{0}; std::vector<std::thread> work;
     for (unsigned t = 0; t < std::max(1u, std::thread::hardware_concurrency()); ++t) work.emplace_back([&] {
         const engine::FlushDenormals guard; auto s = std::make_unique<HitSound>(); s->prepare(48000); constexpr int most = 17 * 48000; std::vector<float> l(most), r(most);

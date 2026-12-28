@@ -242,11 +242,12 @@ struct MythHit { // 1.3.0: sounds out of old tales. Skins, plates, stones, breat
     float pingS, pingLess, pingUp, shard, shardHz;             // 1.5.0: a note that is thrown back: so often, after so many s, dB less and semitones higher each time. Shards: splinters that ring on the note's own overtones around shardHz, scattered as the grains are
     float wake, wakeQ, wakeT;                                  // 1.5.0: what the sea throws back of a tone: the same note, blurred by a thousand small echoes: level, how narrow, and s
     float less, more, dim;                                     // 1.5.0: dB that keep it as loud when Body is at 0, at 1 and Tone at 0
+    float soft;                                                // 1.5.0: ms in which what comes again swells up. 0: it starts with an edge, which clicks in the quiet after the first stroke (Eetu, of the heartbeat)
     float even(const HitKnobs& k) const { return (k.weight < 0 ? -less : more) * k.weight + dim * std::max(0.f, -k.tone); }
     void turn(const HitKnobs& k) { const float long_ = k.lasts(), slow = k.slower(); wakeT *= long_; wake += k.up(k.tail, 4, 12); drumT *= long_; plateT *= long_; grainT *= slow * k.length; airT *= long_; airUp *= slow * std::sqrt(k.length); hold *= long_; ring *= long_; closes *= long_; glassT *= long_; boomT *= long_ * std::exp2(.4f * k.weight); boomFast *= long_ * std::exp2(.4f * k.weight); subT *= long_ * std::exp2(.4f * k.weight); subHold *= long_; diveT *= slow; againS *= slow; pingS *= slow;
         late *= std::exp2(.5f * k.size - 2 * k.tight); hard *= std::exp2(1.2f * k.tone - .5f * k.size); boom += k.up(k.weight, 7, 12); sub += k.up(k.weight, 7, 24); knock += k.up(k.impact, 5, 10); snap += k.up(k.impact, 8, 18) + 4 * k.tone; stick += k.up(k.impact, 8, 18) + 4 * k.tone; clank += k.up(k.impact, 8, 18) + 4 * k.tone; grain += k.up(k.tail, 4, 12) + 2 * k.tone; air += k.up(k.tail, 3, 8); hiss += 5 * k.tone;
         push += k.up(k.drive, 9, 9); open *= std::exp2(k.tone); buzz *= std::exp2(k.drive); drive = std::clamp(drive + .3f * k.drive, 0.f, 1.f); cents *= std::exp2(-1.2f * k.tight); air1 *= std::exp2(-.4f * k.size); air2 *= std::exp2(.6f * k.tone - .4f * k.size); mouth1 *= std::exp2(-.3f * k.size); mouth2 *= std::exp2(-.3f * k.size); bright += 2 * k.tone; rise *= std::exp2(.6f * k.size); }
-    void soften(float d) { stick -= 17 * d; snap -= 17 * d; clank -= 14 * d; skin -= 5 * d; knock -= 7 * d; grain -= 13 * d; hiss -= 11 * d; air -= 4 * d; air2 *= std::exp2(-.9f * d); voice -= 3 * d; open *= std::exp2(-1.6f * d); push -= 6 * d; hard *= 1 - .6f * d; bright -= 3 * d; drumT *= 1 - .4f * d; plateT *= 1 - .4f * d; ring *= 1 - .3f * d; hold *= 1 - .3f * d; airT *= 1 - .3f * d; boomT *= 1 - .4f * d; boomFast *= 1 - .4f * d; drive *= 1 - .6f * d; subT *= 1 - .35f * d; }
+    void soften(float d) { if (soft > 0) away += d; stick -= 17 * d; snap -= 17 * d; clank -= 14 * d; skin -= 5 * d; knock -= 7 * d; grain -= 13 * d; hiss -= 11 * d; air -= 4 * d; air2 *= std::exp2(-.9f * d); voice -= 3 * d; open *= std::exp2(-1.6f * d); push -= 6 * d; hard *= 1 - .6f * d; bright -= 3 * d; drumT *= 1 - .4f * d; plateT *= 1 - .4f * d; ring *= 1 - .3f * d; hold *= 1 - .3f * d; airT *= 1 - .3f * d; boomT *= 1 - .4f * d; boomFast *= 1 - .4f * d; drive *= 1 - .6f * d; subT *= 1 - .35f * d; }
 };
 
 struct HitLevels { float note; struct { float top, peak, over, out, body; } at[4]; }; // what the desk is set to at that note, at the strengths 1, .75, .5 and .25, see dev/hitlevels.cpp
@@ -337,13 +338,13 @@ private:
         }();
         const float at = std::clamp(spot, 0.f, .9999f) * kSpots; const int i = (int)at; const float* v = table.data() + mode * (kSpots + 1) + i; return v[0] + (v[1] - v[0]) * (at - i);
     }
-    void drum(float f, float gain, float t60, float damp, float hard, float at, float pan, float bend, float bendMs, float tilt) { // a skin over a deep shell, struck between a fifth and two fifths of the way from its middle by a stick that is `hard`
+    void drum(float f, float gain, float t60, float damp, float hard, float at, float pan, float bend, float bendMs, float tilt, float slow = 0) { // a skin over a deep shell, struck between a fifth and two fifths of the way from its middle by a stick that is `hard`
         const float spot = dice.from(.22, .42); Tone t[44];
         for (int i = 0; i < 44; ++i) {
             const float zero = kSkin[i].zero; const bool high = i > 0; const float r = std::pow(zero / kSkin[0].zero, high ? .93f : 1.f) * (1 + (high ? (float)dice.normal(0, .012) : 0.f)), tone = f * r;
             t[i] = {tone, gain * std::fabs(swing(i, spot)) * (kSkin[i].lines ? 1.4f : 1.f) * std::pow(r, tilt) / (1 + (tone / hard) * (tone / hard)), std::max(.03f, t60 * std::pow(r, -damp) * (high && !kSkin[i].lines ? .6f : 1.f)), 0};
         }
-        s.bank(at, pan, bend, bendMs, t, 44);
+        s.bank(at, pan, bend, bendMs, t, 44, 130, -1, 0, 0, slow);
     }
     struct Player { float tune, gain, at, pan; };
     template <class Row, size_t N> float gather(Player* out, int n, const Row (&row)[N], float lowest, float highest) { // n players: those of the row first, then others like them. Returns what keeps them together as loud as the row
@@ -670,7 +671,7 @@ private:
             const auto& g = kGlass[p.chord][i % 8]; const float f = hz * g.times, a = db(p.glass + g.less + p.bright * std::log2(g.times) + wob(1.5f)) / std::sqrt(1 + std::pow(f / 5200, 2.f)), by = p.beat * (float)more.from(.5, 1.4), t60 = p.glassT * std::pow(g.times, -.45f) * grown(-.3f); if (f > 14000) continue;
             const Tone t[2] = {{f - by / 3, a, t60, 0}, {f + 2 * by / 3, .5f * a, .85f * t60, 0}}; s.bank(end + .012f * (i % 4), stand(i ? (i & 1 ? -1.f : 1.f) * (float)more.from(.3, 1) : 0.f), 0, 50, t, 2, 110, p.speak * std::exp2((float)more.from(-.5, .5)));
             for (int j = 1; j <= p.pings; ++j) { const float less = db(-p.pingLess * j) / std::sqrt(1 + std::pow(f * std::exp2(p.away * j) / 5200, 2.f)); const double up = std::exp2(p.pingUp * j / 12); if (f * up > 14000) break; const Tone back[2] = {{(float)(t[0].hz * up), less * t[0].amp, t60, 0}, {(float)(t[1].hz * up), less * t[1].amp, .85f * t60, 0}}; s.bank(j * p.pingS + .012f * (i % 4), stand((j & 1 ? .6f : -.6f) * (i ? .8f : 1.f)), 0, 50, back, 2, 110, 14 * j); } }
-        if (p.boom > -40) for (int i = 0; i <= std::min(3, p.again); ++i) { const float at_ = i * p.againS, less = i * p.againLess; if (i == 0) sinkingBoom(low * p.start, low * 1.05f, .025f, low, p.sink, .7f, p.rise, p.drop, p.boomFast, p.boomT, .3f, p.boom, p.drive); else drum(low * 1.05f, db(p.boom - less) * 1.2f, .5f * p.boomT, 1.6f, 500 * std::exp2(-p.away * i), at_, 0, .3f, 40, 0); // a stroke that comes later is a skin
+        if (p.boom > -40) for (int i = 0; i <= std::min(3, p.again); ++i) { const float at_ = i * p.againS, less = i * p.againLess; if (i == 0) sinkingBoom(low * p.start, low * 1.05f, .025f, low, p.sink, .7f, p.rise, p.drop, p.boomFast, p.boomT, .3f, p.boom, p.drive); else drum(low * 1.05f, db(p.boom - less) * 1.2f, .5f * p.boomT, 1.6f, 500 * std::exp2(-p.away * i), at_, 0, .3f, 40, 0, p.soft); // a stroke that comes later is a skin
             if (p.knock > -40) { const float away = p.away * i, dull = std::exp2(-away); s.stroke(at_, dull * p.knockHz * low * 1.7f, dull * p.knockHz * low, 40, .6f, .4f + 14 * away, p.knockMs * (1 + .9f * away), db(p.knock - less), 0, .3f * stand(1)); } }
         if (p.snap > -40) s.stroke(end, 5200 * h.size, 3000 * h.size, 9, .7f, 0, 26, db(p.snap), 0, .3f * stand(1));
         if (p.sub > -40) octaveSub(p.sub, p.sub2, p.subT * grown(-.12f), p.subHold, p.drive);

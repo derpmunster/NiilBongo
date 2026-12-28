@@ -100,13 +100,18 @@ The companion synth, started 2026-12-19 on branch `claude/project-thread-ecg3ys`
 - Names that clash with the Mac SDK and broke the Mac build: `wide`, `Pattern` (use `toWide`, `nb::Pattern` in files that include MacGdi.h); `small`, `far` and `near` are macros in the Windows headers.
 - Not checked by ear (levels and tone are set by measurement against CC0 recordings that are not shipped), and song sync was only run in the stand-in host, not in real FL Studio.
 
+### NiilBongo, the version after 1.5.0 (local branch `niilbongo-1.6`, not pushed until 1.5.0 is out)
+- **Ten Heartbeats** (hits 156 to 159, released with 1.3.0) loses the click on its second beat, by the owner's choice on 2026-12-28 ("Yes, in the next version"). The only released sound that changes: `dev/old.sh` against 1.5.0 will show it and nothing else.
+- **A release is eight files from here on** (the owner, 2026-12-28): the reel also comes as a video, `-Groove-reel.mp4` (1920 x 1080), with an upright `-Short.mp4` (1080 x 1920, under a minute). `niilbongo/dev/video.sh` films the real window in Wine (`tools/reel/film.cpp`) and `tools/reel/video.py` sets the frame around it. Each new reel chooses the short's examples in `reel.txt`: `# short: 2, 11`. The job is `video` in build.yml; it runs for a release, or with [video] in a commit's message.
+- The hint at the bottom of the window follows when a host changes the kit and the mouse rests (`SIDES=mac bash niilbongo/dev/paint.sh 300 8423 1` showed it).
+
 ### NiilBongo 1.5.0, the version after 1.4.0 (branch `claude/project-thread-ecg3ys`)
 1.5.0 is one new kit, **Cinematic Hybrid, number 28**: 64 hits, grooves 448 to 463. Eetu heard the sounds and the grooves on a page first (https://claude.ai/artifact/REzZeSimSC3jHYzyB2YR2v) and approved them ("Yes, all eight", "approved", "Yes, all 16").
 - **The hits** are 172 to 213 in `tools/hits.py`, plus two families that were there already: Trailer Slam (4 to 7) and Bell and Sub (16). New fields of `MythHit`: `away`, `pings`, `shards`, `wake` (a tone and the narrow noise a sea throws back, for the sonar) and `less`, `more`, `dim`, dB that keep a hit as loud when Body or Tone is at an end. All are 0 for the older hits, which are the same to the bit. Never call a field `far`: Windows defines it.
 - **Sonar** ("make it more like an actual submarine sonar"): no free recording was found to measure, so it was built from descriptions. Near (192) and far (213) share a row of pads.
 - **In `kits.py`** a pad can take `hall=`, its share of the kit's send. Hard Stop has .1, and shares choke group 2 with Swell into Hit, so that a stop also cuts a swell.
 - **Swells** lead up to their hit (`beats`), so `landSwells()` starts them early.
-- **Found, not fixed** (older than 1.5.0, harmless): when a host changes the kit and the mouse is clicked before it moves again, the hint at the bottom of the window stays the old one until the next move. `SIDES=mac bash niilbongo/dev/paint.sh 300 8423 1` shows it.
+- Found here and fixed in the version after: the bottom hint stayed old when a host changed the kit under a mouse at rest.
 - **`kCinemaFills[]`** has an empty row for Chiptune (27), as it is indexed by kit minus 24.
 - **Flair in five beats**: `readGroove` took every bar for one of 16 steps, so the fill in a groove of 80 steps ended one beat into its last bar. Hybrid's Broken Clock counts in 20. Cinematic Fantasy's Pit of Anvils has the same fault and keeps it, because it is released.
 - **Tests**: "1.5.0: Cinematic Hybrid" in EngineTest, sets 6 and 7 of the hits' block. A sonar's tuning is judged over all semitones together, because its wake is noise around the note.

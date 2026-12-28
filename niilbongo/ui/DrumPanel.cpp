@@ -288,7 +288,7 @@ public:
         for (int i = 0; i < kPads; ++i) if (i / kPadsPerBank != bank && lit[i] > 0) { lit[i] = lit[i] < .06f ? 0 : lit[i] * .78f; hurt(btn[BBank + i / kPadsPerBank]); } // a hit in another bank blinks its letter
         const float m = std::max(d.outMeter[0].load(), d.outMeter[1].load()), lim = d.limiting.load(); if (std::fabs(m - seenMeter) > .003f || lim != seenLimit) { seenMeter = m; seenLimit = lim; hurt(meterBox); }
         if (d.revision != seenRevision) { seenRevision = d.revision; d.makeReady(); waveDirty = true; waveAt = 0; dirty(); } // another kit, or another FX state (1.0.8: automation picks one, too)
-        if (tab == TabQuick && grab < 0 && isHit() != hitPage) { layout(); hurt(kPage); } // 1.1.0: a hit came to the pad, or went
+        if (tab == TabQuick && grab < 0 && isHit() != hitPage) { layout(); hurt(kPage); hurt(hintBox); } // 1.1.0: a hit came to the pad, or went, and the line below may speak of a knob that went with it
         for (int i = 0; i < kPadsPerBank; ++i) { const Pad& p = d.kit.pad[bank * kPadsPerBank + i]; const int n = showsNote(p) ? (int)std::lround(noteOfPad(d.kit, p)) : -1; if (n != seenNote[i]) { seenNote[i] = n; hurt(padBox(i)); } } // and the notes on the stickers follow Key
         if (waveDirty && platform::ticks() - waveAt > 140) drawWave();
         watchUndo(); watchPressed();

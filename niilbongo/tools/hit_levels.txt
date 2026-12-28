@@ -1102,22 +1102,22 @@ Crashing Light | 1.00 | 25 | -6.10 1.69 1.91 6.42 2.87
 Crashing Light | 0.75 | 25 | -5.93 1.11 -0.47 5.55 1.52
 Crashing Light | 0.50 | 25 | -5.83 0.85 -1.05 5.07 0.84
 Crashing Light | 0.25 | 25 | -5.77 0.61 -2.49 3.93 -0.95
-Ten Heartbeats 2 Bars | 1.00 | 0 | -2.18 12.70 0.06 2.77 1.75
-Ten Heartbeats 2 Bars | 0.75 | 0 | -2.19 12.72 -0.68 2.66 0.78
-Ten Heartbeats 2 Bars | 0.50 | 0 | -2.22 12.70 -1.42 2.58 -0.57
-Ten Heartbeats 2 Bars | 0.25 | 0 | -2.32 12.54 -2.31 2.51 -2.66
-Ten Heartbeats 1 Bar | 1.00 | 0 | -1.65 14.12 0.00 2.60 1.75
-Ten Heartbeats 1 Bar | 0.75 | 0 | -1.66 14.20 -0.95 2.49 0.35
-Ten Heartbeats 1 Bar | 0.50 | 0 | -1.74 14.22 -2.19 2.43 -1.48
-Ten Heartbeats 1 Bar | 0.25 | 0 | -1.89 14.13 -3.75 2.38 -3.99
-Ten Heartbeats 2 Beats | 1.00 | 0 | -2.45 12.88 -0.18 1.68 1.26
-Ten Heartbeats 2 Beats | 0.75 | 0 | -2.48 12.83 -1.21 1.31 -0.18
-Ten Heartbeats 2 Beats | 0.50 | 0 | -2.55 12.66 -2.45 1.26 -2.48
-Ten Heartbeats 2 Beats | 0.25 | 0 | -2.66 12.48 -4.27 1.22 -5.36
-Ten Heartbeats 1 Beat | 1.00 | 0 | -3.56 11.65 -0.55 0.54 0.50
-Ten Heartbeats 1 Beat | 0.75 | 0 | -3.52 11.43 -2.00 0.17 -1.37
-Ten Heartbeats 1 Beat | 0.50 | 0 | -3.51 11.18 -3.30 0.15 -3.67
-Ten Heartbeats 1 Beat | 0.25 | 0 | -3.54 11.11 -5.79 0.13 -6.71
+Ten Heartbeats 2 Bars | 1.00 | 0 | -2.64 12.40 0.00 2.76 1.73
+Ten Heartbeats 2 Bars | 0.75 | 0 | -2.63 12.44 -0.66 2.66 0.81
+Ten Heartbeats 2 Bars | 0.50 | 0 | -2.67 12.39 -1.33 2.57 -0.57
+Ten Heartbeats 2 Bars | 0.25 | 0 | -2.79 12.17 -2.09 2.50 -2.45
+Ten Heartbeats 1 Bar | 1.00 | 0 | -2.36 13.35 -0.01 2.58 1.55
+Ten Heartbeats 1 Bar | 0.75 | 0 | -2.35 13.44 -0.88 2.49 0.29
+Ten Heartbeats 1 Bar | 0.50 | 0 | -2.39 13.46 -1.76 2.43 -1.48
+Ten Heartbeats 1 Bar | 0.25 | 0 | -2.49 13.44 -3.28 2.38 -3.93
+Ten Heartbeats 2 Beats | 1.00 | 0 | -2.57 12.65 -0.24 1.67 1.45
+Ten Heartbeats 2 Beats | 0.75 | 0 | -2.56 12.63 -1.27 1.32 0.02
+Ten Heartbeats 2 Beats | 0.50 | 0 | -2.59 12.53 -2.39 1.28 -2.49
+Ten Heartbeats 2 Beats | 0.25 | 0 | -2.66 12.42 -4.22 1.24 -5.36
+Ten Heartbeats 1 Beat | 1.00 | 0 | -3.32 11.60 -0.54 0.56 0.55
+Ten Heartbeats 1 Beat | 0.75 | 0 | -3.28 11.43 -2.03 0.17 -1.29
+Ten Heartbeats 1 Beat | 0.50 | 0 | -3.27 11.30 -3.48 0.15 -3.75
+Ten Heartbeats 1 Beat | 0.25 | 0 | -3.30 11.32 -6.12 0.13 -6.94
 Stone Giant Sub | 1.00 | 0 | -4.19 5.75 -0.57 9.86 3.04
 Stone Giant Sub | 0.75 | 0 | -4.76 5.05 -0.56 9.49 2.93
 Stone Giant Sub | 0.50 | 0 | -5.40 4.34 -0.70 9.03 2.67

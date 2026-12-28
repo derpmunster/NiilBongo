@@ -4,7 +4,7 @@
 
 wide is the whole reel, 1920 x 1080. tall is a short for phones, 1080 x 1920: the examples that reel.txt names in its line "# short:". film.cpp plays each example again exactly as the reel does and
 hands over its window 30 times a second; here the pads are cut out of it and set beside the groove's name, its pattern and, where a setting switches, that setting.
-Colors, type and wordmark are the window's own, so a new look or kit shows up here by itself. Needs Pillow, numpy, ffmpeg, and Wine with a screen of 2600 x 1800 (:9).
+Colors, type and wordmark are the window's own, so a new look or kit shows up here by itself. Needs Pillow, numpy, ffmpeg, and Wine with a screen of 2600 x 1800 (DISPLAY).
 """
 import os, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -35,7 +35,7 @@ for r in show: r["frames"] = round((t + r["to"] - r["at"]) * FPS) - round(t * FP
 assert not TALL or t + END < 60, "the short is longer than a minute"; work = tempfile.mkdtemp()
 
 def shoot(spec, frames, second=False, zoom=ZOOM):
-    return subprocess.Popen(["wine", film, str(round(zoom * 100)), "%.4f" % (frames / FPS), spec] + ["second"] * second, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=dict(PATH="/usr/bin:/bin", HOME=os.environ["HOME"], LC_ALL="C.UTF-8", DISPLAY=":9", WINEDEBUG="-all"))  # nothing else: Wine trips over some of what a cloud workspace sets
+    return subprocess.Popen(["wine", film, str(round(zoom * 100)), "%.4f" % (frames / FPS), spec] + ["second"] * second, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=dict(PATH="/usr/bin:/bin", HOME=os.environ["HOME"], LC_ALL="C.UTF-8", DISPLAY=os.environ["DISPLAY"], WINEDEBUG="-all"))  # nothing else: Wine trips over some of what a cloud workspace sets
 def told(p):  # what the film says before its first picture
     d = dict(hits=[])
     for line in iter(p.stderr.readline, b""):
@@ -71,6 +71,7 @@ def segment(k):
     films = [shoot(r["spec"], n)] + ([shoot(r["spec"], n, True)] if pair else []); info = [told(p) for p in films]; fw, fh = info[0]["size"]
     bpm = float(re.search(r"(\d+) BPM", r["what"])[1]); bpm = 60 * int(kits[3]) * 4 / r["music"]; kit = " + ".join(i["kit"] for i in info); new = "new kit" in r["what"]
     take = lambda p: np.frombuffer(p.stdout.read(fw * fh * 4), np.uint8).reshape(fh, fw, 4)[:, :, 2::-1]; now = [take(p) for p in films]
+    if now[0][PADS[1]:PADS[3], PADS[0]:PADS[2]].std() < 5: raise SystemExit("the window of %s is not in the picture: is there a screen on DISPLAY?" % r["name"])
     mark = Image.fromarray(now[0][MARK[1]:MARK[3], MARK[0]:MARK[2]].copy()); im = base(mark); d = ImageDraw.Draw(im)
     name = wrapped(d, r["name"], NAME, COL); size = fitted(d, name, NAME, COL); d.multiline_text((X - 4, NAME_Y), name, font=font(size), fill=WORDS, spacing=0); y = NAME_Y + (name.count("\n") + 1) * int(size * 1.26) + (10 if TALL else 26)
     d.text((X, y), kit, font=font(46), fill=ACCENT); x = X + d.textlength(kit, font=font(46)) + 24; d.text((x, y), "%d bpm" % round(bpm), font=font(46, False), fill=QUIET); x += d.textlength("%d bpm" % round(bpm), font=font(46, False)) + 28

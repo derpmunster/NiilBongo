@@ -102,7 +102,7 @@ with ThreadPoolExecutor(max(1, (os.cpu_count() or 2) - 1)) as crew: list(crew.ma
 p = shoot(show[0]["spec"], 1, zoom=3); fw, fh = told(p)["size"]; big = np.frombuffer(p.stdout.read(fw * fh * 4), np.uint8).reshape(fh, fw, 4)[30:162, 42:558, 2::-1]; p.wait(); big = Image.fromarray(big.copy())  # the wordmark, drawn large
 im = Image.new("RGB", (W, H), BAND); d = ImageDraw.Draw(im); mid = H // 2
 im.paste(big, ((W - big.width) // 2, mid - 230)); d.text((W // 2, mid + 30), "Free for Windows and Mac", font=font(76), fill=(255, 255, 255), anchor="mm"); d.text((W // 2, mid + 118), "FL Studio plugin and VST3", font=font(50, False), fill=(196, 228, 210), anchor="mm")
-d.text((W // 2, mid + 230), "github.com/derpmunster/TapparSAW", font=font(50), fill=ACCENT, anchor="mm"); im.save(os.path.join(work, "end.png"))
+d.text((W // 2, mid + 230), "eetusalin.fi/projects/niilbongo", font=font(50), fill=ACCENT, anchor="mm"); im.save(os.path.join(work, "end.png"))
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-r", str(FPS), "-t", str(END), "-i", work + "/end.png", "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-tune", "animation", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-video_track_timescale", "15360", work + "/end.mp4"], check=True)
 open(work + "/list.txt", "w").write("".join("file '%02d.mp4'\n" % k for k in range(len(show))) + "file 'end.mp4'\n")
 cuts = "".join("[0:a]atrim=%.4f:%.4f,asetpts=PTS-STARTPTS[a%d];" % (r["at"], r["to"], k) for k, r in enumerate(show)) + "".join("[a%d]" % k for k in range(len(show))) + "concat=n=%d:v=0:a=1,apad=pad_dur=%g[a]" % (len(show), END)

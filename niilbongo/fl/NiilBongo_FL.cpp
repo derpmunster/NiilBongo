@@ -154,7 +154,7 @@ public:
     Drums& drums() override { return d; }
     bool insideFL() const override { return true; }
     bool toPianoRoll() override { // the groove into this channel's piano roll, at the start of the current pattern, once through
-        Pattern p; int notes[kPads]; { std::lock_guard<std::mutex> g(d.edit); if (!d.places) { d.places = true; d.readTouched(d.groove.number); } p = d.groove; wholeBars(p); startInside(p, d.kit, d.readAt()); for (int i = 0; i < kPads; ++i) notes[i] = (int)d.kit.pad[i].fx.note; }
+        Pattern p; int notes[kPads]; { std::lock_guard<std::mutex> g(d.edit); if (!d.places) { d.places = true; d.readTouched(d.groove.number); } else if (d.stale()) d.regroove(); p = d.groove; wholeBars(p); startInside(p, d.kit, d.readAt()); for (int i = 0; i < kPads; ++i) notes[i] = (int)d.kit.pad[i].fx.note; }
         if (!p.count) return false;
         const std::vector<NoteSpan> spans = noteSpans(p, notes, ppq.load()); // no note crosses the last bar line, so the pattern loops
         std::vector<char> mem(sizeof(TNotesParams) + sizeof(TNoteParams) * (size_t)p.count); auto* np = reinterpret_cast<PNotesParams>(mem.data());

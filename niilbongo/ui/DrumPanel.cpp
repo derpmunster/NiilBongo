@@ -523,7 +523,7 @@ private:
         else if (const int p = param(c); p >= 0) { const bool whole = grab != c; if (whole) host.beginEdit(p); host.edit(p, toNorm(f, real)); if (whole) host.endEdit(p); } /* 1.0.14: a typed value, a double click and Reset are whole edits too, with a beginning and an end; while a knob is dragged, the drag is the edit */ else { const Sound was = sound(); if (ctls[c].of == OfSound && ctls[c].field == kAttackField) { std::lock_guard<std::mutex> g(d.edit); turnAttack(sound(), real); } else *value(c) = real; if (ctls[c].of == OfSound && plays(Hit)) becomeHit(was); else if (ctls[c].of == OfSound && ctls[c].field == 0 && (int)std::lround(was.model) == Hit) { std::lock_guard<std::mutex> g(d.edit); Sound& s = sound(); const float to = s.model; const bool same = beforeHit.pad == sel && beforeHit.layer == layer; const Sound now = s; s = same ? beforeHit.was : Sound(); s.model = to; s.level = now.level; s.velLo = now.velLo; s.velHi = now.velHi; s.on = now.on; beforeHit.pad = -1; if (to != Bronze) s.pitch = std::min(s.pitch, kSoundFields[8].hi); } else if (ctls[c].of == OfSound && !plays(Bronze)) sound().pitch = std::min(sound().pitch, kSoundFields[8].hi); /* 1.0.15: a cymbal's number goes on past the 48 semitones of the others, and only a project opened again had the Pitch in its range */ host.stateChanged(); }
         if (ctls[c].of == OfSound && (ctls[c].field == 0 || ctls[c].field == 8 || ctls[c].field == 13)) hurt(kPage); // another model: some knobs change their names
         if (ctls[c].of == OfPad && (ctls[c].field == 17 || ctls[c].field == 19)) { hurt(btn[BOut]); hurt(padBox(sel % kPadsPerBank)); } // the output or the note: the button and the pad's line say it too
-        if (ctls[c].of != OfMaster && ctls[c].of != OfTouch && ctls[c].of != OfAggro) keepUp();
+        if (ctls[c].of != OfMaster && ctls[c].of != OfAggro) keepUp(); // 1.6.0: Key and the tuning knobs too, a made hit's run-up hangs on them
         noteKnobs(); waveDirty = true; waveAt = platform::ticks(); hurt(ctls[c].cell); hurt(hintBox); show();
     }
     // 1.0.15: two knobs that do more than they did. A kit from before keeps its old ways, so that it sounds as it did, until a hand takes the knob itself
@@ -725,7 +725,7 @@ private:
             shapeGroove(r < 13 ? r - 10 : d.gSpeed, r >= 20 && r < 25 ? sw[r - 20] : d.gSwing, r >= 30 && r < 34 ? fe[r - 30] : d.gFeel); }
     }
     void dragGroove() { // the groove as a MIDI file with this kit's notes, handed to whatever it is dropped on
-        nb::Pattern p; int notes[kPads]; { std::lock_guard<std::mutex> g(d.edit); p = d.groove; for (int i = 0; i < kPads; ++i) notes[i] = (int)d.kit.pad[i].fx.note; } if (!p.count) return; nb::wholeBars(p);
+        keepUp(); nb::Pattern p; int notes[kPads]; { std::lock_guard<std::mutex> g(d.edit); p = d.groove; for (int i = 0; i < kPads; ++i) notes[i] = (int)d.kit.pad[i].fx.note; } if (!p.count) return; nb::wholeBars(p);
         const auto data = grooveMidi(p, notes, d.tempo()); std::error_code ec; const fs::path dir = fs::temp_directory_path(ec) / "NiilBongo"; fs::create_directories(dir, ec);
         const fs::path f = dir / fs::u8path(safeName(p.name) + ".mid"); if (!writeFile(f, data)) { message(L"The file to drag could not be written. Is the disk full?"); return; }
         if (const std::string at = textOf(f); !at.empty()) dragFile(at);

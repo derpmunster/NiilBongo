@@ -152,6 +152,7 @@ public:
     static float heardFor(float decay) { return std::min(decay / 13.8f, .1f); } // seconds of a decay that count: an ear adds up about a tenth of a second
     // s: the layer with the pad's tune and decay already applied
     float begunAgo = 0; // 1.6.0: s, set before start(): so much of a made hit's run-up is over already
+    float owed = 0; // 1.6.0: s, set after start(): until then a cinematic hit has not been heard yet, and is not the one to make room for the next, however quiet it still is
     float tempo = 0; // 1.2.0: the song's, set before start(): what leads up to a hit lasts as many beats as it says
     void start(const Sound& s, float velocity, int padIndex, int layerIndex, uint32_t seed, uint64_t when) {
         p = s; pad = padIndex; layer = layerIndex; on = true; bends = false; born = when; t = 0; fade = 1; fading = 0; quiet = 0; peak = 0; loud = 1; rel = 1; relK = 1; gate = 0; held = false;
@@ -389,7 +390,7 @@ private:
                 peak = std::max(peak, std::max(std::fabs(x), std::fabs(y)));
             }
         }
-        loud = peak; if (peak < 3e-5f && t > (uint64_t)((.3f + strike->due) * sr + up)) { if ((quiet += n) > .04f * sr) on = false; } else quiet = 0;
+        loud = t < (uint64_t)(owed * sr) ? std::max(peak, 1.f) : peak; if (peak < 3e-5f && t > (uint64_t)((.3f + strike->due) * sr + up)) { if ((quiet += n) > .04f * sr) on = false; } else quiet = 0;
         peak = 0; return on;
     }
     struct Mode { float a1 = 0, a2 = 0, y1 = 0, y2 = 0, in = 0, ratio = 1, r = 0, w = 0, norm = 1, then = 0; void ring() { a1 = 2 * r * std::cos(w); a2 = r * r; } }; // then: how it falls once it has been struck (swellUp)

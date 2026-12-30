@@ -387,7 +387,7 @@ public:
     // Host parameters, 0..1
     void set(int p, float norm) { if (p == kFxParam) { const int to = (int)std::lround(fromNorm(kFxField, norm)); /* 1.0.15: a VST3 host sets it from two threads at once; the second one took the new state for the old one and wrote the old one's effects over it */ const std::lock_guard<std::mutex> g(stepping);
                                                        if (to != kit.fxIndex()) { kit.applyFx(to); ++revision; } return; } /* 1.0.8: a state brings its effects in */
-                                 if (p >= 0 && p < kNumParams) *paramPtr(kit, p) = fromNorm(paramField(p), norm); }
+                                 if (p >= 0 && p < kNumParams) *paramPtr(kit, p) = fromNorm(paramField(p), norm), turned = true; }
     // 1.0.15: the same from the host. While the song plays that is automation, and the window has to know which knobs it moved: they are no step for Undo (DrumPanel::look)
     static constexpr int kKnobWords = kNumParams / 32 + 1; std::atomic<uint32_t> automated[kKnobWords] = {}, moved[kKnobWords] = {}; // a bit for each knob: automated is taken by the window, moved stays
     bool songMoves(int p) const { return p >= 0 && p < kNumParams && (moved[p / 32] >> p % 32 & 1); }
@@ -457,7 +457,7 @@ public:
             Voice& v = same ? *down : free(); if (!same) v.strike = big ? freeHit() : nullptr;
             v.pressure = std::exp2(2 * (kit.touch[TPressure] - .5f)); v.shift = std::exp2(whole / 12); v.left = left; v.fit(kit.even); v.character = pd.fx.character; v.alone = !body; v.others = pd.fx.character < 0 ? Voice::noiseToTakeOver(pd, vel, sr / v.over, pd.fx.rules > .5f ? v.shift : 1.f) : 0.f;
             v.haste = std::exp2(2 * (kit.touch[TSweep] - .5f)); v.lasts = lasts; v.fades = s.begins >= 0 && s.attack > s.begins + .0005f; // its own Attack, not the softer start that AGGRO gives it
-            if (same) v.steer(t, vel, ++clock); else { v.tempo = (float)bpm; v.begunAgo = begunAgo; v.start(t, vel, padIndex, l, ++seed, ++clock); if (down && down != &v) { v.takeOver(*down); down->leave(.02f); } }
+            if (same) v.steer(t, vel, ++clock); else { v.tempo = (float)bpm; v.begunAgo = begunAgo; v.start(t, vel, padIndex, l, ++seed, ++clock); if (big) v.owed = pd.fx.rules > 1.5f || v.strike->isMade() ? v.strike->heardBy() : 0; if (down && down != &v) { v.takeOver(*down); down->leave(.02f); } }
             v.hold(gate); if (!same) v.stand(place);
         }
         ++played; still = false; way[padIndex].left = deskLeft = -1; // a hit's start is never softened, see Way
@@ -496,7 +496,7 @@ public:
             while (!g.try_lock() && std::chrono::steady_clock::now() < late) if (file) std::this_thread::yield();
             if (!g.owns_lock()) return; // 1.0.14; until then it never waited, and an open window cost the sound a block now and then
         }
-        if (groove.number >= 0 && (gTouch[0] != kit.touch[THumanize] || gTouch[1] != kit.touch[TGhosts] || (ofCinema(groove.kit) && std::fabs(bpm - gBpm) > .02 * gBpm))) regroove(); // 1.0.11: Humanize or Ghost notes moved
+        if (groove.number >= 0 && (gTouch[0] != kit.touch[THumanize] || gTouch[1] != kit.touch[TGhosts] || (ofCinema(groove.kit) && std::fabs(bpm - gBpm) > .02 * gBpm) || (turned.exchange(false) && stale()))) regroove(); // 1.0.11: Humanize or Ghost notes moved. 1.6.0: or a Tune or Key that a made hit's run-up hangs on
         // 1.0.15: with the audio stopped, more can wait here than there is room for. The newest count then, a brush doesn't wait for the end of
         // a note that may be lost, and of the hits only the last kBurst of the last second are played: nobody wants a hundred at once, nor the
         // clicks of a minute without sound when the audio comes back.
@@ -544,7 +544,7 @@ public:
     Pattern groove; std::atomic<bool> grooveOn{false}, follow{true}; std::atomic<int> halting{0}; /* samples until halt() ends the groove */ std::atomic<float> grooveAt{-1}; std::atomic<int> written{0}; // written: counts how often `groove` was, for the window that shows it
     int gSpeed = 1; float gSwing = kAsWritten, gFeel = kAsWritten; // 1.0.4: how the groove is played, see readGroove. Change with shapeGroove.
     Flair flair; // 1.0.5: change it inside the edit lock, then setGroove(groove.number)
-    float gTouch[2] = {.5f, .5f}; uint64_t gKit = 0; // 1.0.11: the Humanize and Ghost notes the groove was read with. 1.0.15: and what of the kit (readFrom)
+    float gTouch[2] = {.5f, .5f}; uint64_t gKit = 0; std::atomic<bool> turned{false}; // 1.0.11: the Humanize and Ghost notes the groove was read with. 1.0.15: and what of the kit (readFrom). 1.6.0: turned: a knob has moved since the last block
     int dealt = kFlairNow; // 1.0.15: whose rules Flair deals by when it is switched on again: a project from before keeps its own until somebody rolls again or turns its Pause
     bool places = true; // 1.0.14: hits land beside their pads' places (a groove's, see placeHits, and notes with a pan). Off in a project from before, which plays as it did until a groove is picked or sent to the piano roll
     bool leans = true; // 1.1.0: a drummer's hand keeps the time in the drummers' kits (timeHand), and two hands are enough (twoHands). Off in a project from before, until a groove is picked

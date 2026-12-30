@@ -114,7 +114,7 @@ struct PadFx {
     float width = 1;      // 0..1, how wide layers with their own pan spread
     float group = 0;      // 1.0.13: which of the kit's tuning knobs moves the pad: 0 none, then Kick and bass, Snare, Hats, Toms, Percussion
     float character = 0;  // 1.0.14: -1..1, from a clear note to noise in the sound's own shape; 0 is the sound as made (see Voice::setCharacter)
-    float rules = 1;      // 1.0.15, no knob: by which version's rules the pad's knobs work. 1: Tune moves its noise and its metal too, as the kit's tuning knobs do. 0: a pad from before, whose Tune moves nothing but its notes, so that it sounds as it did
+    float rules = 2;      // 1.0.15, no knob: by which version's rules the pad plays. 1: Tune moves its noise and its metal too, as the kit's tuning knobs do. 0: a pad from before, whose Tune moves nothing but its notes, so that it sounds as it did. 2, since 1.6.0: a cinematic hit is heard before it makes room for others (Voice::owed)
     static constexpr int kCount = 26;
     float* f() { return &level; }
     const float* f() const { return &level; }

@@ -894,8 +894,8 @@ KITS.append(("Cyberpunk Voices", 3, {}, sum([
 def people(name, gains): return hitFamily(name, name, gains, names=[str(i + 1) for i in range(len(gains))], pan=(0,) * len(gains))
 GASPS, MOANS = people("Gasp", (-5.9, -7.9, -6, -5.9, -5.4, -6.4, -5, -5)), people("Gaspy Moan", (-6.7, -4.5, -5.6, -5.5, -6.6, -7.3, -6.2, -6.3))
 CRIES, BELLOWS = people("Battle Cry", (-6.4, -6.2, -5.9, -5.7, -6.9, -2.7, -6.7, -4.6)), people("Bellow", (0, 0, 0, 0, -6, -2.5, -7.3, -4.1, -5.4, -6.1, -6, -4.6))[4:]
-CHOIR = [(t, r, l, dict(fx, hall=.5)) for t, r, l, fx in hitFamily("Choir", "Elven Choir", (-.8, .2, -1, 0, 0, -.6, -.3), "tone", ("Rahk", "Korr", "Rokk", "Torrak", "Murrok", "Raskor", "Louhkan"), pan=(0,) * 7)] # "low register elvish choir voices from Jousimies" (Eetu, 2026-12-30), in place of seven grunts of men
-def shout(name, gain): return (name,) + hitFamily(name, name, (gain,), names=("",), pan=(0,), hall=.5)[0][1:]
+CHOIR = [(t, r, l, dict(fx, hall=.8)) for t, r, l, fx in hitFamily("Choir", "Elven Choir", (-.8, .2, -1, 0, 0, -.6, -.3), "tone", ("Rahk", "Korr", "Rokk", "Torrak", "Murrok", "Raskor", "Louhkan"), pan=(0,) * 7)] # "low register elvish choir voices from Jousimies" (Eetu, 2026-12-30), in place of seven grunts of men; "more reverb on the voices" (that night), .8 of the hall and no longer .5, for the short shouts too
+def shout(name, gain): return (name,) + hitFamily(name, name, (gain,), names=("",), pan=(0,), hall=.8)[0][1:]
 HORDES = people("Horde", (-3.5, -4, -4.5, -3.4)); BELLOWS = [("Bellow %d" % (i + 1),) + b[1:] for i, b in enumerate(BELLOWS)]
 LOGS = [(t, r, [dict(l, body=.3, drive=.2)], fx) for t, r, (l,), fx in hitFamily("Log Slam", "Log and Wood Slam", (.6, -1.8, -2.5, -.9), names=("Low", "", "", "High"))[::3]] # wood, with less of the boom and the heat that a cinematic slam has
 KITS.append(("Tribal Voices", 3, {}, sum([

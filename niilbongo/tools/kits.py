@@ -894,6 +894,7 @@ KITS.append(("Cyberpunk Voices", 3, {}, sum([
 def people(name, gains): return hitFamily(name, name, gains, names=[str(i + 1) for i in range(len(gains))], pan=(0,) * len(gains))
 GASPS, MOANS = people("Gasp", (-5.9, -7.9, -6, -5.9, -5.4, -6.4, -5, -5)), people("Gaspy Moan", (-6.7, -4.5, -5.6, -5.5, -6.6, -7.3, -6.2, -6.3))
 CRIES, BELLOWS = people("Battle Cry", (-6.4, -6.2, -5.9, -5.7, -6.9, -2.7, -6.7, -4.6)), people("Bellow", (0, 0, 0, 0, -6, -2.5, -7.3, -4.1, -5.4, -6.1, -6, -4.6))[4:]
+GRUNTS, TRIBE = [[(t, r, l, dict(fx, hall=.5)) for t, r, l, fx in people(name, gains)] for name, gains in (("Grunt", (4, 1.5, 1, 1.5)), ("Tribe Grunt", (.5, 1.5, -.5, 0)))] # "we need more "Ugh"/"Grunt-like" battlecries" (Eetu, 2026-12-30); four gasps and four moans made room and stay in the list of hits
 def shout(name, gain): return (name,) + hitFamily(name, name, (gain,), names=("",), pan=(0,), hall=.5)[0][1:]
 HORDES = people("Horde", (-3.5, -4, -4.5, -3.4)); BELLOWS = [("Bellow %d" % (i + 1),) + b[1:] for i, b in enumerate(BELLOWS)]
 LOGS = [(t, r, [dict(l, body=.3, drive=.2)], fx) for t, r, (l,), fx in hitFamily("Log Slam", "Log and Wood Slam", (.6, -1.8, -2.5, -.9), names=("Low", "", "", "High"))[::3]] # wood, with less of the boom and the heat that a cinematic slam has
@@ -902,7 +903,7 @@ KITS.append(("Tribal Voices", 3, {}, sum([
     LOGS, hitFamily("Sticks", "Stick and Rim Clacks", (-5.6, -5.7, -5.3, -7.3), names=("", "", "Low", "High"))[:1:-1],
     hitFamily("Feathers", "Feathers", (-1.2, -2, 1, -6.2), names="1234"), hitFamily("Rustic Horn", "Rustic Horn", (-2.3, -.5, -4.7, -2.6), "tone", ("Root", "Seventh", "Fifth", "Fourth")), HORDES,
     [shout("Ha", -4.5), shout("Hey", -3), shout("Tribe Ho", -2.5), shout("Tribe Hey", -2.5)],
-    GASPS, MOANS, CRIES, BELLOWS], [])))
+    GASPS[:4], MOANS[:4], GRUNTS, TRIBE, CRIES, BELLOWS], [])))
 
 # ---------------------------------------------------------------- writing
 ROLE_TARGET = {"riser": -24, "ride": -24, "kick": -7, "snare": -9, "clap": -10, "tom": -10, "hat": -18.5, "ohat": -18, "cym": -19, "perc": -12, "fx": -13}

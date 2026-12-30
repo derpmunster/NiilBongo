@@ -374,6 +374,8 @@ tribe('Ha', 112, 332, (.72,), loud=0, lead=.08, pads=('',))
 tribe('Hey', 113, 329, (.72,), loud=0, lead=.08, pads=('',))
 tribe('Tribe Ho', 114, 313, (.77,), loud=0, lead=.1, pads=('',))
 tribe('Tribe Hey', 115, 329, (.75,), loud=0, lead=.08, pads=('',)) # "we should go for a "hey!" or "ha!" or "ho!"" (Eetu, 2026-12-30)
+tribe('Grunt', 116, (167, 151, 128, 150), (.3, .36, .3, .5), loud=0, lead=(.07, .07, .1, .07), pads=('1', '2', '3', '4')) # "we need more "Ugh"/"Grunt-like" battlecries", from "real life stadium shouts and chants" (the same day)
+tribe('Tribe Grunt', 120, 150, (.52, .42, .51, .52), loud=0, lead=(.08, .04, .07, .08), pads=('1', '2', '3', '4'))
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ENGINE = os.path.join(HERE, '..', 'engine')
 LEVELS = os.path.join(HERE, 'hit_levels.txt') # one line a pad, strength and note: name | velocity | note | top peak over out body, as dev/hitlevels.sh wrote them

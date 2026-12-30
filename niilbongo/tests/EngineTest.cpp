@@ -895,6 +895,11 @@ int main() {
             const Kit f = factoryKit(4); std::vector<uint8_t> o; auto put = [&](const void* q, size_t size) { auto* b = (const uint8_t*)q; o.insert(o.end(), b, b + size); }; const int32_t head[4] = {0x4F47424E, 1, kPads, f.kind}; put(head, sizeof head); put(f.name, sizeof f.name); putF(o, f.master, kNumMaster);
             for (const Pad& q : f.pad) { put(q.name, sizeof q.name); putF(o, q.fx.f(), kRulesField); const int32_t layers = kLayers; put(&layers, 4); for (const Sound& l : q.layer) putF(o, l.f(), 24); } Kit old; ok &= loadKit(old, o.data(), o.size()); for (int i = 0; i < kPads; ++i) ok &= !std::memcmp(old.pad[i].layer, f.pad[i].layer, sizeof f.pad[i].layer); check(ok, "a kit with hits comes back as it was, and one from before the hits too"); }
     }
+    { // 1.6.0: a kit that a MIDI program change asks for waits when it can't come in at once, and the last one asked for is the one that stays
+        LateKit late; std::vector<int> in; const auto put = [&](int place) { in.push_back(place); }; const auto are = [&](std::vector<int> want) { return in == want; };
+        bool fine = late.ask(1, put, true) && are({1}); late.due(put); fine &= are({1}) && !late.ask(2, put, false) && are({1}) && !late.ask(3, put, true) && are({1}); late.due(put); late.due(put); fine &= are({1, 3}) && late.ask(4, put, true) && are({1, 3, 4});
+        late.ask(5, put, false); late.due([&](int place) { fine &= !late.ask(6, put, true); put(place); }); fine &= are({1, 3, 4, 5}); late.due(put); fine &= are({1, 3, 4, 5, 6}); late.ask(7, put, false); late.forget(); late.due(put); fine &= are({1, 3, 4, 5, 6}) && late.ask(8, put, true); check(fine, "a kit that has to wait for its sounds comes in later, and the last kit asked for stays");
+    }
     { // 1.6.0: the sounds that are made when their kit comes in (Made.h): each is the one that was approved, whatever compiler built it
         static const float want[MadeSounds::kSounds][3] = { // how long (ms), how loud over that time (dB), how bright (Hz)
             {1514, -14.7f, 753}, {1073, -13.2f, 737}, {734, -12.4f, 629}, {453, -11.8f, 810}, {1286, -13.3f, 412}, {959, -11.6f, 566}, {669, -11.2f, 741}, {418, -10.8f, 1119},

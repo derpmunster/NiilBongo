@@ -1,10 +1,13 @@
 # Runs NiilBongo's FL stand-in host under Wine: bash niilbongo/dev-test.sh "0 1 2"  (skins; pictures in /tmp/b/nb<skin>_*.png)
 cd "$(dirname "$0")/.." || exit; ROOT=$PWD
+rm -f /tmp/b/NBHost.exe # an old one must not pass for one that didn't build
 python3 -m ziglang c++ -target x86_64-windows-gnu -std=c++17 -O2 -w -Ithird_party/flsdk -I. niilbongo/tests/FakeHost.cpp -lgdi32 -luser32 -lole32 -lshell32 -ladvapi32 -o /tmp/b/NBHost.exe 2>&1 | grep error
+[ -e /tmp/b/NBHost.exe ] || { echo 'FAIL  the stand-in host did not build'; exit 1; }
 pgrep Xvfb >/dev/null || (Xvfb :9 -screen 0 1400x900x24 >/dev/null 2>&1 &); sleep 1; cd /tmp/b
 for k in ${1:-0}; do echo "-- skin $k"; bash "$ROOT"/dev/w.sh NBHost.exe NiilBongo_x64.dll nb$k"_" $k; for f in nb${k}_*.bmp; do convert $f ${f%.bmp}.png; rm $f; done; done
 # the rest, when asked: bash niilbongo/dev-test.sh "0" all   (engine natively and under Wine, VST3 host and validator, the app, the Mac window through GNUstep)
 [ "$2" = all ] || exit 0
+for x in nbet nbst NBEngineTest.exe NBVst3Host.exe NBAppSmoke.exe NBAppDevices.exe NBWinPanelTest.exe; do rm -f /tmp/b/$x; done; rm -f /tmp/gsn/test
 cd "$ROOT"; g++ -std=c++17 -O2 -w niilbongo/tests/EngineTest.cpp -lpthread -o /tmp/b/nbet && echo "-- engine: $(/tmp/b/nbet | grep -c PASS) passed, $(/tmp/b/nbet | grep -c FAIL) failed"
 g++ -std=c++17 -O2 -w niilbongo/tests/StickerTest.cpp -o /tmp/b/nbst && echo "-- stickers: $(/tmp/b/nbst | tail -1)"
 python3 -m ziglang c++ -target x86_64-windows-gnu -std=c++17 -O2 -w -D_USE_MATH_DEFINES niilbongo/tests/EngineTest.cpp -o /tmp/b/NBEngineTest.exe 2>&1 | grep error
@@ -21,3 +24,4 @@ F="$(gnustep-config --objc-flags | sed 's/-Wimport//;s/-Wstrict-selector-match//
 for f in niilbongo/ui/DrumPanel.cpp ui/PlatformMac.mm niilbongo/tests/MacPanelTest.mm; do g++ -x objective-c++ $F -O1 -c $f -o /tmp/gsn/$(basename $f).o 2>&1 | grep -E "error" | head -12; done
 g++ /tmp/gsn/*.o /tmp/gs/Imprints.cpp.o /tmp/gs/Bodies.cpp.o /tmp/gs/AudioFile.cpp.o $(gnustep-config --gui-libs) -lpthread -o /tmp/gsn/test 2>&1 | grep -E "error|undefined" | head -5
 echo "-- Mac window"; cd /tmp/gsn; DISPLAY=:9 HOME=/root timeout 120 ./test m_ 2>&1 | grep -E "FAIL|failed"
+for x in nbet nbst NBEngineTest.exe NBVst3Host.exe NBAppSmoke.exe NBAppDevices.exe NBWinPanelTest.exe ../gsn/test; do [ -e /tmp/b/$x ] || echo "FAIL  $x did not build"; done

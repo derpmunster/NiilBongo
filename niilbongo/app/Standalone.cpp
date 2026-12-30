@@ -35,7 +35,7 @@ static const IID kRenderId = {0xF294ACFC, 0x3146, 0x4483, {0xA7, 0xBF, 0xAD, 0xD
 static const IID kNotifyId = {0x7991EEC9, 0x7E89, 0x4D85, {0x83, 0x90, 0x6C, 0x70, 0x3C, 0xEC, 0x60, 0xC0}};
 static const PROPERTYKEY kFriendlyName = {{0xA45C254E, 0xDF1C, 0x4EFD, {0x80, 0x20, 0x67, 0xD1, 0x46, 0xA8, 0x50, 0xE0}}, 14};
 static const wchar_t* kClass = L"NiilBongoApp";
-enum : UINT { DevicesChanged = WM_APP + 10, DefaultChanged };
+enum : UINT { DevicesChanged = WM_APP + 10, DefaultChanged, KitAsked };
 enum { Short, Medium, Long }; // buffer sizes
 enum { ItemDefault = 20000, ItemDevice = 20001, ItemBuffer = 20100, ItemMidi = 20200, ItemKeys = 20300, ItemTempo = 20400 };
 
@@ -140,6 +140,7 @@ private:
                 else { KillTimer(h, wp); if (wp == 4) midiNames.clear(); scanMidi(); } // 1.0.15: a keyboard, see below
                 return 0;
             case DefaultChanged: if (want == 0) SetTimer(h, 2, 300, nullptr); return 0;
+            case KitAsked: late.due([this](int place) { putKit(place); }); return 0; // 1.6.0: see midiIn
             case DevicesChanged: if (!playing || (want && playingHash != want)) SetTimer(h, 2, 300, nullptr); return 0;
             // 1.0.15: a keyboard that is pulled out and put back within the 2 s between two looks, or that slept with the computer, is on the list as before, but what was opened may be dead
             case WM_DEVICECHANGE: SetTimer(h, 3, 300, nullptr); break;
@@ -194,11 +195,14 @@ private:
 
     // ---------- MIDI inputs: all of them, unless switched off in Settings. Checked every 2 s for ones plugged in or out ----------
     static void CALLBACK midiIn(HMIDIIN, UINT msg, DWORD_PTR me, DWORD_PTR data, DWORD_PTR) { // a note on is a hit, on any channel; its note off lets a long sound fade sooner
-        if (msg == MIM_DATA && (data & 0xF0) == 0x90 && (data >> 16 & 127) > 0) ((nb::Drums*)me)->tapNote((int)(data >> 8 & 127), (float)(data >> 16 & 127) / 127);
-        if (msg == MIM_DATA && ((data & 0xF0) == 0x80 || ((data & 0xF0) == 0x90 && (data >> 16 & 127) == 0))) ((nb::Drums*)me)->releaseNote((int)(data >> 8 & 127));
-        if (msg == MIM_DATA && (data & 0xF0) == 0xB0 && (data >> 8 & 127) == 120) ((nb::Drums*)me)->panic(); // 1.0.15: a keyboard's panic button, all sound off
-        if (msg == MIM_DATA && (data & 0xF0) == 0xB0 && (data >> 8 & 127) == 123) for (int n = 0; n < 128; ++n) ((nb::Drums*)me)->releaseNote(n); // and all notes off: every key counts as let go
-        if (msg == MIM_DATA && (data & 0xF0) == 0xC0) nb::switchKit(*(nb::Drums*)me, nb::factoryKit(nb::hostKitAt((int)(data >> 8 & 127) % nb::kNumFactoryKits))); } // a program change (a controller's program buttons): a kit in the menu's order
+        App& app = *(App*)me; nb::Drums& d = app.d;
+        if (msg == MIM_DATA && (data & 0xF0) == 0x90 && (data >> 16 & 127) > 0) d.tapNote((int)(data >> 8 & 127), (float)(data >> 16 & 127) / 127);
+        if (msg == MIM_DATA && ((data & 0xF0) == 0x80 || ((data & 0xF0) == 0x90 && (data >> 16 & 127) == 0))) d.releaseNote((int)(data >> 8 & 127));
+        if (msg == MIM_DATA && (data & 0xF0) == 0xB0 && (data >> 8 & 127) == 120) d.panic(); // 1.0.15: a keyboard's panic button, all sound off
+        if (msg == MIM_DATA && (data & 0xF0) == 0xB0 && (data >> 8 & 127) == 123) for (int n = 0; n < 128; ++n) d.releaseNote(n); // and all notes off: every key counts as let go
+        if (msg == MIM_DATA && (data & 0xF0) == 0xC0) if (!app.late.ask((int)(data >> 8 & 127) % nb::kNumFactoryKits, [&](int place) { app.putKit(place); })) PostMessageW(app.wnd, KitAsked, 0, 0); } // a program change (a controller's program buttons): a kit in the menu's order. 1.6.0: one whose sounds have to be made first comes in from the window's thread, so the notes that follow aren't kept waiting
+    void putKit(int place) { nb::switchKit(d, nb::factoryKit(nb::hostKitAt(place))); }
+    nb::LateKit late;
     static std::string offName(const std::string& input) { return "App MIDI off " + std::to_string(hashOf(w16(input))); } // the setting that keeps an input switched off
     void scanMidi() {
         const auto now = platform::midiInputs();
@@ -210,7 +214,7 @@ private:
         }
         if (inputs.empty()) inputs.push_back(nullptr); // remembers that the list was read, even when it is empty
     }
-    void openMidi(size_t i) { if (midiInOpen(&inputs[i], (UINT)i, (DWORD_PTR)&midiIn, (DWORD_PTR)&d, CALLBACK_FUNCTION) == MMSYSERR_NOERROR) { midiInStart(inputs[i]); midiOpen[i] = 1; } else inputs[i] = nullptr; }
+    void openMidi(size_t i) { if (midiInOpen(&inputs[i], (UINT)i, (DWORD_PTR)&midiIn, (DWORD_PTR)this, CALLBACK_FUNCTION) == MMSYSERR_NOERROR) { midiInStart(inputs[i]); midiOpen[i] = 1; } else inputs[i] = nullptr; }
     void closeMidi() {
         bool any = false; for (auto& h : inputs) if (h) { midiInStop(h); midiInReset(h); midiInClose(h); any = true; }
         inputs.clear(); if (any) for (int n = 0; n < 128; ++n) d.dropNote(n); // its keys can't be let go any more: a brush that one of them holds leaves the head

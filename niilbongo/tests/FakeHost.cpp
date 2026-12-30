@@ -7,17 +7,20 @@
 #include <mmsystem.h>
 #include <mmreg.h>
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <memory>
 #include <set>
 #include <string>
+#include <thread>
 #include <vector>
 #include "fp_plugclass.h"
 #include "../engine/Voice.h"
 #include "../engine/Factory.h"
 #include "../engine/KitFile.h"
+#include "../engine/KitSwitch.h"
 #include "../engine/Drums.h"
 #include "../engine/Groove.h"
 #include "../dev/Older.h"
@@ -26,7 +29,7 @@
 static float track[17][256][2]; static int strayAsk = 0; static void* rendering = nullptr; // the mixer tracks after the channel's own; asked for one that is not FL's to give; the buffer that FL asks to be filled right now
 static uint32_t sideOuts = 0; static int sideTold = 0; // the tracks that FL was told of (FHD_RegisterSideOutput), one bit each
 static TFruityPlug* plug; static TVoiceHandle handles[2048], *const extra = handles + 1000; static int strays = 0, kills = 0, changes = 0, locks = 0, menuParam = -1, menuItem = -1;
-static int prCount = 0, prNote = -1, prPos = -1; static std::vector<TNoteParams> prNotes; // what reached the piano roll
+static int idleWish = 1; static int prCount = 0, prNote = -1, prPos = -1; static std::vector<TNoteParams> prNotes; // what reached the piano roll
 static int numPresets = 0; // how many presets the plugin told FL it has
 static double songBeats = 0; static bool songOn = false; // the song's place, as FL tells it
 static std::string hinted; static int namesTold = 0; static std::string roll[128]; // how often FL was told of new names for its piano roll, and the names that it read then
@@ -37,6 +40,7 @@ struct Host : TFruityPlugHost { int fitted = 0; HWND grabs = nullptr; /* a host 
         if (id == FHD_ParamMenu) { menuParam = (int)index; menuItem = (int)value; }
         if (id == FHD_EditorResized) { ++fitted; if (grabs) { SetCapture(grabs); ReleaseCapture(); } if (shuts) shuts->Dispatcher(FPD_ShowEditor, 0, 0); }
         if (id == FHD_SetNumPresets) numPresets = (int)value;
+        if (id == FHD_WantIdle) idleWish = (int)value;
         if (id == 73) { ++sideTold; if (index < 1 || index > 31 || value < 0 || value > 1 || bool(sideOuts >> index & 1) == bool(value)) ++strayAsk; else sideOuts ^= 1u << index; } // FHD_RegisterSideOutput, each one once
         if (id == FHD_AddNotesToPR) { const auto* np = (const TNotesParams*)value; prCount = np->Count; prNote = np->Count ? np->NoteParams[0].Note : -1; prPos = np->Count ? np->NoteParams[np->Count - 1].Position : -1; prNotes.assign(np->NoteParams, np->NoteParams + np->Count); }
         if (id == FHD_NamesChanged && value == FPN_Semitone) { ++namesTold; for (int k = 0; k < 128; ++k) { char t[256]; plug->GetName(FPN_Semitone, k, 0, t); roll[k] = t; } } // it may read them at once
@@ -113,6 +117,7 @@ static void load(const Kit& k, bool old = false) { auto d = saveKit(k); if (!old
 static Kit saved() { IStream* s; CreateStreamOnHGlobal(nullptr, TRUE, &s); plug->SaveRestoreState(s, TRUE); HGLOBAL hg; GetHGlobalFromStream(s, &hg); const uint8_t* raw = (const uint8_t*)GlobalLock(hg); int32_t n; memcpy(&n, raw, 4); Kit k; loadKit(k, raw + 4, n); GlobalUnlock(hg); s->Release(); return k; }
 static std::vector<uint8_t> project() { IStream* s; CreateStreamOnHGlobal(nullptr, TRUE, &s); plug->SaveRestoreState(s, TRUE); HGLOBAL hg; GetHGlobalFromStream(s, &hg); const uint8_t* raw = (const uint8_t*)GlobalLock(hg); int32_t n; memcpy(&n, raw, 4); std::vector<uint8_t> v(raw, raw + 4 + n); GlobalUnlock(hg); s->Release(); return v; }
 static void openProject(const std::vector<uint8_t>& v) { IStream* s; CreateStreamOnHGlobal(nullptr, TRUE, &s); ULONG w; s->Write(v.data(), (ULONG)v.size(), &w); LARGE_INTEGER z{}; s->Seek(z, STREAM_SEEK_SET, nullptr); plug->SaveRestoreState(s, FALSE); s->Release(); }
+static std::vector<uint8_t> with(int kit, int number) { auto d = std::make_unique<nb::Drums>(); { std::lock_guard<std::mutex> l(d->edit); d->kit = nb::factoryKit(kit); d->setGroove(number); } auto v = nb::saveState(*d); v.insert(v.end(), (const uint8_t*)kNotesMark, (const uint8_t*)kNotesMark + kMark); const int32_t n = (int32_t)v.size(); v.insert(v.begin(), (const uint8_t*)&n, (const uint8_t*)&n + 4); return v; } // a project with this kit and this groove
 static int reverbOf() { IStream* s; CreateStreamOnHGlobal(nullptr, TRUE, &s); plug->SaveRestoreState(s, TRUE); HGLOBAL hg; GetHGlobalFromStream(s, &hg); const uint8_t* raw = (const uint8_t*)GlobalLock(hg); int32_t n, t[2]; memcpy(&n, raw, 4); n -= kMark + kKeyChunk + kEndChunk + kPlaceChunk; memcpy(t, raw + 4 + n - (int)kRoomChunk, 8); GlobalUnlock(hg); s->Release(); return t[0] == 0x31425652 ? t[1] : -1; } // the saved project's: 0 as before 1.0.13, 1 the new one, 256 more for a kit that sounds the same at every sample rate (1.0.15)
 static float sumOf(size_t from) { float s = 0; for (size_t i = from; i < out.size(); ++i) s += fabsf(out[i]) + fabsf(outR[i]); return s; }
 static bool sounds(int key, float channel = 0) { plug->Dispatcher(FPD_Flush, 0, 0); play(24); const size_t at = out.size(); on(0, key * 100.f, channel); play(40); const bool yes = sumOf(at) > 1e-3f; plug->Dispatcher(FPD_Flush, 0, 0); play(24); return yes; } // a note on this key of the piano roll, played by FL
@@ -207,6 +212,16 @@ int main(int argc, char** argv) {
       play(300); host.lastTrack = 2; std::fill(trackSum.begin(), trackSum.end(), 0.f); on(0, (3600 + kShift)); play(60); const bool own = trackSum[0] > 50 && trackSum[3] == 0; play(300); host.lastTrack = 16; std::fill(trackSum.begin(), trackSum.end(), 0.f); on(0, (3600 + kShift)); play(60); check(own && trackSum[3] > 50 && trackSum[0] < 1e-3f, "past FL's last mixer track a pad plays on the channel's own"); play(300);
       const Kit back = saved(); check(back.pad[0].fx.output == 3 && back.pad[2].fx.reverb == .5f && !strcmp(back.name, "House"), "the project keeps the kit and its routing"); }
     { uint8_t junk[64] = {1, 2, 3}; IStream* s; CreateStreamOnHGlobal(nullptr, TRUE, &s); const int32_t n = 60; ULONG w; s->Write(&n, 4, &w); s->Write(junk, 60, &w); LARGE_INTEGER z{}; s->Seek(z, STREAM_SEEK_SET, nullptr); plug->SaveRestoreState(s, FALSE); s->Release(); check(!strcmp(saved().name, "House"), "a state that is not ours changes nothing"); }
+    { // 1.6.0: a controller's Next button brings a kit whose sounds have to be made first. FL may be mixing on that thread, so it isn't kept waiting: the song and the old kit play on, and the new one comes in when FL is idle
+      const auto since = [](std::chrono::steady_clock::time_point t) { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t).count(); };
+      const auto ask = [&](int kit) { int msg = 0xC0 | nb::hostPlaceOf(kit) << 8; const auto t = std::chrono::steady_clock::now(); plug->MIDIIn(msg); return since(t); }; const auto in = [&](const char* name) { return !strcmp(saved().name, name); };
+      const auto before = project(); openProject(with(0, 0)); double took = ask(29); bool last = in("House"); took = std::max(took, ask(3)); last &= in("House"); plug->Idle_Public(); last &= in("DnB"); plug->Idle_Public(); last &= in("DnB"); check(last, "of two kits that a controller asks for before FL is idle, the last one comes in");
+      took = std::max(took, ask(29)); openProject(with(0, 0)); plug->Idle_Public(); check(in("House"), "a project that is opened meanwhile keeps its own kit");
+      took = std::max(took, ask(29)); const bool old = in("House"); songBeats = 0; songOn = true; plug->Dispatcher(FPD_SetPlaying, 0, 1); double longest = 0; const size_t from = out.size();
+      std::thread mixing([&] { for (int i = 0; i < 60; ++i) { const auto t = std::chrono::steady_clock::now(); play(1); longest = std::max(longest, since(t)); Sleep(2); } }); const auto t = std::chrono::steady_clock::now(); plug->Idle_Public(); const double made = since(t); mixing.join(); const bool on = sumOf(from) > 1;
+      const bool came = in("Cyberpunk Voices") && hinted == "Kit: Cyberpunk Voices"; const size_t then = out.size(); play(200); const bool sings = sumOf(then) > 1; songOn = false; plug->Dispatcher(FPD_SetPlaying, 0, 0); plug->Dispatcher(FPD_Flush, 0, 0); play(24);
+      printf("      a program change to a kit of made sounds keeps FL waiting %.2f ms; its sounds take %.0f ms, and the slowest of 60 blocks meanwhile takes %.1f ms\n", took, made, longest);
+      check(old && on && idleWish == 2 && took < 40, "a controller's button brings in a kit whose sounds have to be made, and FL plays on meanwhile"); check(came && sings, "it comes in at FL's next idle moment, by its name, and plays the groove on"); openProject(before); play(24); }
     // every factory kit loads and plays without trouble
     { bool fine = true, loud = true; for (int k = 0; k < kNumFactoryKits; ++k) { load(factoryKit(k)); size_t at = out.size(); for (int n = kFirstNote; n < kFirstNote + 32; ++n) { voice(0, .9f, n * 100.f); { auto v = plug->TriggerVoice(&P[0], 0); if (v > 0) plug->Voice_Release(v); } play(6); } play(30); float pk = 0; for (size_t i = at; i < out.size(); ++i) { fine &= std::isfinite(out[i]) && std::isfinite(outR[i]); pk = std::max(pk, fabsf(out[i])); } loud &= pk > .05f && pk <= 1; play(60); }
       check(fine, "all the kits play finite sound"); check(loud, "the limiter keeps every kit under full scale"); load(factoryKit(0)); play(400); }
@@ -493,7 +508,6 @@ int main(int argc, char** argv) {
           double down = 0, off = 0; for (int k = 0; k < length; ++k) { down += (full[k] - half[k]) / length; off += (full[k] - back[k]) / length; } printf("      NiilBongo's own groove at half the channel's volume: %.2f dB down, the knob says 7.52, and %.2f when it is back\n", down, off); check(std::fabs(down - 7.525) < .3 && std::fabs(off) < .3, "the channel's volume counts for NiilBongo's own groove too"); }
         const auto fresh = project(); auto old = fresh; old[old.size() - 4] = 0; openProject(old); click(e, 912 + 56, 604 + 16); check(alike("a project from before"), "also in a project from before, which reads velocities as it always did");
         // 1.0.15: and they ring as long. Until then the end of a note also ended the next hit of its pad, which had begun: grooves that ring a lot lost 2 to 4 dB on the whole
-        auto with = [&](int kit, int number) { auto d = std::make_unique<nb::Drums>(); { std::lock_guard<std::mutex> l(d->edit); d->kit = nb::factoryKit(kit); d->setGroove(number); } auto v = nb::saveState(*d); v.insert(v.end(), (const uint8_t*)kNotesMark, (const uint8_t*)kNotesMark + kMark); const int32_t n = (int32_t)v.size(); v.insert(v.begin(), (const uint8_t*)&n, (const uint8_t*)&n + 4); return v; };
         bool rings = true; int lapped = 0; for (const auto& [kit, number, name] : {std::tuple{11, 187, "Rock Tom Groove"}, std::tuple{8, 143, "Electro Trans Rail"}, std::tuple{18, 291, "Bells Chime"}}) { openProject(with(kit, number)); click(e, 912 + 56, 604 + 16); { auto d = std::make_unique<nb::Drums>(); std::lock_guard<std::mutex> l(d->edit); d->kit = nb::factoryKit(kit); d->setGroove(number); g = d->groove; } length = g.steps / 4; /* 1.1.0: a drummer's groove is laid out over eight bars */ rings &= alike(name);
             for (const TNoteParams& a : prNotes) for (const TNoteParams& b : prNotes) lapped += a.Note == b.Note && b.Position > a.Position && b.Position < a.Position + a.Length; } check(rings, "and cymbals, toms and bells ring as long"); check(lapped == 0 && prNotes.size() > 20, "no note lies over the next one on its key");
         { // 1.6.0: a machine's blow on the first beat has its run-up before the bar. As a note it starts inside it, by the note's Mod X, so the first round has it and it is on time

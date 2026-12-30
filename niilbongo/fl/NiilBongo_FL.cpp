@@ -46,7 +46,7 @@ class FLDrums : public TFruityPlug, public DrumHost {
 public:
     FLDrums(TFruityPlugHost* h, TPluginTag tag) : fl(h) { HostTag = tag; Info = plugInfo(); { std::lock_guard<std::mutex> g(d.edit); d.kit = factoryKitOrEmpty(); } names.changed(d); /* the names that FL reads first */
         fl->Dispatcher(HostTag, FHD_SetNumPresets, 0, kNumFactoryKits); // the factory kits as FL's presets: its arrows and a controller's Next and Previous buttons step through them
-        fl->Dispatcher(HostTag, FHD_WantMIDIInput, 0, 1); fl->Dispatcher(HostTag, FHD_SetLatency, 0, d.latency()); gActive = this; }
+        fl->Dispatcher(HostTag, FHD_WantIdle, 0, 2); /* also while the window is closed: a kit may wait for it, see MIDIIn */ fl->Dispatcher(HostTag, FHD_WantMIDIInput, 0, 1); fl->Dispatcher(HostTag, FHD_SetLatency, 0, d.latency()); gActive = this; }
     ~FLDrums() override { closeEditor(); FLDrums* me = this; gActive.compare_exchange_strong(me, nullptr); }
 
     // --- FL calls ---
@@ -67,14 +67,14 @@ public:
         }
         return 0;
     }
-    void _stdcall Idle_Public() override {}
+    void _stdcall Idle_Public() override { late.due([this](int place) { usePreset(place); }); }
     void _stdcall SaveRestoreState(IStream* s, BOOL save) override {
         ULONG n = 0;
         if (save) { auto data = saveState(d); const int32_t mark[2] = {kNotesTag, (lowNotes ? 1 : 0) | (oldStrengths ? 0 : 2) | (deafToKnobs ? 0 : 4)}; const auto* b = (const uint8_t*)mark; data.insert(data.end(), b, b + sizeof mark);
                     const int32_t size = (int32_t)data.size(); s->Write(&size, 4, &n); s->Write(data.data(), size, &n); return; }
         int32_t size = 0; if (s->Read(&size, 4, &n) != S_OK || n != 4 || size <= 0 || size > 1 << 22) return;
         std::vector<uint8_t> data(size); s->Read(data.data(), size, &n);
-        if (!loadState(d, data.data(), n)) return;
+        if (!loadState(d, data.data(), n)) return; late.forget();
         int32_t mark[2] = {}; if (n >= sizeof mark) std::memcpy(mark, data.data() + n - sizeof mark, sizeof mark);
         const int32_t knows = mark[0] == kNotesTag ? mark[1] : 1; lowNotes = knows & 1; oldStrengths = !(knows & 2); deafToKnobs = !(knows & 4); // no mark: saved by 1.0.13 or older
         if (deafToKnobs) { Lock l(m); knobs = {}; d.bend = 0; }
@@ -143,7 +143,7 @@ public:
         if ((msg & 0xF0) == 0xB0 && (msg >> 8 & 127) == 120) d.panic(); // 1.0.15: a controller's panic button. FL ends its own notes, but it knows nothing of a groove on Play, a pad struck in the window and what still rings
         if ((msg & 0xF0) != 0xC0) return;
         FLDrums* none = nullptr; gActive.compare_exchange_strong(none, this); if (gActive != this) return;
-        usePreset((msg >> 8 & 127) % kNumFactoryKits);
+        late.ask((msg >> 8 & 127) % kNumFactoryKits, [this](int place) { usePreset(place); }); // 1.6.0: FL may be mixing on this thread. A kit whose sounds have to be made first comes in at its next idle moment
     }
     void usePreset(int place) { const Kit k = factoryKit(hostKitAt(place)); switchKit(d, k); kitChanged(); stateChanged(); char s[64]; std::snprintf(s, sizeof s, "Kit: %s", k.name); fl->OnHint(HostTag, s); } // 1.0.15: FL's hint bar names the kit, also with the window closed
     void _stdcall MsgIn(intptr_t) override {}
@@ -187,6 +187,7 @@ public:
 
 private:
     using Lock = std::lock_guard<std::recursive_mutex>;
+    LateKit late;
     static constexpr int kChunk = 512, kLive = 256;
     static Kit factoryKitOrEmpty() { return factoryKit(0); }
     int toInt(int p) const { return (int)std::lround(d.get(p) * kScale); }

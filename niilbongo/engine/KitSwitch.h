@@ -1,6 +1,8 @@
 // Changing kits, from the window or from the host (a controller's Next and Previous buttons, a program change).
 #pragma once
+#include <atomic>
 #include <mutex>
+#include <utility>
 #include "Drums.h"
 #include "Factory.h"
 #include "Tracks.h"
@@ -53,6 +55,19 @@ inline void switchKit(Drums& d, const Kit& k, int multi = -1) {
     d.bringIn(in); d.kit.came = ++d.arrived; if (groove != d.groove.number) { d.places = d.leans = true; d.before14 = false; d.setGroove(groove); } else if (d.stale()) d.regroove(); // 1.0.15: a groove that stays is read for the new kit's pads, without losing its place
     g.unlock(); d.makeReady(); ++d.revision; // 1.1.0: a kit with cinematic hits finds their engines ready
 }
+
+// 1.6.0: a kit that a MIDI program change asks for, on a thread that mustn't wait: the one that FL mixes on, or that brings the app its notes.
+// Sounds that have to be made first (Made.h) take up to a second. Such a kit comes in from the window's thread, and the old one plays on until
+// then. A kit that is asked for meanwhile waits too, so that the last one asked for is the one that stays.
+class LateKit {
+public:
+    template <class F> bool ask(int place, F&& put) { return ask(place, std::forward<F>(put), !soundsMissing(factoryKit(hostKitAt(place)))); }
+    template <class F> bool ask(int place, F&& put, bool ready) { if (waiting < 0 && !busy && ready) { put(place); return true; } waiting = place; return false; } // false: it is due() on the window's thread
+    template <class F> void due(F&& put) { if (waiting < 0) return; busy = true; if (const int place = waiting.exchange(-1); place >= 0) put(place); busy = false; }
+    void forget() { waiting = -1; }
+private:
+    std::atomic<int> waiting{-1}; std::atomic<bool> busy{false}; // kits by their place, as hostKitAt takes it
+};
 
 // 1.0.15: whether a key of the host's piano roll has another name (keyName in Kit.h) since the last time this was asked: another kit,
 // or a pad that was renamed, moved or given another note. Then the wrapper tells its host. Not while d.edit is held

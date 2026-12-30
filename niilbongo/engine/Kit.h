@@ -113,6 +113,8 @@ struct PadFx {
     float* f() { return &level; }
     const float* f() const { return &level; }
 };
+// The most that a value of a layer can be. 1.0.14: a bronze cymbal's Pitch is its number in the list, which goes on past 48. 1.1.0: a hit's too, 1.6.0: and there are more than 256 of them
+inline float mostOf(const Sound& s, int f) { const int m = (int)std::lround(s.model); return f == 8 && (m == Bronze || m == Hit) ? 4095.f : kSoundFields[f].hi; }
 static_assert(sizeof(PadFx) == PadFx::kCount * sizeof(float), "PadFx is a list of floats");
 inline const SoundField kPadFields[PadFx::kCount] = {
     {"Level", -60, 12, false, 0, "dB"}, {"Pan", -1, 1, false, 0, ""}, {"Tune", -24, 24, false, 0, "st"}, {"Decay", .25f, 4, true, 0, "x"},
@@ -431,7 +433,7 @@ inline bool loadKit(Kit& out, const uint8_t* d, size_t size, size_t* used = null
     for (int m = 0; m < kNumMaster; ++m) k.master[m] = std::clamp(k.master[m], kMasterFields[m].lo, kMasterFields[m].hi);
     for (Pad& p : k.pad) {
         for (int f = 0; f < PadFx::kCount; ++f) p.fx.f()[f] = std::clamp(p.fx.f()[f], kPadFields[f].lo, kPadFields[f].hi);
-        for (Sound& s : p.layer) for (int f = 0; f < Sound::kCount; ++f) s.f()[f] = std::clamp(s.f()[f], kSoundFields[f].lo, f == 8 && ((int)std::lround(s.model) == Bronze || (int)std::lround(s.model) == Hit) ? 4095.f : kSoundFields[f].hi); // 1.0.14: a bronze cymbal's Pitch is its number in the list, which goes on past 48. 1.1.0: a hit's too, 1.6.0: and there are more than 256 of them
+        for (Sound& s : p.layer) for (int f = 0; f < Sound::kCount; ++f) s.f()[f] = std::clamp(s.f()[f], kSoundFields[f].lo, mostOf(s, f));
     }
     k.deriveFx(); /* 1.0.8: the effects as saved are its Mix; a chunk after the kit (getFx) brings its own four */
     out = k; if (used) *used = at;

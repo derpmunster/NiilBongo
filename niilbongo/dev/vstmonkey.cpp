@@ -75,7 +75,7 @@ static void same(const char* when) { // what the host can read is what NiilBongo
     if (two) return; const Kit k = kitNow(); char t[200];
     for (int p = 0; p < kNumParams; ++p) { const float has = step1(p, toNorm(paramField(p), *paramPtr(const_cast<Kit&>(k), p))), says = step1(p, plug->getParamNormalized(vid(p))); if (!(std::fabs(has - says) < 1e-4f)) { std::snprintf(t, sizeof t, "%s, the host reads %.4f for %s, and it is %.4f", when, says, paramName(p).c_str(), has); fault(t); return; } }
     const int in = factoryIndexOf(k), list = hostKitAt((int)std::lround(plug->getParamNormalized(kKitParam) * (kHostKits - 1))); if (in >= 0 && in < kHostKits && in != list) { std::snprintf(t, sizeof t, "%s, the host's list shows the kit %s, and %s is in", when, kFactoryKits[list].name, k.name); fault(t); }
-    if (!simple) for (int key = 0; key < 128; ++key) if (roll[key] != keyName(k, key)) { std::snprintf(t, sizeof t, "%s, the host's piano roll shows \"%s\" on key %d, and it is \"%s\"", when, roll[key].c_str(), key, keyName(k, key)); fault(t); readNames(); return; } }
+    if (!simple) for (int key = 0; key < 128; ++key) if (roll[key] != keyName(k, key)) { std::snprintf(t, sizeof t, "%s, the host's piano roll shows \"%s\" on key %d, and it is \"%s\"", when, roll[key].c_str(), key, keyName(k, key).c_str()); fault(t); readNames(); return; } }
 
 // ---- the sound's side: notes, automation, buffers
 static ParamID someId() { return chance(.03f) ? (ParamID)(chance(.5f) ? g() : (uint32_t)(kNumParams - 2 + pick(8))) : chance(.06f) ? kKitParam : chance(.08f) ? kFxId : vid(pick(kNumParams)); }

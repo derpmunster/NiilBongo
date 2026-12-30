@@ -13,6 +13,7 @@
 #include <dwmapi.h>
 #include <shlobj.h>
 #include <atomic>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -114,9 +115,9 @@ static HRESULT create(REFCLSID, LPUNKNOWN, DWORD, REFIID, void** o) { *o = (IMMD
 
 // --- the keyboard ---
 typedef void(CALLBACK* Callback)(HMIDIIN, UINT, DWORD_PTR, DWORD_PTR, DWORD_PTR);
-static std::mutex keysLock; static std::vector<std::string> names; static Callback callback = nullptr; static std::atomic<nb::Drums*> drums{nullptr}; static DWORD_PTR me = 0;
+static std::mutex keysLock; static std::vector<std::string> names; static Callback callback = nullptr; static DWORD_PTR me = 0;
 static std::vector<std::string> inputs() { std::lock_guard<std::mutex> g(keysLock); return names; }
-static MMRESULT open(LPHMIDIIN h, UINT i, DWORD_PTR cb, DWORD_PTR who, DWORD) { std::lock_guard<std::mutex> g(keysLock); if (i >= names.size()) return MMSYSERR_BADDEVICEID; callback = (Callback)cb; me = who; drums = (nb::Drums*)who; *h = (HMIDIIN)(DWORD_PTR)(i + 1); return MMSYSERR_NOERROR; }
+static MMRESULT open(LPHMIDIIN h, UINT i, DWORD_PTR cb, DWORD_PTR who, DWORD) { std::lock_guard<std::mutex> g(keysLock); if (i >= names.size()) return MMSYSERR_BADDEVICEID; callback = (Callback)cb; me = who; *h = (HMIDIIN)(DWORD_PTR)(i + 1); return MMSYSERR_NOERROR; }
 static MMRESULT fine(HMIDIIN) { return MMSYSERR_NOERROR; }
 static MMRESULT close(HMIDIIN) { std::lock_guard<std::mutex> g(keysLock); callback = nullptr; return MMSYSERR_NOERROR; }
 static void plug(const std::vector<std::string>& now) { std::lock_guard<std::mutex> g(keysLock); names = now; }
@@ -140,6 +141,7 @@ using namespace pretend;
 static int bad = 0;
 static void check(bool c, const char* s) { printf("%s  %s\n", c ? "PASS" : "FAIL", s); fflush(stdout); if (!c) ++bad; }
 static void rest(int ms) { Sleep((DWORD)ms); }
+static nb::Drums* drums() { std::lock_guard<std::mutex> g(keysLock); return me ? &((App*)me)->drums() : nullptr; }
 static float peak(const std::vector<float>& v, int channels = 0, int one = -1) { float m = 0; for (size_t i = 0; i < v.size(); ++i) if (one < 0 || (int)(i % channels) == one) m = std::max(m, std::fabs(v[i])); return m; }
 static HWND wnd() { return FindWindowW(L"NiilBongoApp", nullptr); }
 static void key(int code) { const HWND p = GetWindow(wnd(), GW_CHILD); PostMessageW(p, WM_KEYDOWN, 0, (LPARAM)(code << 16 | 1)); PostMessageW(p, WM_KEYUP, 0, (LPARAM)(code << 16 | 1 | 3u << 30)); }
@@ -185,7 +187,7 @@ int main() {
     check(all, "every kind of output gets the sound, on its first two channels"); check(!a.tooMuch && !b.tooMuch, "and is never asked for more room than it has");
 
     // a brush that a key of the MIDI keyboard holds on the head, and the keyboard is unplugged
-    if (nb::Drums* d = drums) { std::lock_guard<std::mutex> g(d->edit); nb::Pad& p = d->kit.pad[0]; p = nb::Pad{}; for (auto& l : p.layer) l.on = 0; p.fx.note = nb::kFirstNote; nb::Sound& s = p.layer[0]; s.on = 1; s.noise = 1; s.noiseMode = nb::NoiseStir; s.tune = 199; s.spread = 1; s.decay = .4f; s.noiseDecay = .1f; }
+    if (nb::Drums* d = drums()) { std::lock_guard<std::mutex> g(d->edit); nb::Pad& p = d->kit.pad[0]; p = nb::Pad{}; for (auto& l : p.layer) l.on = 0; p.fx.note = nb::kFirstNote; nb::Sound& s = p.layer[0]; s.on = 1; s.noise = 1; s.noiseMode = nb::NoiseStir; s.tune = 199; s.spread = 1; s.decay = .4f; s.noiseDecay = .1f; }
     send(0x90, nb::kFirstNote, 90); rest(2500); a.clear(); rest(500); const float held = peak(a.take()); plug({}); rest(3500); a.clear(); rest(500); const float gone = peak(a.take());
     printf("      a brush held by a key: %.4f, after its keyboard was unplugged: %.4f\n", held, gone); check(held > .001f && gone < 1e-5f, "a brush leaves the head when the keyboard that holds it is unplugged");
     plug({"Keyboard"}); rest(2500); a.clear(); send(0x90, nb::kFirstNote, 90); rest(400); check(peak(a.take()) > .001f, "and plugged in again it plays"); send(0x80, nb::kFirstNote, 0);
@@ -193,8 +195,14 @@ int main() {
     const auto after = [&](int number) { rest(900); send(0x90, nb::kFirstNote, 90); rest(400); a.clear(); rest(300); const float on = peak(a.take()); send(0xB0, number, 0); rest(number == 120 ? 100 : 900); a.clear(); rest(300); const float off = peak(a.take()); printf("      the brush held again: %.4f, after controller %d: %.6f\n", on, number, off); return on > .001f && off < 1e-5f; };
     check(after(123), "all notes off lifts the brush that a key holds"); check(after(120), "and all sound off ends everything at once");
 
+    if (nb::Drums* d = drums()) { // 1.6.0: its program buttons bring a kit whose sounds have to be made first. The thread that brings the notes isn't kept waiting for that: the old kit goes on playing, and of two kits the last one stays
+        { std::lock_guard<std::mutex> g(d->edit); d->kit = nb::factoryKit(0); } const auto kit = [&] { std::lock_guard<std::mutex> g(d->edit); return nb::factoryIndexOf(d->kit); };
+        const auto t = std::chrono::steady_clock::now(); send(0xC0, nb::hostPlaceOf(29), 0); const double took = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t).count(); a.clear(); send(0x90, nb::kFirstNote, 100); const int now = kit(); rest(60); const bool plays = peak(a.take()) > .05f; send(0x80, nb::kFirstNote, 0);
+        int later = now; for (int i = 0; i < 200 && (later = kit()) != 29; ++i) rest(50); printf("      a program change to a kit of made sounds keeps its thread waiting %.2f ms\n", took); check(now == 0 && plays && took < 40, "a program button that brings a kit of made sounds doesn't hold up the notes"); check(later == 29, "and that kit comes in as soon as its sounds are made");
+        send(0xC0, nb::hostPlaceOf(3), 0); rest(300); check(kit() == 3, "and a kit without such sounds at once"); }
+
     // its plug pulled out and put back at once, and a night's sleep of the computer: the list is the same as before, but the input that was open is dead
-    if (nb::Drums* d = drums) { std::lock_guard<std::mutex> g(d->edit); d->kit = nb::factoryKit(0); }
+    if (nb::Drums* d = drums()) { std::lock_guard<std::mutex> g(d->edit); d->kit = nb::factoryKit(0); }
     const auto heard = [&] { a.clear(); send(0x90, nb::kFirstNote, 100); rest(300); send(0x80, nb::kFirstNote, 0); return peak(a.take()) > .05f; };
     rest(1500); const bool well = heard(); plug({}); die(); PostMessageW(wnd(), WM_DEVICECHANGE, 7, 0); rest(700); plug({"Keyboard"}); PostMessageW(wnd(), WM_DEVICECHANGE, 7, 0); rest(700); check(well && heard(), "a keyboard that was pulled out and put back at once plays");
     rest(2500); /* the look every 2 s has settled */ die(); const bool dead = !heard(); PostMessageW(wnd(), WM_POWERBROADCAST, PBT_APMRESUMEAUTOMATIC, 0); rest(2200); check(dead && heard(), "and so it does after the computer has slept");

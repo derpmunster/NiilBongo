@@ -370,10 +370,10 @@ tribe('Rustic Horn', 96, (73.41619, 65.40639, 110, 97.99886), (2.08, 2.07, 1.67,
 tribe('Gaspy Moan', 100, 200, (.86, 1.05), loud=(-1, .6), lead=(.065, .135), pads=('7', '8'))
 tribe('Battle Cry', 102, (359, 398), (1.51, .98), loud=(.3, .2), lead=.015, pads=('7', '8'))
 tribe('Bellow', 104, (312, 307, 358, 262, 327, 317, 314, 304), (1.76, 1.65, .89, 1.88, 1.76, 1.31, 1.74, 1.67), loud=(.3, -.3, .6, .4, .6, .8, 1.1, -.4), lead=(.125, .03, .01, .02, .095, .055, .04, .05), pads=tuple(str(i) for i in range(5, 13)))
-tribe('Ha', 112, 185, (.32,), loud=-1.5, lead=.07, pads=('',))
-tribe('Hey', 113, 183, (.26,), loud=1, lead=.07, pads=('',))
-tribe('Tribe Ho', 114, 200, (.37,), loud=.5, lead=.07, pads=('',))
-tribe('Tribe Hey', 115, 215, (.37,), loud=1, lead=.07, pads=('',)) # "we should go for a "hey!" or "ha!" or "ho!"" (Eetu, 2026-12-30)
+tribe('Ha', 112, 332, (.72,), loud=0, lead=.08, pads=('',))
+tribe('Hey', 113, 329, (.72,), loud=0, lead=.08, pads=('',))
+tribe('Tribe Ho', 114, 313, (.77,), loud=0, lead=.1, pads=('',))
+tribe('Tribe Hey', 115, 329, (.75,), loud=0, lead=.08, pads=('',)) # "we should go for a "hey!" or "ha!" or "ho!"" (Eetu, 2026-12-30)
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ENGINE = os.path.join(HERE, '..', 'engine')
 LEVELS = os.path.join(HERE, 'hit_levels.txt') # one line a pad, strength and note: name | velocity | note | top peak over out body, as dev/hitlevels.sh wrote them

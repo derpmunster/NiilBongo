@@ -877,15 +877,17 @@ KITS.append(("Cinematic Hybrid", 3, {}, sum([
 # sparks and two that Cinematic Synthetic has as well, and eight robots, each in three sizes. The approved one of each is among them. A robot's fourth pad is its stutter version (Eetu, 2026-12-30:
 # "We may need to create the stutter versions of the pads to have those effects easily addable for users"): the approved size, which gets stuck before it comes out (under 0) or breaks up after (Sound::stutter)
 def stuttered(like, title, by): return (title + " Stutter", like[1], [dict(like[2][0], stutter=by)], dict(like[3], hall=.4))
-# Roll Call: "a machine calling, human horde replying" (Eetu, 2026-12-30). Two of the tribe's hordes stand here in place of the two highest pulse booms
-HUMANS = [hitFamily("Human Horde", "Horde", (-3.5, -4, -4.5, -3.4), names=("1", "2", "3", "2"), pan=(0,) * 4)[i] for i in (0, 3)]
+# Roll Call: "a machine calling, human horde replying", then "a more machine like sound for the vocals" (Eetu, 2026-12-30). Two of the tribe's hordes, crushed, stand here in place of the two highest pulse booms
+HUMANS = [hitFamily("Machine Horde", "Horde", (-3.5, -4, -4.5, -3.4), names=("1", "2", "3", "2"), pan=(0,) * 4, grit=1, gritAmt=.5)[i] for i in (0, 3)]
+def crushed(pads, of, title, by, level, much=.5, tune=0): # in the place of a robot's Mid, which its Stutter pad plays too: a lower or a broken one that gets stuck first
+    p = stuttered(pads[of], "", by); return pads[:2] + [(title,) + p[1:3] + (dict(p[3], grit=1, gritAmt=much, level=level, tune=tune),)] + pads[3:]
 def robot(name, gains, stutter, of=2, role="tone"):
     pads = hitFamily(name, name, gains + (0,), role, ("Giant", "Low", "Mid", "High"))[:3]; return pads + [stuttered(pads[of], name, stutter)]
 KITS.append(("Cyberpunk Voices", 3, {}, sum([
     hitFamily("Piston Slam", "Piston Slam", (.8, 1, -.1, -.7)), hitFamily("Mech Step", "Mech Step", (-2.9, -2, -2.4, -.4)), hitFamily("Mag Lock", "Mag Lock", (.6, .7, .5, .1)), hitFamily("Rail Shot", "Rail Shot", (1, 1, 1, .9)),
     hitFamily("Blade Draw", "Blade Draw", (-6.7, -6.2, -5.8, -6.2), "tone", ("Root", "Fourth", "Octave", "Eleventh")), hitFamily("Overload", "Overload", (-4.2, -1.4, -2.5, -2)), hitFamily("Pulse Boom", "Pulse Boom", .1, "tone")[:2], HUMANS, hitFamily("Glitch Burst", "Glitch Burst", (-1.3, -.6, -2.4, -5.3)),
-    robot("Robot Shout", (-4.5, -5.4, -6), -2), robot("Machine Cry", (-5.8, -7, -8.4), 2), robot("Implant", (-8.5, -7.9, -8.9), 1), robot("Android Gasp", (-7.3, -8.1, -8.2), -2),
-    robot("Respirator", (-6.4, -6.4, -6), -1, role="hit"), robot("Legion", (-3.8, -5.2, -4), -3, 1), robot("Choir Core", (-3.8, -3.9, -5.1), 3), robot("Cyborg Moan", (-6, -7.3, -7.4), 2)], [])))
+    crushed(robot("Robot Shout", (-4.5, -5.4, -6), -2), 1, "Robot Shout Low Stutter", -3, -5.4, .4), robot("Machine Cry", (-5.8, -7, -8.4), 2), robot("Implant", (-8.5, -7.9, -8.9), 1), crushed(robot("Android Gasp", (-7.3, -8.1, -8.2), -2), 1, "Android Gasp Broken", -2, -8.1, .6),
+    robot("Respirator", (-6.4, -6.4, -6), -3, role="hit"), robot("Legion", (-3.8, -5.2, -4), -3, 1), robot("Choir Core", (-3.8, -3.9, -5.1), 3), robot("Cyborg Moan", (-6, -7.3, -7.4), 2)], [])))
 # 31 Tribal Voices (1.6.0; Eetu: "tribal accompaniment instruments like tribal toms, shaman drums, feather rustling, and bowed rustic horns"; 2026-12-30: "only tribal
 # voices", "no stutter effects in tribal. the most we want is huh-hei close staccato cries"). Bank A is what a groove stands on: toms, shaman drums, a giant drum, logs and sticks. Nothing synthetic (Eetu, the same day: "the Tribal kit should not have synthetic sounds at all"). B: feathers, horns, hordes and four short shouts.
 # C and D: 8 gasps, 8 moans, 8 battle cries and the 8 fierce bellows. The four bellows before those have no pad here and are in the list of hits
@@ -899,7 +901,7 @@ KITS.append(("Tribal Voices", 3, {}, sum([
     hitFamily("Tribal Tom", "Tribal Tom", (-2.1, -1.5, -.3, -.4)), hitFamily("Shaman Drum", "Shaman Drum", (.6, -.2, 1, .3), names=("Sub", "Low", "Mid", "Rattle")), hitFamily("Giant Drum", "Solo Giant Drum", (-1, -1.5, -2.3, -2.4)),
     LOGS, hitFamily("Sticks", "Stick and Rim Clacks", (-5.6, -5.7, -5.3, -7.3), names=("", "", "Low", "High"))[:1:-1],
     hitFamily("Feathers", "Feathers", (-1.2, -2, 1, -6.2), names="1234"), hitFamily("Rustic Horn", "Rustic Horn", (-2.3, -.5, -4.7, -2.6), "tone", ("Root", "Seventh", "Fifth", "Fourth")), HORDES,
-    [*(shout(n, -1) for n in ("Ha", "Hey", "Tribe Ho", "Tribe Hey"))],
+    [shout("Ha", -4.5), shout("Hey", -3), shout("Tribe Ho", -2.5), shout("Tribe Hey", -2.5)],
     GASPS, MOANS, CRIES, BELLOWS], [])))
 
 # ---------------------------------------------------------------- writing

@@ -28,8 +28,11 @@ using namespace nb;
 using namespace Gdiplus;
 
 static float gScale = 0; static constexpr int kLargest = 300; // percent (200 until 1.3.0)
+int DrumPanel::firstPercent(int display, int height) { // the system's own scaling, and on a 4K screen a quarter more (1.6.0, as in TapparSAW)
+    const int plain = display >= 190 ? 200 : display >= 150 ? 150 : display >= 120 ? 125 : 100; return height < 2160 ? plain : plain * 5 / 4;
+}
 float DrumPanel::scale() { // follows the display until the user picks a size
-    if (gScale <= 0) { const int d = platform::displayPercent(); gScale = std::clamp(platform::setting("Scale", d >= 190 ? 200 : d >= 150 ? 150 : d >= 120 ? 125 : 100), 100, kLargest) / 100.f; }
+    if (gScale <= 0) gScale = std::clamp(platform::setting("Scale", firstPercent(platform::displayPercent(), platform::displayHeight())), 100, kLargest) / 100.f;
     return gScale;
 }
 int DrumPanel::width() { return (int)std::lround(W * scale()); }
@@ -894,7 +897,10 @@ private:
     }
 
     // ---------- typing ----------
-    void startTyping(Typing what, const std::wstring& text, const Box& b) { typing = what; win->typeStart(text, (int)((b.x + 4) * scale()), (int)((b.y + 4) * scale()), (int)((b.w - 8) * scale()), (int)((b.h - 8) * scale())); }
+    void startTyping(Typing what, const std::wstring& text, const Box& b) { // the system's box is one line high, in the middle of ours, which parts() draws. Until 1.5.0 it was the system's own: white in a dark window, with what one typed at its top
+        typing = what; const float high = std::max(24.f, b.h - 8); typeBox = {b.x + 4, b.y + (b.h - high) / 2, b.w - 8, high}; hurt(typeBox); const Skin& s = skin(); auto rgb = [](const Color& c) { return (uint32_t)(c.GetR() << 16 | c.GetG() << 8 | c.GetB()); };
+        const float k = scale(), line = 22; win->fieldColours(rgb(s.words), rgb(s.well)); win->typeStart(text, (int)((typeBox.x + 4) * k), (int)((typeBox.y + (typeBox.h - line) / 2) * k), (int)((typeBox.w - 8) * k), (int)(line * k)); // 22 of ours give it type::Body
+    }
     bool readTyped(int c, const char* s, float& v) { // the other way of valueText, and what a person would type
         const Ctl& k = ctls[c]; while (*s == ' ') ++s;
         if (k.of == OfSound && (k.field == 20 || k.field == 21)) { if (!readNumber(s, v)) return false; v /= 127; return true; } // a velocity range is typed as 0 to 127
@@ -902,9 +908,9 @@ private:
         if (k.of == OfPad && k.field == kCharacterField) { const bool note = says(s, "note"); s += std::strcspn(s, "+-.,0123456789"); if (!readNumber(s, v)) return false; v = (note ? -std::fabs(v) : v) / 100; return true; } // "Note 30 %", "Noise 50", "-30"
         return parseField(field(c), s, v, *value(c));
     }
-    void typeValue(int c) { if (ctls[c].kind == Switch || field(c).steps > 0) return; typeCtl = c; const std::wstring t = typeWas = valueText(c); Box b = ctls[c].b; if (ctls[c].kind == Bar) b = {b.x + b.w - kBarW - 8, b.y - 5, kBarW + 8, 30}; else if (ctls[c].kind != Number) b = {b.x - 4, b.y + 60, b.w + 8, 30}; else { b.x -= 4; b.w += 8; b.y -= 4; b.h += 8; } startTyping(Value, t, b); }
+    void typeValue(int c) { if (ctls[c].kind == Switch || field(c).steps > 0) return; typeCtl = c; const std::wstring t = typeWas = valueText(c); Box b = ctls[c].b; if (ctls[c].kind == Bar) b = {b.x + b.w - kBarW - 8, b.y - 5, kBarW + 8, 30}; else if (ctls[c].of == OfAggro) b = {b.x + b.w / 2 - 36, b.y + 85, 72, 30}; else if (ctls[c].kind != Number) b = {b.x - 4, b.y + 63, b.w + 8, 30}; else { b.x -= 4; b.w += 8; b.y -= 4; b.h += 8; } startTyping(Value, t, b); }
     void endTyping(bool accepted) {
-        if (typing == NoTyping) return; const Typing what = typing; typing = NoTyping; const std::wstring w = win->typeEnd(); if (!accepted) { dirty(); return; }
+        if (typing == NoTyping) return; const Typing what = typing; typing = NoTyping; hurt(typeBox); const std::wstring w = win->typeEnd(); if (!accepted) { dirty(); return; }
         std::string t = utf8(w); while (!t.empty() && t.back() == ' ') t.pop_back();
         if (what == PadName) { { std::lock_guard<std::mutex> g(d.edit); if (pad().empty() && !t.empty()) pad().layer[0] = Sound(); setName(pad().name, t); } changed(); }
         else if (what == KitName && !t.empty()) { // "Category/Name" saves into a category
@@ -1326,6 +1332,7 @@ private:
         banks(g); padBand(g); page(g);
         for (size_t c = 0; c < ctls.size(); ++c) knob(g, (int)c);
         foot(g); corner(g);
+        if (const Box& b = typeBox; typing != NoTyping && inDamage(b)) { fill(g, b, skin().quiet); fill(g, {b.x + 1, b.y + 1, b.w - 2, b.h - 2}, skin().well); }
     }
 
     DrumHost& host; Drums& d; std::unique_ptr<PanelWindow> win; Typeface face;
@@ -1333,7 +1340,7 @@ private:
     std::map<int, std::unique_ptr<Font>> fonts; std::unique_ptr<StringFormat> formats[3];
 #endif
     std::vector<Ctl> ctls; Box btn[kNumBtns] = {}, meterBox{}, hintBox{}, waveBox{}, grooveBox{}; int seenStep = kUnknown, seenGroove = -1, seenTempo = kUnknown, seenGoing = kUnknown; bool grabGroove = false;
-    int tab = TabQuick, bank = 0, sel = 0, layer = 0, hover = -1, grab = -1, waits = -1, grabPad = -1, dropPad = -1, typeCtl = -1, seenRevision = -1; Typing typing = NoTyping; std::wstring typeWas;
+    int tab = TabQuick, bank = 0, sel = 0, layer = 0, hover = -1, grab = -1, waits = -1, grabPad = -1, dropPad = -1, typeCtl = -1, seenRevision = -1; Typing typing = NoTyping; Box typeBox{}; std::wstring typeWas;
     std::vector<float> seenValue; std::vector<Kit> undo, redo; Kit held, seen; std::vector<uint8_t> heldImage, pendingImage; int undoTick = 0; uint32_t turnedAt[kNumParams] = {}, handAt = 0; /* when a knob that the host knows, and anything at all, was last changed here */
     float grabAt = 0, lastY = 0, lastX = 0, downX = 0, downY = 0, lit[kPads] = {}, seenMeter = 0, seenLimit = 1, waveSeconds = 0, wheelRest = 0; int wheelOn = -1; uint32_t wheelAt = 0; bool moved = false, grabWave = false, waveDirty = true; uint32_t waveAt = 0;
     std::vector<float> wave; int ring = -1; /* the layer whose note the pad sounds at */ static inline Pad clip; static inline Sound layerClip; static inline bool haveClip = false, haveLayer = false; // 1.0.15: one clipboard for every window, so a pad copied in one NiilBongo can be pasted into another

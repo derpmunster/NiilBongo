@@ -1,6 +1,6 @@
 // Pictures and redraw times of NiilBongo's window, after a list of actions (the design pass of 1.0.13).
 //   shots <dll> <prefix> <skin>[,<size %>] commands...      coordinates are at 100 %
-//   kit n | click x y | dbl x y | right x y | move x y | drag x y x y ... end | wheel x y n | shot name | pump ms | on note | rename pad "name"
+//   kit n | click x y | dbl x y | right x y | type x y: Ctrl and a click, which opens the box for a value | pick x y n: a click there and the n-th entry of its menu | move x y | drag x y x y ... end | wheel x y n | shot name | pump ms | on note | rename pad "name"
 //   time x y name: how long a click there takes to draw (median of 25) | turn x y name: one step of a drag from there | paint name: the whole window
 // Above 100 % the screen must be big enough: Xvfb -screen 0 2400x1600x24
 #define NOMINMAX
@@ -19,6 +19,8 @@ int main(int c, char** a) {
         else if (s == "click") { int x = xy(), y = xy(); click(e, x, y); pump(40); }
         else if (s == "dbl") { int x = xy(), y = xy(); SendMessageA(e, WM_LBUTTONDBLCLK, MK_LBUTTON, MAKELPARAM(x, y)); SendMessageA(e, WM_LBUTTONUP, 0, MAKELPARAM(x, y)); pump(40); }
         else if (s == "right") { int x = xy(), y = xy(); rclick(e, x, y); pump(40); }
+        else if (s == "type") { int x = xy(), y = xy(); SendMessageA(e, WM_LBUTTONDOWN, MK_LBUTTON | MK_CONTROL, MAKELPARAM(x, y)); SendMessageA(e, WM_LBUTTONUP, MK_CONTROL, MAKELPARAM(x, y)); pump(40); }
+        else if (s == "pick") { int x = xy(), y = xy(); for (int k = n(); k > 0; --k) PostMessageA(e, WM_KEYDOWN, VK_DOWN, 0); PostMessageA(e, WM_KEYDOWN, VK_RETURN, 0); click(e, x, y); pump(40); }
         else if (s == "move") { int x = xy(), y = xy(); SendMessageA(e, WM_MOUSEMOVE, 0, MAKELPARAM(x, y)); pump(40); }
         else if (s == "wheel") { POINT p{xy(), xy()}; int d = n(); ClientToScreen(e, &p); SendMessageA(e, WM_MOUSEWHEEL, MAKEWPARAM(0, 120 * d), MAKELPARAM(p.x, p.y)); pump(40); }
         else if (s == "drag") { std::vector<POINT> p; while (strcmp(a[i + 1], "end")) { LONG x = xy(), y = xy(); p.push_back({x, y}); } ++i; dragTo(e, p); pump(40); }

@@ -33,7 +33,7 @@ class DrumPanel {
 public:
     static constexpr int W = 1040, H = 708;
     // The size that a new window opens at: the one picked last, in any window. Or, 1.5.0, the one that this host's window has or had
-    static float scale(); static float scale(const DrumHost& host) { return host.windowScale > 0 ? host.windowScale : scale(); }
+    static int firstPercent(int display, int height); static float scale(); static float scale(const DrumHost& host) { return host.windowScale > 0 ? host.windowScale : scale(); }
     static int width(); static int height(); static int width(const DrumHost& host); static int height(const DrumHost& host);
     static DrumPanel* create(void* parent, DrumHost& host);
     virtual ~DrumPanel() = default;

@@ -10,7 +10,7 @@ using namespace nb;
 static uint32_t now = 1000; static std::map<std::string, int> settings; static std::string board; static std::string home = ".";
 namespace platform {
 int setting(const char* name, int otherwise) { const auto it = settings.find(name); return it == settings.end() ? otherwise : it->second; } void remember(const char* name, int value) { settings[name] = value; }
-int displayPercent() { return 100; } uint32_t ticks() { return now; } std::string documents() { return home; } std::string desktop() { return home; } void reveal(const std::string&) {} void revealFile(const std::string&) {} void beep() {}
+int displayPercent() { return 100; } int displayHeight() { return 1080; } uint32_t ticks() { return now; } std::string documents() { return home; } std::string desktop() { return home; } void reveal(const std::string&) {} void revealFile(const std::string&) {} void beep() {}
 std::string clipboardText() { return board; } bool copyText(const std::string& t) { board = t; return true; } std::vector<std::string> midiInputs() { return {}; } std::vector<std::string> flMidiInputs() { return {}; }
 extern const wchar_t* const kFonts[] = {L"Sans", nullptr};
 }

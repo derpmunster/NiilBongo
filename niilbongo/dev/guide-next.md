@@ -23,6 +23,8 @@ Waits for the owner's word on the two voices kits. Every line is the same in FL 
 - **A run-up before the blow.** A machine runs up to its blow: a motor before a step, a charge before a shot. In a groove the run-up begins early, so that the blow lands on the beat. A pad you play and a note in the piano roll start with the run-up, so the blow comes a little after the note: move the note forward, or turn the pad's **Tightness** to the right and the sound starts at its blow.
 - **To piano roll (FL Studio).** When a groove's first beat has such a blow, its note stands at the start of the pattern and leaves out what would have come before it. FL shows that as the note's **Mod X (run-up)**: in the middle the whole run-up plays, all the way to the right none of it. You can set it for any note of these sounds.
 - **Their knobs.** Tune, Decay and Drive as on any hit. **Impact** is the blow, **Weight** the low end, **Tail** what follows: short to the left, and to the right it rings on in a room. A shorter Decay keeps the blow. **Players** lets up to eight sound together, **Tightness** says how closely they start.
+- **For the list of what is new:** the box you type a name or a value in has the window's own colors, and the words stand in its middle. FL Studio's own entries in a knob's right-click menu read right in every language FL Studio runs in.
+- **Looks and window size.** To "Until you pick one, the window follows your display's scaling": add "On a 4K screen it is a quarter larger than that."
 
 ## Truer words for what the guide of 1.5.0 says (tried sentence by sentence, 2026-12-30)
 

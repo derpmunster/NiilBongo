@@ -7,6 +7,7 @@
 #include "../engine/KitSwitch.h"
 #include <windows.h>
 #include <algorithm>
+#include <array>
 #include <exdisp.h>
 #include <shldisp.h>
 #include <shlobj.h>
@@ -70,7 +71,7 @@ struct Opened { // NiilBongo's window in a program's window
         if (right) PostMessageW(e, WM_RBUTTONDOWN, MK_RBUTTON, MAKELPARAM(x, y)); else press(x, y); HWND m = nullptr; const bool open = wait(5000, [&] { m = FindWindowW(L"#32768", nullptr); return m && IsWindowVisible(m); }); const HMENU menu = open ? (HMENU)SendMessageW(m, 0x01E1 /* MN_GETHMENU */, 0, 0) : nullptr; int want = -1;
         const int n = menu ? GetMenuItemCount(menu) : 0; for (int i = 0; i < n; ++i) { wchar_t t[100] = L""; GetMenuStringW(menu, i, t, 100, MF_BYPOSITION); if (!std::wcsncmp(t, words, std::wcslen(words))) want = i; }
         auto lit = [&] { for (int i = 0; i < n; ++i) if (const UINT s = GetMenuState(menu, i, MF_BYPOSITION); s != (UINT)-1 && s & MF_HILITE) return i; return -1; };
-        for (int k = 0; want >= 0 && lit() != want && k < 3 * n; ++k) { const int was = lit(); PostMessageW(e, WM_KEYDOWN, VK_DOWN, 0); wait(500, [&] { return lit() != was; }); }
+        for (int k = 0; want >= 0 && lit() != want && k < 3 * n; ++k) { const int was = lit(); PostMessageW(e, WM_KEYDOWN, VK_DOWN, 0); wait(500, [&] { const int now = lit(); return now >= 0 && now != was; }); } // between two of them none is lit for a moment: a key too many went to the menu then, and now and then the wrong one was picked
         const bool there = want >= 0 && lit() == want; PostMessageW(e, WM_KEYDOWN, there ? VK_RETURN : VK_ESCAPE, 0); wait(5000, [&] { return !FindWindowW(L"#32768", nullptr); }); letGo(x, y); pump(60); return there; }
     bool kitMenu(const wchar_t* words) { return choose(300, 32, words); }
 };
@@ -95,6 +96,7 @@ int main() {
     std::thread([] { Sleep(240000); std::printf("FAIL  something still waits for somebody\n"); std::fflush(stdout); _exit(1); }).detach();
     const bool wine = GetProcAddress(GetModuleHandleW(L"ntdll"), "wine_get_version") != nullptr; std::error_code ec; OleInitialize(nullptr); panelModuleInit(GetModuleHandleW(nullptr)); platform::remember("Scale", 100);
     WNDCLASSW c{}; c.lpfnWndProc = DefWindowProcW; c.hInstance = GetModuleHandleW(nullptr); c.lpszClassName = L"NBProgram"; RegisterClassW(&c);
+    { bool right = platform::displayHeight() > 0; for (const auto& s : {std::array<int, 3>{100, 1080, 100}, {125, 1080, 125}, {150, 1440, 150}, {100, 2160, 125}, {150, 2160, 187}, {200, 2160, 250}}) right &= DrumPanel::firstPercent(s[0], s[1]) == s[2] && (s[1] < 2160 || DrumPanel::H * s[2] / 100 < s[1] - 200); check(right, "the first window is as large as the system's scaling says, and on a 4K screen a quarter larger"); }
     const fs::path kits = fs::u8path(platform::documents()) / "NiilBongo" / "Kits", mine = kits / L"NB J\u00e4\u00e4 \u00e4\u00e4ni.niilbongo"; fs::create_directories(kits, ec); fs::remove(mine, ec);
     Kit own = factoryKit(3); own.kind = UserKit; std::snprintf(own.name, sizeof own.name, "NB J\xC3\xA4\xC3\xA4 \xC3\xA4\xC3\xA4ni"); own.pad[4].layer[0].tune *= 1.5f; // a kit of somebody's own, with letters that a file's name has to bring along
     {

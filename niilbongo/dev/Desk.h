@@ -48,9 +48,9 @@ static std::wstring someText() { static const wchar_t* t[] = {L"", L"kick", L"My
 namespace platform {
 int setting(const char* name, int otherwise) { const auto it = settings.find(name); return it == settings.end() ? otherwise : it->second; }
 void remember(const char* name, int value) { settings[name] = value; }
-int displayPercent() { static const int p[] = {100, 125, 150, 200, 75}; return p[pick(5)]; }
+int displayPercent() { static const int p[] = {100, 125, 150, 200, 75}; return p[pick(5)]; } int displayHeight() { return chance(.5f) ? 1080 : 2160; }
 uint32_t ticks() { return now; }
-std::string documents() { return home; } std::string desktop() { return home; }
+std::string documents() { return home; } std::string desktop() { return home; } std::wstring fromHost(const char* s) { return std::wstring(s, s + std::strlen(s)); }
 void reveal(const std::string&) {} void revealFile(const std::string&) {} void beep() {}
 std::string clipboardText() { return board; }
 bool copyText(const std::string& t) { board = t; if (chance(.2f) && !board.empty()) board[pick((int)board.size())] = (char)g(); return true; }

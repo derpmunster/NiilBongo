@@ -54,7 +54,7 @@ struct Soak {
     int block() { static const int sizes[] = {1, 7, 32, 64, 128, 441, 480, 512, 1024, 2048, 4096}; return chance(.8f) ? sizes[pick(11)] : 1 + pick(4096); }
     void field(float* f, const SoundField* fields, int count, const char* of) { const int i = pick(count); const float v = fromNorm(fields[i], edge()); f[i] = v; note("%s %s = %g", of, fields[i].name, v); }
 
-    void known(Sound& s) { if ((int)std::lround(s.model) == Hit && s.pitch > kHitsMade - 1) s.pitch = (float)pick(kHitsMade); } // the window gives a layer that becomes a hit one that there is, too. A project with an unknown one opens with that layer silent
+    void known(Sound& s) { s.pitch = std::min(s.pitch, mostOf(s, 8)); if ((int)std::lround(s.model) == Hit && s.pitch > kHitsMade - 1) s.pitch = (float)pick(kHitsMade); } // what the window does when a layer gets another model: a hit's number is no pitch, and a layer that becomes a hit is one that there is. A project with an unknown one opens with that layer silent
     void sane(const Kit& k, const char* where) { if (!::sane(k)) fault(where); }
     void spoil(std::vector<uint8_t>& s) { // what a damaged file looks like
         const int how = pick(5); if (s.empty()) return;

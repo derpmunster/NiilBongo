@@ -354,6 +354,19 @@ voices('Legion', 44, (36.7081, 55., 73.41619, 110.), (-5, 0, 2, 4), (2.4, 1.8, 1
 voices('Choir Core', 48, (55., 73.41619, 110., 146.8324), (-5, -3, 0, 2), (2.05, 1.83, 1.54, 1.37), loud=(-1, -1.2, -1.4, -0.5))
 voices('Cyborg Moan', 52, (73.41619, 87.30706, 116.5409, 146.8324), (-5, -2, 0, 3), (1.72, 1.45, 1.29, 1.09), loud=(0.2, 0.2, 0.8, 0.6), lead=.05)
 
+# ---- 1.6.0, Tribal Voices (Eetu, 2026-12-29: "let's bring some tribal accompaniment instruments like tribal toms, shaman drums, feather rustling, and bowed rustic horns ... We can call the kits Tribal Voices"): the sounds of engine/Tribe.h
+ONE = {k: v[1] if isinstance(v, tuple) else v for k, v in MADE.items()} # these are no four sizes of one thing
+def tribe(name, first, hz, secs, loud=0., cut=70, lead=0., pads=None, tuned=0): n = len(secs); family(name, 'Made', dict(ONE, seed=tuple(1000 + first + i for i in range(n)), hz=hz, wallT=secs), dict(sound=tuple(range(first, first + n)), tuned=tuned, count=1, speed=0, cut=cut, dark=0, loud=loud, lead=lead), pads=pads or tuple(str(i + 1) for i in range(n)))
+tribe('Gasp', 56, 200, (.54, .93, .67, .6, .78, .97, .55, .42), loud=(0.5, 0.2, 0.5, 0.8, -0.3, 0.5, -0.4, -1.1), lead=(.025, .105, .03, .07, .175, .03, .115, .03))
+tribe('Gaspy Moan', 64, 200, (1.05, 1.35, .65, .74, 1.33, .98), loud=(-0.1, 0.6, 0.2, -0.5, -0.9, -0.1), lead=(.035, .125, .045, .03, .055, .09))
+tribe('Battle Cry', 70, (339, 409, 427, 378, 432, 334), (1.49, 1.46, 1.44, 1.54, .94, 1.48), loud=(0, 0.1, -0.1, 0.1, 0.2, 0.3), lead=(.14, .04, .19, .2, .1, .03))
+tribe('Bellow', 76, (285, 278, 305, 296), (1.76, 1.81, 1.66, 1.64), loud=(0.7, 1.1, -0.2, 0.7), lead=(.21, .02, .2, .28))
+tribe('Horde', 80, 300, (1.65, 2.07, 1.9, 1.53), loud=(-0.1, 0.3, 0.5, -0.9), lead=(.07, .135, .095, .055))
+tribe('Tribal Tom', 84, (66, 92, 131, 185), (1.63, 1.25, .99, .77), loud=(-1.6, -1.7, -2.8, -1.8), cut=(26, 30, 40, 50), pads=SIZES)
+tribe('Shaman Drum', 88, (62, 74, 80, 106), (1.91, 1.3, 1.22, 1.39), loud=(-1.8, -1.1, -2.6, -2.3), cut=(26, 30, 40, 30), pads=('Sub', 'Low', 'Mid', 'Rattle'))
+tribe('Feathers', 92, 300, (.92, 1.28, .84, .32), loud=(-0.1, -0.1, 0.2, 0.9), cut=90, lead=(.1, .135, .01, .08))
+tribe('Rustic Horn', 96, (73.41619, 65.40639, 110, 97.99886), (2.08, 2.07, 1.67, 1.98), loud=(1.5, 1.6, -0.2, 0), cut=45, lead=(.065, .14, .115, .24), pads=('Root', 'Seventh', 'Fifth', 'Fourth'), tuned=1)
+
 HERE = os.path.dirname(os.path.abspath(__file__)); ENGINE = os.path.join(HERE, '..', 'engine')
 LEVELS = os.path.join(HERE, 'hit_levels.txt') # one line a pad, strength and note: name | velocity | note | top peak over out body, as dev/hitlevels.sh wrote them
 def levels(): # name -> note -> strength -> the five numbers

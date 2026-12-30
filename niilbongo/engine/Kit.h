@@ -30,7 +30,7 @@ inline const char* const kNoiseModeNames[kNumNoiseModes] = {"Low", "Band", "High
 // 1.0.15: how many of each list the window's knobs offer. The last ones are made and play, but they come to the window with their kits and not before.
 // A sound that has one shows it, with its own knobs. kNumModels and kNumNoiseModes offer them all
 constexpr int kModelsOffered = kNumModels, kNoisesOffered = kNumNoiseModes;
-constexpr int kCymbalsMade = 53, kHitsMade = 270; // how many cymbals (Bronze.h) and hits (FactoryHits.h) there are, for loadKit. Voice.h checks it
+constexpr int kCymbalsMade = 53, kHitsMade = 314; // how many cymbals (Bronze.h) and hits (FactoryHits.h) there are, for loadKit. Voice.h checks it
 
 // One sound: what plays when a pad is hit within a velocity range. All values in real units.
 struct Sound {
@@ -431,7 +431,7 @@ inline bool loadKit(Kit& out, const uint8_t* d, size_t size, size_t* used = null
     for (int m = 0; m < kNumMaster; ++m) k.master[m] = std::clamp(k.master[m], kMasterFields[m].lo, kMasterFields[m].hi);
     for (Pad& p : k.pad) {
         for (int f = 0; f < PadFx::kCount; ++f) p.fx.f()[f] = std::clamp(p.fx.f()[f], kPadFields[f].lo, kPadFields[f].hi);
-        for (Sound& s : p.layer) for (int f = 0; f < Sound::kCount; ++f) s.f()[f] = std::clamp(s.f()[f], kSoundFields[f].lo, f == 8 && ((int)std::lround(s.model) == Bronze || (int)std::lround(s.model) == Hit) ? 255.f : kSoundFields[f].hi); // 1.0.14: a bronze cymbal's Pitch is its number in the list, which goes on past 48. 1.1.0: a hit's too
+        for (Sound& s : p.layer) for (int f = 0; f < Sound::kCount; ++f) s.f()[f] = std::clamp(s.f()[f], kSoundFields[f].lo, f == 8 && ((int)std::lround(s.model) == Bronze || (int)std::lround(s.model) == Hit) ? 4095.f : kSoundFields[f].hi); // 1.0.14: a bronze cymbal's Pitch is its number in the list, which goes on past 48. 1.1.0: a hit's too, 1.6.0: and there are more than 256 of them
     }
     k.deriveFx(); /* 1.0.8: the effects as saved are its Mix; a chunk after the kit (getFx) brings its own four */
     out = k; if (used) *used = at;

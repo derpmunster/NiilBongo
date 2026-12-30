@@ -18,7 +18,7 @@ int main(int argc, char** argv) {
     for (int i = 2; i < argc; ++i) if (std::isalpha((unsigned char)argv[i][0])) only.push_back(argv[i]); else notes.push_back((float)std::atof(argv[i]));
     const auto wanted = [&](const char* name) { return only.empty() || std::any_of(only.begin(), only.end(), [&](const std::string& o) { return !std::string(name).compare(0, o.size(), o); }); };
     struct Job { int hit; float velocity, note; std::string line; }; std::vector<Job> jobs;
-    for (int k = 0; k < kHitCount; ++k) if (wanted(kHits[k].name)) for (float n : !notes.empty() ? notes : kHits[k].tonal() ? std::vector<float>{-6, 0, 6, 12, 19, 25} : std::vector<float>{0}) for (float v : {1.f, .75f, .5f, .25f}) jobs.push_back({k, v, n, ""});
+    for (int k = 0; k < kHitCount; ++k) if (!kHits[k].made && wanted(kHits[k].name)) /* 1.6.0: a made sound was mixed when it was made */ for (float n : !notes.empty() ? notes : kHits[k].tonal() ? std::vector<float>{-6, 0, 6, 12, 19, 25} : std::vector<float>{0}) for (float v : {1.f, .75f, .5f, .25f}) jobs.push_back({k, v, n, ""});
     HitRecipe::warm(); std::atomic<int> next{0}; std::vector<std::thread> work;
     for (unsigned t = 0; t < std::max(1u, std::thread::hardware_concurrency()); ++t) work.emplace_back([&] {
         const engine::FlushDenormals guard; auto s = std::make_unique<HitSound>(); s->prepare(48000); constexpr int most = 17 * 48000; std::vector<float> l(most), r(most);

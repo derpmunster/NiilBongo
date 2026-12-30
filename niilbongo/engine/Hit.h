@@ -11,6 +11,7 @@
 //   saws     a growl on the first boom's pitch
 //   horn     up to sixteen saws, or sines that bend each other, through one filter that opens and shuts, a mouth, and a loudspeaker that can be torn
 //   cymbals  up to two banks of Bronze.h
+//   sounds   1.6.0: what was made when the kit came in (Made.h): voices, machines. They were mixed when they were made, so they go past the desk and get a finish of their own
 //   tail     every 21 ms the hit listens to itself, and what it hears goes on sounding as noise of the same colour, every note at its own
 //            rate of fall. Behind it stands a wall of plain noise
 //   stage    two dozen first echoes of the strike
@@ -22,6 +23,7 @@
 #include <memory>
 #include "../../engine/Simd.h"
 #include "Bronze.h"
+#include "Made.h"
 
 namespace nb {
 
@@ -84,7 +86,7 @@ public:
     // ---- a strike: begin(), the parts, then strike()
     void begin(uint32_t fixed, Rng& each) {
         own.s = fixed * 2654435761u | 1; for (int i = 0; i < 8; ++i) own.next(); luck = &each; wander = each.s;
-        melt = {}; fours = melts = laneCount = boomCount = sawCount = tapCount = cymbals = crowded = reeds = winds = 0; due = 0; now = 0; pos = kStep; hopAt = 0; frames = 0; lowEdge = 0; zones = 0; ownOn = false; listening = true;
+        melt = {}; fours = melts = laneCount = boomCount = sawCount = tapCount = cymbals = crowded = reeds = winds = readers = 0; due = 0; now = 0; pos = kStep; hopAt = 0; frames = 0; lowEdge = 0; zones = 0; ownOn = false; listening = true;
         for (auto& e : ear) for (auto& s : e) std::fill(s, s + kStep + kEars, 0.f); std::fill(line.begin(), line.end(), 0.f); lineAt = kReach; std::fill(heardLately.begin(), heardLately.end(), 0.f);
         for (auto& t : tail) std::fill(t.begin(), t.end(), 0.f); std::fill(level1.begin(), level1.end(), 0.f); std::fill(level2.begin(), level2.end(), 0.f);
         for (int i = 0; i < kTaps; ++i) tap[i] = kReach - kStep, tapK[i] = tapL[i] = tapR[i] = tapZ[i] = 0;
@@ -163,6 +165,13 @@ public:
     void stage(float level, float cutHz, int n, float first, float last, float tau, float bright, float dark) { // the first echoes of the floor and the walls, in ms, each darker than the one before
         echoCut(cutHz); for (int i = 0; i < n; ++i) { const float x = (i + .5f + .4f * own.next()) / n, ms = first * std::pow(last / first, x), g = level * std::exp(-(ms - first) / tau) * (.975f + .275f * own.next()) * (own.next() < .6f ? 1.f : -1.f), a = (i & 1 ? 1.f : -1.f) * (.675f + .325f * own.next()), an = (a + 1) * .785398f; echo(ms, g * std::cos(an), g * std::sin(an), bright * std::pow(dark / bright, x)); }
     }
+    // 1.6.0: a sound that was made before, from s `at`, `speed` times as fast as it was made: a larger one is lower and slower. Several can play it together
+    void plays(const MadeSound& m, float at, float speed, float pan, float level) { if (readers == kReaders) return; Reader& r = reader[readers++]; const double by = speed * MadeSounds::kRate / sr, in = -at * sr * by; const float a = (std::clamp(pan, -1.f, 1.f) + 1) * .785398f; r = {&m, by, in, std::max(0., in), 1.41421f * std::cos(a) * level, 1.41421f * std::sin(a) * level}; due = std::max(due, at + m.length() / (speed * MadeSounds::kRate)); }
+    struct Finish { float cut = 70, weight = 0, weightHz = 150, bright = 0, brightHz = 3000, push = 0, pushed = 0, first = 0, firstMs = 30, firstAt = 0, ends = 0, wide = 1, out = 1; }; // Hz it ends under; dB under and over those; dB into the clip, and how much of what comes out of it; dB its first moment is louder or softer, how long that is, and when; s until it has faded (0: it ends by itself); the sides; and the gain at the end
+    void finish(const Finish& f) { // after strike()
+        done = f; auto cut2 = [&](Fast2* v, float hz, float q, bool high) { Svf s; s.tune(std::min(hz, .4f * sr), q, sr); v[0].learn(s, high); v[0].clear(); v[1] = v[0]; }; cut2(under, f.cut, .7071f, true); cut2(under + 2, f.cut, .7071f, true); cut2(shelf, f.weightHz, .55f, false); cut2(shelf + 2, f.brightHz, .55f, true);
+        hot = std::pow(10.f, f.push / 20); back = std::sqrt(1 + hot * hot) / hot; doneGain = doneAt(0);
+    }
     void echoCut(float hz) { Svf f; f.tune(hz, .7f, sr); stageCut[0].learn(f, true); stageCut[0].clear(); stageCut[1] = stageCut[0]; }
     void echo(float ms, float l, float r, float hz) { if (tapCount == kTaps) return; const int i = tapCount++; tap[i] = std::clamp((int)(ms * .001f * sr), kStep, kReach - kStep); tapK[i] = 1 - std::exp(-kTau * hz / sr); tapL[i] = l; tapR[i] = r; }
     // The tail made of the hit's own notes: level (dB) and its tilt (dB an octave), colour: from the outline (0) to every single note (1), drop: how much lower the slow part of the fall begins (dB), its time at 250 Hz, that time's tilt (octaves an octave), and the fast part's time
@@ -204,18 +213,23 @@ public:
         wideBy = std::pow(10.f, d.wide / 20) - 1; upK = 1 - std::exp(-4 / (d.attack * .001f * sr)); downK = 1 - std::exp(-4 / (d.release * .001f * sr)); squeeze = -.5f * (1 - 1 / d.ratio); limit = std::pow(10.f, .1f * (set.top - d.press));
         hot = std::pow(10.f, d.hot / 20); back = std::sqrt(1 + hot * hot) / hot; finHot = std::pow(10.f, d.fin / 20); finBack = std::sqrt(1 + finHot * finHot) / finHot; punch = std::pow(10.f, d.punch / 20) - 1; punchK = std::exp(-kStep / (d.punchMs * .001f * sr));
         for (auto& a : deepEar) for (auto& x : a) std::fill(x, x + kDeepLine, 0.f); deepLeft[0] = deepLeft[1] = 0; sing(true); onward(0); onward(1);
-        tailFrame(true); tailFrame(true); // the frame centred on the strike and the one after it
+        if (!readers || ownOn) { tailFrame(true); tailFrame(true); } // the frame centred on the strike and the one after it
     }
     void get(float* l, float* r, int n) {
         while (n > 0) { if (pos == kStep * times) { step(); pos = 0; } const int m = std::min(n, kStep * times - pos); std::copy(out[0] + pos, out[0] + pos + m, l); std::copy(out[1] + pos, out[1] + pos + m, r); pos += m; l += m; r += m; n -= m; }
     }
+    // A made sound at any speed: each sample comes out of the two dozen around it, under a curve that ends where the ear does, and out of more of them when it runs fast, or what is too high for the rate would fold back
+    static constexpr int kSide = 12, kFine = 64;
+    static const float* curve() { static const std::vector<float> table = [] { std::vector<float> v(kSide * kFine + 2, 0.f); auto bessel = [](double x) { double sum = 1, term = 1; for (int i = 1; i < 30; ++i) { term *= (x / 2 / i) * (x / 2 / i); sum += term; } return sum; };
+        for (int i = 0; i < kSide * kFine; ++i) { const double x = (double)i / kFine, y = x / kSide; v[i] = (float)((i ? std::sin(3.141592653589793 * x) / (3.141592653589793 * x) : 1.) * bessel(8.5 * std::sqrt(1 - y * y)) / bessel(8.5)); } return v; }(); return table.data(); }
     Rng own; Rng* luck = nullptr; // own: the same at every strike, who the players are. luck: another each time
     float rate() const { return sr; }
 
 private:
-    static constexpr int kFours = 224, kPlaces = 11, kMelts = 48, kLanes = 96, kBooms = 8, kSaws = 8, kTaps = 24, kZones = 32, kEars = 24, kReach = 8192, kReeds = 16, kPending = kLanes, kQuarter = kStep / 4, kDeepLine = 3 + 2 * kQuarter + kEars / 4; static constexpr float kDeep = .058f, kCymbal = .06f; // tones under 2.8 kHz are worked out at a quarter of the rate
+    static constexpr int kFours = 224, kPlaces = 11, kMelts = 48, kLanes = 96, kBooms = 8, kSaws = 8, kTaps = 24, kReaders = 9, kZones = 32, kEars = 24, kReach = 8192, kReeds = 16, kPending = kLanes, kQuarter = kStep / 4, kDeepLine = 3 + 2 * kQuarter + kEars / 4; static constexpr float kDeep = .058f, kCymbal = .06f; // tones under 2.8 kHz are worked out at a quarter of the rate
     struct Four { float s[4], c[4], r[4], i[4], w[4], amp[4], fall[4], bend, bendK; int melt, wait, place, rest; bool deep; }; // four tones of one bank: where they are, and how far they turn (and fall) in a sample
     struct Way { float amount, ms, wide, even; };
+    struct Reader { const MadeSound* from; double by, at, in; float l, r; }; // in: where it began, if that was inside the sound
     struct Lane { float at, hz, hz2, sweepMs, q, attack, ms, l, r; bool top; };
     struct Noise4 { float z1[4], z2[4], env[4], envK[4], rise[4], riseK[4], hz[4], slide[4], slideK[4], k[4], l[4], r[4]; int wait[4], rest; uint32_t from; };
     struct Boom { float f0, f1, tau1, f2, tau2, curve, hold, t1, t2; bool melts; };
@@ -382,7 +396,7 @@ private:
         last = q[kStep + 3]; lastRoot = s[kStep + 3];
     }
     void step() {
-        if (now > 0 && hopAt == kHop) { hopAt = 0; if (ownOn && listening) { listen(); std::copy(heardLately.begin() + kHop, heardLately.end(), heardLately.begin()); } tailFrame(); }
+        if (now > 0 && hopAt == kHop) { hopAt = 0; if (ownOn && listening) { listen(); std::copy(heardLately.begin() + kHop, heardLately.end(), heardLately.begin()); } if (!readers || ownOn) tailFrame(); }
         wanders(); tones(); lows();
         alignas(16) float sl[4 * kStep] = {}, sr4[4 * kStep] = {}, l[kStep], r[kStep], mono[kStep]; bool any = false;
         for (int i = topped; i < noises; ++i) if (noise4[i].rest > 0) { strokes(noise4[i], sl, sr4); any = true; }
@@ -393,13 +407,40 @@ private:
         float in = 1, by = 0; if (crowded) { int here = 0; for (int i = 0; i < crowded; ++i) here += crowdAt[i] * sr < now + kStep; in = crowdNow; crowdNow += (std::sqrt((float)here / crowded) - crowdNow) * .3f; by = (crowdNow - in) / kStep; }
         for (int c = 0; c < cymbals; ++c) { float g = cymbalLevel[c] * in; const float up_ = cymbalLevel[c] * by; for (int i = 0; i < kStep; ++i, g += up_) { float a, b; cymbal[c].get(a, b); l[i] += g * a; r[i] += g * b; } }
         for (int i = 0; i < kStep; ++i) mono[i] = .5f * (l[i] + r[i]);
-        const float *tl = ear[1][0], *tr = ear[1][1]; for (int i = 0; i < kStep; ++i) { l[i] += tl[i]; r[i] += tr[i]; } if (reeds && !hornRest) horns(l, r); if (listening) { float* h = heardLately.data() + kHop + hopAt; for (int i = 0; i < kStep; ++i) h[i] = .5f * (l[i] + r[i]); }
+        const float *tl = ear[1][0], *tr = ear[1][1]; for (int i = 0; i < kStep; ++i) { l[i] += tl[i]; r[i] += tr[i]; } if (reeds && !hornRest) horns(l, r); if (readers) reads(l, r); if (listening) { float* h = heardLately.data() + kHop + hopAt; for (int i = 0; i < kStep; ++i) h[i] = .5f * (l[i] + r[i]); }
         if (tapCount) echoes(mono, l, r); // a steady note's echoes would comb it, some semitones loud and others gone: the strike's are enough, so the solid tones have none
         { const float g0 = 1 + punch, g1 = 1 + punch * punchK; punch *= punchK; float g = g0; const float by = (g1 - g0) / kStep; for (int i = 0; i < kStep; ++i, g += by) { l[i] *= g; r[i] *= g; } }
         { const float *a = tail[0].data() + hopAt, *b = tail[1].data() + hopAt; const float t0 = now * gapK, t1 = (now + kStep) * gapK; if (gapBy != 0 && t0 < 3.5f) { float g = 1 - gapBy * std::exp(-t0 * t0); const float by = (1 - gapBy * std::exp(-t1 * t1) - g) / kStep; for (int i = 0; i < kStep; ++i, g += by) { l[i] += g * a[i]; r[i] += g * b[i]; } } else for (int i = 0; i < kStep; ++i) { l[i] += a[i]; r[i] += b[i]; } }
-        mix(l, r);
+        if (readers) finishes(l, r); else mix(l, r);
         for (auto& e : ear) for (auto& s : e) { std::copy(s + kStep, s + kStep + kEars, s); std::fill(s + kEars, s + kEars + kStep, 0.f); }
         now += kStep; hopAt += kStep;
+    }
+    void reads(float* l, float* r) {
+        const float* v = curve();
+        for (int k = 0; k < readers; ++k) { Reader& q = reader[k]; const int n = q.from->length(); const int16_t *a = q.from->l.data(), *b = q.from->r.empty() ? a : q.from->r.data(); const float scale = 1 / 32767.f; if (q.at > n + 2 * kSide * std::max(1., q.by)) continue;
+            const bool enters = q.in > 0 && q.at < q.in + 150; // 3 ms, so that it doesn't click
+            if (q.by == 1 && q.at == std::floor(q.at) && !enters) { for (int i = 0; i < kStep; ++i) { const int j = (int)q.at + i; if (j >= 0 && j < n) { l[i] += scale * q.l * a[j]; r[i] += scale * q.r * b[j]; } } q.at += kStep; continue; } // as it was made
+            const float slow = q.by > 1.0001 ? .96f / (float)q.by : 1.f, reach = kSide / slow, step = slow * kFine, g = scale * slow;
+            for (int i = 0; i < kStep; ++i, q.at += q.by) {
+                const int first = std::max(0, (int)std::ceil(q.at - reach)), last = std::min(n - 1, (int)std::floor(q.at + reach)); float x = 0, y = 0;
+                for (int j = first; j <= last; ++j) { const float d = std::fabs((float)(j - q.at)) * step; const int e = (int)d; const float w = v[e] + (v[e + 1] - v[e]) * (d - e); x += w * a[j]; y += w * b[j]; }
+                const float in = enters ? (float)std::min(1., (q.at - q.in) / 150) : 1.f; l[i] += in * g * q.l * x; r[i] += in * g * q.r * y; } }
+    }
+    float doneAt(int sample) const { // how loud the finish leaves it at that moment
+        const float t = sample / sr, x = (t - done.firstAt) / (.001f * done.firstMs * (t < done.firstAt ? .4f : 1.f)), a = std::exp(-x * x); float g = done.first >= 0 ? 1 + (std::pow(10.f, done.first / 20) - 1) * a : 1 - (1 - std::pow(10.f, done.first / 20)) * a;
+        if (done.ends > 0) { const float y = std::clamp((t - .55f * done.ends) / (.45f * done.ends), 0.f, 1.f), c = std::cos(1.570796f * y); g *= c * c; } return g * done.out; }
+    void finishes(float* l, float* r) { // the finish of a made sound: at rest it only loses what lies under its last note
+        alignas(16) float w[kStep];
+        for (int c = 0; c < 2; ++c) { float* x = c ? r : l; under[c].run(x, kStep); under[2 + c].run(x, kStep);
+            if (done.weight != 0) { std::copy(x, x + kStep, w); shelf[c].run(w, kStep); add(x, w, std::pow(10.f, done.weight / 20) - 1); }
+            if (done.bright != 0) { std::copy(x, x + kStep, w); shelf[2 + c].run(w, kStep); add(x, w, std::pow(10.f, done.bright / 20) - 1); }
+            if (desk.dark > 0) dark[c].run(x, kStep);
+            if (done.pushed > 0) { std::copy(x, x + kStep, w); clip(w, c ? lastR : lastL, lastS[c], hot, back); for (int i = 0; i < kStep; ++i) x[i] += done.pushed * (w[i] - x[i]); } }
+        if (done.wide != 1) for (int i = 0; i < kStep; ++i) { const float m = .5f * (l[i] + r[i]), d = .5f * done.wide * (l[i] - r[i]); l[i] = m + d; r[i] = m - d; }
+        const float to = doneAt(now + kStep); ramp(l, r, doneGain, to); doneGain = to; sends(l, r);
+    }
+    void sends(const float* l, const float* r) { // to the voice, at the rate of the host
+        const float* x[2] = {l, r}; for (int c = 0; c < 2; ++c) if (times == 1) std::copy(x[c], x[c] + kStep, out[c]); else if (times == 2) up[c].twice(x[c], out[c], kStep, 0); else { float t[2 * kStep]; up[c].twice(x[c], t, kStep, 0); up[c].twice(t, out[c], 2 * kStep, 1); }
     }
     void echoes(const float* mono, float* l, float* r) { // four of them at a time, four samples at a time
         if (lineAt + kStep > (int)line.size()) { std::copy(line.begin() + lineAt - kReach, line.begin() + lineAt, line.begin()); lineAt = kReach; }
@@ -449,6 +490,7 @@ private:
     BronzeBank cymbal[2]; BronzeKind plate[2] = {}; float cymbalLevel[2] = {}; int cymbals = 0, crowded = 0; float crowdAt[16] = {}, crowdNow = 0;
     static constexpr int kWinds = 3; Wind blow[kWinds]; Svf blowF[4 * kWinds]; float blowL[kWinds] = {}, blowR[kWinds] = {}; int winds = 0;
     Horn horned; int reeds = 0; alignas(16) float reedHz[kReeds] = {}, reedX[kReeds] = {}, reedM[kReeds] = {}, reedOff[kReeds] = {}, reedL[kReeds] = {}, reedR[kReeds] = {}; Svf hornF[16]; float hornLast[2] = {}, hornRoot[2] = {1, 1}, hornShake = 0, hornTurn = 0, hornSway = 0, hornAmp = 0; bool hornRest = false; static constexpr int kPast = 1024; float hornGate = .5f, hornRing = 0, hornLook[2] = {}, hornHeld[2] = {}, hornPast[2][kPast] = {}; int hornLate = 0;
+    Reader reader[kReaders] = {}; int readers = 0; Finish done; float doneGain = 1; Fast2 under[4], shelf[4];
     int tapCount = 0, tap[kTaps] = {}, lineAt = kReach; alignas(16) float tapK[kTaps] = {}, tapL[kTaps] = {}, tapR[kTaps] = {}, tapZ[kTaps] = {}; Fast2 stageCut[2]; int quiet = 0; std::vector<float> line;
     Zone zone[kZones] = {}; int zones = 0; bool ownOn = false, listening = true; float ownColour = .5f, slowShare = .1f, middle = 1, gapBy = 0, gapK = 0; std::vector<float> fall1, fall2, share, level1, level2, cut, apart, power, re, im, arch, heardLately, tail[2], e2, p[4]; std::vector<double> upTo;
     Desk desk; Level at; Fast2 split[2], rumble[2], dark[2], side[3], mid, floor; float press = 0, gain = 1, limit = 1, squeeze = 0, upK = 0, downK = 0, hot = 1, back = 1, finHot = 1, finBack = 1, lastL = 0, lastR = 0, lastS[2] = {1, 1}, finL = 0, finR = 0, finS[2] = {1, 1}, punch = 0, punchK = 0, wideBy = 0;

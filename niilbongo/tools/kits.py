@@ -807,7 +807,7 @@ def hitFamily(short, family, gains, role="hit", names=("Sub", "Low", "Mid", "Hig
         pads.append((title, role, [layer], dict(fx, level=gains[i] if isinstance(gains, tuple) else gains, pan=pan[i])))
     return pads
 # Reverb size, decay, tone and every pad's send, in Room, Mix and Huge; then comp, glue and tape
-CINEMA = {name: (((.3, 1.7, .5, .3), (.5, 3.2, .47, .32), (.75, 5.5, .45, .42)), (0, 0, 0)) for name in ("Cinematic Acoustic", "Cinematic Synthetic", "Cinematic Fantasy", "Cinematic Hybrid")}
+CINEMA = {name: (((.3, 1.7, .5, .3), (.5, 3.2, .47, .32), (.75, 5.5, .45, .42)), (0, 0, 0)) for name in ("Cinematic Acoustic", "Cinematic Synthetic", "Cinematic Fantasy", "Cinematic Hybrid", "Cyberpunk Voices")}
 KITS.append(("Cinematic Acoustic", 3, {}, sum([
     hitFamily("Taiko Ensemble", "Taiko Ensemble", (-1.5, -1.7, -1.4, -2.4)), hitFamily("Solo Giant Drum", "Solo Giant Drum", (-1, -1.5, -2.3, -2.4)),
     hitFamily("Concert Bass Drum", "Concert Bass Drum", (-1.5, -4.3, -2.4, -1.4)), hitFamily("Low Tom Ensemble", "Low Tom Ensemble", (.1, -.4, .3, .3)),
@@ -869,6 +869,14 @@ KITS.append(("Cinematic Hybrid", 3, {}, sum([
     hitFamily("Heartbeat", "Heartbeat", (-.6, -2.1, -2.9, -4)), hitFamily("Clock", "Clock", (-6.3, -5.3, -1.9, -3.9), names=("Big Tick", "Big Tock", "Small Tick", "Small Tock")), hitFamily("Sonar Near", "Sonar Ping", -10.7, "tone")[:2], hitFamily("Sonar Far", "Sonar Far", -16.3, "tone")[:2], hitFamily("Horror Sting", "Horror Sting", (-4.9, -8.6, -12.5, -13.5), names=("Low", "Mid", "High", "Falling")),
     hitFamily("Bell and Sub", "Bell and Sub", -.3, "tone"), hitFamily("Piano and Sub", "Piano and Sub", -5, "tone"), hitFamily("Glass Tone", "Glass Shatter Tone", -11.7, "tone"), hitFamily("Gong Drone", "Gong into Drone", -.8, "tone"),
     hitFamily("Swell into Hit", "Swell into Hit", (1, 1, 1, 1), names=AHEAD, choke=2), hitFamily("Hard Stop", "Hard Stop", (-.5, -3, -4.4, -3.6), choke=2, hall=.1), hitFamily("Logo Hit", "Logo Hit", -3.8, "tone"), hitFamily("Final Hit", "Final Hit", (.7, -1.6, -3.5, -2.7))], [])))
+# 30 Cyberpunk Voices (1.6.0; Eetu: "let's do a set of Cyberpunk/Robotic hits as well", "we want cyberpunk hits to accompany the voices"): four rows of machines, four more with a blade,
+# sparks and two that Cinematic Synthetic has as well, and eight robots, each in four sizes. The approved one of each is among the four.
+ROBOTS = ("Giant", "Low", "Mid", "High")
+KITS.append(("Cyberpunk Voices", 3, {}, sum([
+    hitFamily("Piston Slam", "Piston Slam", (.8, 1, -.1, -.7)), hitFamily("Mech Step", "Mech Step", (-2.9, -2, -2.4, -.4)), hitFamily("Mag Lock", "Mag Lock", (.6, .7, .5, .1)), hitFamily("Rail Shot", "Rail Shot", (1, 1, 1, .9)),
+    hitFamily("Blade Draw", "Blade Draw", (-6.7, -6.2, -5.8, -6.2), "tone", ("Root", "Fourth", "Octave", "Eleventh")), hitFamily("Overload", "Overload", (-4.2, -1.4, -2.5, -2)), hitFamily("Pulse Boom", "Pulse Boom", .1, "tone"), hitFamily("Glitch Burst", "Glitch Burst", (-1.3, -.6, -2.4, -5.3)),
+    hitFamily("Robot Shout", "Robot Shout", (-4.5, -5.4, -6, -7.3), "tone", ROBOTS), hitFamily("Machine Cry", "Machine Cry", (-5.8, -7, -8.4, -8.3), "tone", ROBOTS), hitFamily("Implant", "Implant", (-8.5, -7.9, -8.9, -8.5), "tone", ROBOTS), hitFamily("Android Gasp", "Android Gasp", (-7.3, -8.1, -8.2, -8.5), "tone", ROBOTS),
+    hitFamily("Respirator", "Respirator", (-6.4, -6.4, -6, -6.8), names=ROBOTS), hitFamily("Legion", "Legion", (-4.4, -5.1, -4.8, -4.8), "tone", ROBOTS), hitFamily("Choir Core", "Choir Core", (-3.8, -3.9, -5.1, -5.7), "tone", ROBOTS), hitFamily("Cyborg Moan", "Cyborg Moan", (-6, -7.3, -7.4, -7.5), "tone", ROBOTS)], [])))
 
 # ---------------------------------------------------------------- writing
 ROLE_TARGET = {"riser": -24, "ride": -24, "kick": -7, "snare": -9, "clap": -10, "tom": -10, "hat": -18.5, "ohat": -18, "cym": -19, "perc": -12, "fx": -13}

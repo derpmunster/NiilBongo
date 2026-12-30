@@ -27,7 +27,7 @@ constexpr int kBrushPlace[8] = {1, 2, 13, 10, 9, 5, 4, 6}; // swing, ballad, bal
 // in the family); a groove picked from another kit stays.
 // 1.1.0: `multi` 1 brings the kit in on its eight tracks, 0 as it always was, and -1 as the kit before it.
 inline void switchKit(Drums& d, const Kit& k, int multi = -1) {
-    std::unique_lock<std::mutex> g(d.edit);
+    makeSounds(k); std::unique_lock<std::mutex> g(d.edit);
     const int was = groovesOf(factoryIndexOf(d.kit)), to = groovesOf(factoryIndexOf(k)); int groove = d.groove.number;
     if (groove >= 0 && was >= 0 && to >= 0 && d.groove.kit == was) {
         // 1.1.0: a variation written anew is 24576 + what the one it replaced has after 4096, and has its place

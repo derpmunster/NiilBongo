@@ -335,6 +335,25 @@ family('Final Hit', 'Myth', dict(TALE, # the last thing one hears: everything at
 OF = {f[0]: f for f in FAMILIES}
 family('Sonar Far', 'Myth', dict(OF['Sonar Ping'][2], seed=652, stage=-12), dict(PING, glass=-1, speak=26, glassT=.5, bright=-16, wake=22, wakeQ=60, wakeT=4.4, pings=0, plate=-60, pieces=0, clank=-60, knock=-60), pads=('',)) # the same one a mile away
 
+# ---- 1.6.0, Cyberpunk Voices (Eetu, 2026-12-29: "for cyberpunk we want cyberpunk hits to accompany the voices as well"). These are made when the kit comes in, by engine/Making.h; here is how each pad plays its own
+MADE = dict(TALE, crack=-60, smack=-60, thump=-60, stage=-60, wall=-60, own=-60, press=0, hot=-20, punch=0, fin=0, wide=0, gap=0, tailCut=90)
+def machines(name, first, hz, secs, loud=0., cut=(26, 70, 70, 70), lead=0.): family(name, 'Made', dict(MADE, seed=tuple(1000 + first + i for i in range(4)), hz=hz, wallT=secs), dict(sound=tuple(range(first, first + 4)), tuned=0, count=1, speed=0, cut=cut, dark=0, loud=loud, lead=lead))
+def voices(name, first, hz, speed, secs, tuned=1, loud=0., cut=70, lead=0.): family(name, 'Made', dict(MADE, seed=tuple(1000 + first + i for i in range(4)), hz=hz, wallT=secs), dict(sound=tuple(range(first, first + 4)), tuned=tuned, count=1, speed=speed, cut=cut, dark=0, loud=loud, lead=lead), pads=('Giant', 'Low', 'Mid', 'High'))
+machines('Piston Slam', 0, (33, 38, 66, 118), (1.55, 1.07, .73, .45), loud=(-2.7, -1.3, -2.1, -2.9), lead=(.075, .05, .035, .02))
+machines('Mech Step', 4, (33, 41, 70, 123), (1.4, .96, .67, .43), loud=(-.2, 0, -1.7, -4.4), lead=(.235, .165, .115, .075))
+machines('Mag Lock', 8, (37, 52, 83, 140), (1, .68, .48, .31), loud=(-2.2, -1.3, -3.3, -3.1), lead=(.145, .1, .072, .045))
+machines('Rail Shot', 12, (35, 44, 70, 119), (1.4, .95, .66, .43), loud=(-3.8, -4.3, -3.1, -1.6), lead=(.155, .11, .08, .05))
+family('Blade Draw', 'Made', dict(MADE, seed=(1016, 1017, 1018, 1019), hz=(73.41619, 97.99886, 146.8324, 195.9977), wallT=(2.2, 1.72, 1.38, 1.07)), dict(sound=(16, 17, 18, 19), tuned=1, count=1, speed=0, cut=(30, 70, 70, 70), dark=0, loud=(-1.2, -.8, -.8, -.1), lead=(.14, .1, .08, .065)))
+machines('Overload', 20, (32, 36, 61, 101), (1.95, 1.36, .93, .57), loud=(-3.7, -4.3, -3.3, -2.4))
+voices('Robot Shout', 24, (73.41619, 110., 146.8324, 220.), (-5, -2, 0, 3), (2.1, 1.8, 1.6, 1.35), loud=(-1.4, -2.3, -1.1, -1.9), lead=.025)
+voices('Machine Cry', 28, (110., 146.8324, 220., 293.6648), (-5, -3, 0, 2), (1.95, 1.75, 1.46, 1.3), loud=(-2.1, -1.7, -1.1, -1.6), lead=.24)
+voices('Implant', 32, (146.8324, 220., 293.6648, 440.), (-5, -2, 0, 3), (1.65, 1.4, 1.24, 1.05), loud=(-1.3, -1.6, -1, -.7), lead=.12)
+voices('Android Gasp', 36, (55., 73.41619, 110., 146.8324), (-6, -3, 0, 3), (1.4, 1.17, .98, .83), loud=(-.9, -.5, -.3, -.5), lead=.11)
+voices('Respirator', 40, (62, 78, 98, 123), (-6, -3, 0, 3), (1.5, 1.27, 1.07, .9), tuned=0, loud=(-.5, -1.4, -.2, -.6), lead=.05)
+voices('Legion', 44, (36.7081, 55., 73.41619, 110.), (-5, 0, 2, 4), (2.4, 1.8, 1.6, 1.43), loud=(-1.6, -1.5, -1.8, -1.3), lead=.04)
+voices('Choir Core', 48, (55., 73.41619, 110., 146.8324), (-5, -3, 0, 2), (2.05, 1.83, 1.54, 1.37), loud=(-1, -1.5, -1.7, -.6))
+voices('Cyborg Moan', 52, (73.41619, 87.30706, 116.5409, 146.8324), (-5, -2, 0, 3), (1.72, 1.45, 1.29, 1.09), loud=(-1, -1, -.8, -1.4), lead=.05)
+
 HERE = os.path.dirname(os.path.abspath(__file__)); ENGINE = os.path.join(HERE, '..', 'engine')
 LEVELS = os.path.join(HERE, 'hit_levels.txt') # one line a pad, strength and note: name | velocity | note | top peak over out body, as dev/hitlevels.sh wrote them
 def levels(): # name -> note -> strength -> the five numbers
@@ -350,7 +369,7 @@ def fields(struct): # the order of the numbers is the order of their names in Hi
 def number(v): t = str(v) if isinstance(v, int) else '%.7g' % v; return t if isinstance(v, int) else (t if '.' in t or 'e' in t else t + '.') + 'f'
 def row(struct, values, pad, name): # one pad's numbers in the order of the struct; every name has to be there, and none too many
     order = fields(struct); assert sorted(order) == sorted(values), '%s: %s' % (name, sorted(set(order) ^ set(values)))
-    whole = ('seed', 'lead', 'row', 'little', 'count', 'modes', 'set', 'kind', 'waves', 'chats', 'tuned', 'cuts', 'cutFast', 'arcs', 'shreds', 'drums', 'pieces', 'grains', 'voices', 'tones', 'again', 'chord', 'pings', 'shards'); pick = [values[n][pad] if isinstance(values[n], tuple) else values[n] for n in order]
+    whole = ('seed', 'lead', 'row', 'little', 'count', 'modes', 'set', 'kind', 'waves', 'chats', 'tuned', 'cuts', 'cutFast', 'arcs', 'shreds', 'drums', 'pieces', 'grains', 'voices', 'tones', 'again', 'chord', 'pings', 'shards', 'sound'); pick = [values[n][pad] if isinstance(values[n], tuple) else values[n] for n in order]
     return '{' + ', '.join(number(v if n in whole else float(v)) for n, v in zip(order, pick)) + '}'
 
 def write():
@@ -358,7 +377,8 @@ def write():
     for name, recipe, body, own, pads in FAMILIES:
         for i, size in enumerate(pads):
             full = (name + ' ' + size).strip(); rows.setdefault(recipe, []).append('    %s, // %s' % (row(recipe + 'Hit', own, i, full), full)); at = len(rows[recipe]) - 1
-            five = ', '.join('kHit%ss + %d' % (r, at) if r == recipe else 'nullptr' for r in ('Taiko', 'Slam', 'Gong', 'Drop', 'Bell', 'Kettle', 'Wood', 'Steel', 'Cymbal', 'Note', 'Braam', 'Quake', 'Future', 'Myth'))
+            five = ', '.join('kHit%ss + %d' % (r, at) if r == recipe else 'nullptr' for r in ('Taiko', 'Slam', 'Gong', 'Drop', 'Bell', 'Kettle', 'Wood', 'Steel', 'Cymbal', 'Note', 'Braam', 'Quake', 'Future', 'Myth', 'Made'))
+            if recipe == 'Made': kinds.append('    {"%s", %s, %s, nullptr, 0},' % (full, row('HitBody', body, i, full), five)); continue # it was mixed when it was made: there is no desk to set
             notes = measured.get(full) or {0.: {v: [0] * 5 for v in STRENGTHS}} # not measured yet
             kinds.append('    {"%s", %s, %s, kHitLevels + %d, %d},' % (full, row('HitBody', body, i, full), five, len(desks), len(notes)))
             for note in sorted(notes): desks.append('    {%s, {%s}}, // %s' % (number(note), ', '.join('{' + ', '.join(number(float(x)) for x in notes[note][v]) + '}' for v in STRENGTHS), full))

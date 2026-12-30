@@ -151,6 +151,7 @@ public:
     }
     static float heardFor(float decay) { return std::min(decay / 13.8f, .1f); } // seconds of a decay that count: an ear adds up about a tenth of a second
     // s: the layer with the pad's tune and decay already applied
+    float begunAgo = 0; // 1.6.0: s, set before start(): so much of a made hit's run-up is over already
     float tempo = 0; // 1.2.0: the song's, set before start(): what leads up to a hit lasts as many beats as it says
     void start(const Sound& s, float velocity, int padIndex, int layerIndex, uint32_t seed, uint64_t when) {
         p = s; pad = padIndex; layer = layerIndex; on = true; bends = false; born = when; t = 0; fade = 1; fading = 0; quiet = 0; peak = 0; loud = 1; rel = 1; relK = 1; gate = 0; held = false;
@@ -370,7 +371,7 @@ private:
     void setHit(const Sound& s, float vel) {
         const HitKind& kind = kHits[std::clamp((int)std::lround(s.pitch), 0, kHitCount - 1)]; const auto turned = [](float x) { return 2 * std::clamp(x, 0.f, 1.f) - 1; }; HitKnobs q;
         q.size = turned(s.chr); q.weight = turned(s.body); q.impact = turned(s.snap); q.tail = turned(s.noise); q.drive = turned(s.drive); q.tone = turned(s.tone); q.tight = turned(s.noiseRes); q.spread = turned(s.spread);
-        q.length = std::clamp(s.decay / kind.length(), .02f, 8.f); q.vary = s.vary; q.beat = tempo > 0 ? 60 / tempo : .5f; q.players = (int)std::lround(s.players);
+        q.length = std::clamp(s.decay / kind.length(), .02f, 8.f); q.vary = s.vary; q.beat = tempo > 0 ? 60 / tempo : .5f; q.players = (int)std::lround(s.players); q.begunAgo = begunAgo;
         const float semitones = std::clamp(12 * std::log2(s.tune / kind.body.hz), -36.f, 36.f); // three octaves either way: more than the 32 semitones a tonal hit is played over, and further off its sub leaves what its oscillators can play
         HitRecipe recipe(*strike, kind, 1 - (1 - vel) * 2 * s.velTone, semitones, rng, q); recipe.strike();
     }

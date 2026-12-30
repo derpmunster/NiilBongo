@@ -26,7 +26,8 @@
 #endif
 using namespace nb;
 static bool audio = false; static long asked = 0; // 1.0.15: is the audio running, and how often did it ask the system for memory? See the fault hunt's block
-void* operator new(size_t n) { if (audio) ++asked; if (void* p = std::malloc(n ? n : 1)) return p; throw std::bad_alloc(); }
+static std::atomic<bool> scarce{false}; static std::atomic<long> grants{0}; // 1.6.0: a computer that has memory for so many more requests, and then none
+void* operator new(size_t n) { if (audio) ++asked; if (scarce && --grants < 0) throw std::bad_alloc(); if (void* p = std::malloc(n ? n : 1)) return p; throw std::bad_alloc(); }
 void operator delete(void* p) noexcept { std::free(p); }
 void operator delete(void* p, size_t) noexcept { std::free(p); }
 static int failed = 0;
@@ -918,6 +919,9 @@ int main() {
             {1652, -14.2f, 1451}, {2070, -14.8f, 1271}, {1904, -14.6f, 1152}, {1534, -13.9f, 1328}, {1627, -15.1f, 210}, {1249, -15.8f, 291}, {989, -15.7f, 439}, {766, -15.9f, 636},
             {1906, -18.4f, 198}, {1295, -17.6f, 211}, {1222, -18.6f, 316}, {1393, -16.9f, 262}, {915, -21.3f, 2157}, {1278, -23.3f, 5160}, {839, -26.2f, 2084}, {320, -13.2f, 764},
             {2076, -16.3f, 595}, {2070, -19.6f, 739}, {1672, -13.8f, 747}, {1977, -16.6f, 704}};
+        { const std::vector<int> some = {MadeSounds::kTribe, MadeSounds::kTribe + 24, MadeSounds::kTribe + 28, MadeSounds::kTribe + 32, MadeSounds::kTribe + 40}; const auto there = [&] { int n = 0; for (int i : some) n += MadeSounds::get(i) != nullptr; return n; }; const int before = there(); int after = 0;
+          for (long n : {0, 1, 2, 5, 9, 40, 300, 3000, 12000, 20000}) { grants = n; scarce = true; MadeSounds::make(some); scarce = false; after = there(); if (n == 300) check(before == 0 && after == 0, "a computer that runs out of memory leaves the made sounds unmade"); }
+          MadeSounds::make(some); check(there() == (int)some.size(), "and nothing else comes of it: with memory again they are made"); }
         std::vector<int> all; for (int i = 0; i < MadeSounds::kSounds; ++i) all.push_back(i); const auto t0 = std::chrono::steady_clock::now(); MadeSounds::make(all); const double took = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); bool same = true, whole = true; int odd = -1;
         for (int i : all) { const MadeSound* m = MadeSounds::get(i); if (!m) { same = false; continue; } double e = 1e-9, d = 0, lean = 0; int most = 0; for (const auto* x : {&m->l, &m->r}) { double sum = 0; for (size_t k = 0; k < x->size(); ++k) { const double v = (*x)[k], w = v - (k ? (*x)[k - 1] : 0); e += v * v; d += w * w; sum += v; most = std::max(most, std::abs((int)(*x)[k])); } if (!x->empty()) lean = std::max(lean, std::fabs(sum / x->size())); }
             const double ms = m->length() / 48., level = 10 * std::log10(e / (m->l.size() + m->r.size())) - 90.309, bright = std::sqrt(d / e) * 48000 / kTau; if (std::fabs(ms - want[i][0]) > 5 || std::fabs(level - want[i][1]) > .2 || std::fabs(bright / want[i][2] - 1) > .02) { same = false; odd = i; std::printf("      made sound %d: %.0f ms %.1f dB %.0f Hz\n", i, ms, level, bright); }

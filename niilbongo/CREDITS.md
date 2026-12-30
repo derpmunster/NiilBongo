@@ -6,6 +6,8 @@ The cymbals, drums and hand percussion were set by measuring them against CC0 (p
 
 The voices, horns, drums and feathers of Cyberpunk Voices and Tribal Voices (since 1.6.0) are synthesized like everything else: no recording of anyone is in NiilBongo, and no compressed copy of one. How a gasp, a cry, a bowed string or a wing is built was measured on recordings that their makers offer for free use, and every voice in NiilBongo mixes what was measured on several people. Thank you to all of them:
 
+The low Elvish choir of Tribal Voices is the choir of Jousimies, a synthesizer by the same author as NiilBongo, whose code is in niilbongo/engine/choir. Its voices are synthesized, and its words belong to no language.
+
 - Breaths: BreathBase by Atıl İlerialkan (https://zenodo.org/records/3841039), CC BY 4.0.
 - Cries and growls: Extreme Metal Vocals Dataset by Modan Tailleur, Julien Pinquier, Laurent Millot, Corsin Vogel, Mathieu Lagrange, Axel Marmoret and Bastien Pasdeloup (https://zenodo.org/records/17813678), CC BY 4.0.
 - Breaths and cries from Freesound under CC BY 3.0: _def (346520), adriancalzon (220619), AlbertTrepat (222530, 222535), bennychico11 (80438), Corsica_S (163728), drotzruhn (405203), FreqMan (42919, 42927), GabrielaUPF (220289, 220293), iplanella (381943), irenearandapares (219653, 221151), J.Zazvurek (353296), Jaqvaar (110697), kscanlon (66542), LiamG_SFX (323079, 323081, 323082, 323083, 323084), LittleRobotSoundFactory (270446, 270474, 270500, 270510, 270513), LukeSharples (209164), mickmon (176914), Miniscozzie (231383), n_audioman (294455), pfranzen (404327), qubodup (160743, 219590), SamKolber (205740), thanvannispen (36400, 36402), The Baron (98394), theuncertainman (402645), vikuserro (246304), xtrgamr (261853).

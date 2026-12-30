@@ -12,6 +12,7 @@
 #include <new>
 #include <thread>
 #include <vector>
+#include "Choir.h"
 #include "Dsp.h"
 #include "Machines.h"
 #include "Robots.h"
@@ -43,8 +44,8 @@ class MadeSounds {
 public:
     static constexpr int kMost = 256; static constexpr float kRate = 48000;
     static const MadeSound* get(int i) { return i < 0 || i >= kMost ? nullptr : bank().made[i].load(std::memory_order_acquire); } // null until it is made
-    // the sounds by their numbers, for good: 0 to 23 the machine hits, 24 to 55 the robots, four sizes of each, and 56 to 99 the tribe
-    static constexpr int kMachines = 0, kRobots = 24, kTribe = 56, kSounds = kTribe + making::Tribe::kSounds;
+    // the sounds by their numbers, for good: 0 to 23 the machine hits, 24 to 55 the robots, four sizes of each, 56 to 116 the tribe, and after it the words of the choir
+    static constexpr int kMachines = 0, kRobots = 24, kTribe = 56, kChoir = kTribe + making::Tribe::kSounds, kSounds = kChoir + making::Choir::kSounds;
     // those that are still missing, by up to eight threads. Several instances may ask at once: each sound is made by one of them, and all wait for it.
     // It needs up to 100 MB for a moment. Where a computer has no more of that, a sound stays unmade and silent until its kit is picked again: a song must not go down with it
     static void make(const std::vector<int>& which) { try { makeThose(which); } catch (const std::exception&) {} }
@@ -52,9 +53,9 @@ private:
     static void makeThose(std::vector<int> which) {
         Bank& b = bank(); std::lock_guard<std::mutex> g(b.making); which.erase(std::remove_if(which.begin(), which.end(), [](int i) { return i < 0 || i >= kSounds || get(i); }), which.end()); if (which.empty()) return;
         std::unique_ptr<making::Robots> robots; std::unique_ptr<making::Tribe> tribe; std::vector<int> voices; const auto needs = [&](int k) { if (std::find(voices.begin(), voices.end(), k) == voices.end()) voices.push_back(k); }; constexpr int others = making::Robots::kPeople; // the tribe's people are counted after the robots'
-        for (int i : which) if (i >= kTribe) { if (!tribe) tribe = std::make_unique<making::Tribe>(); making::Tribe::peopleOf(i - kTribe, [&](int k) { needs(others + k); }); } else if (i >= kRobots) { if (!robots) robots = std::make_unique<making::Robots>(); const auto p = making::Robots::peopleOf((i - kRobots) / 4); for (int k = p.first; k < p.first + p.second; ++k) needs(k); }
+        for (int i : which) if (i >= kChoir) continue; else if (i >= kTribe) { if (!tribe) tribe = std::make_unique<making::Tribe>(); making::Tribe::peopleOf(i - kTribe, [&](int k) { needs(others + k); }); } else if (i >= kRobots) { if (!robots) robots = std::make_unique<making::Robots>(); const auto p = making::Robots::peopleOf((i - kRobots) / 4); for (int k = p.first; k < p.first + p.second; ++k) needs(k); }
         shared((int)voices.size(), [&](int i) { const int k = voices[i]; if (k < others) robots->sing(k); else tribe->sing(k - others); }); // first the voices that several sounds have in common
-        shared((int)which.size(), [&](int i) { const int k = which[i]; auto s = std::make_unique<MadeSound>(taken(k < kRobots ? making::machineHit(k / 4, k % 4) : k < kTribe ? robots->make((k - kRobots) / 4, k % 4) : tribe->make(k - kTribe))); s->weigh(); b.kept[k] = std::move(s); b.made[k].store(b.kept[k].get(), std::memory_order_release); });
+        shared((int)which.size(), [&](int i) { const int k = which[i]; auto s = std::make_unique<MadeSound>(taken(k < kRobots ? making::machineHit(k / 4, k % 4) : k < kTribe ? robots->make((k - kRobots) / 4, k % 4) : k < kChoir ? tribe->make(k - kTribe) : making::Choir::make(k - kChoir))); s->weigh(); b.kept[k] = std::move(s); b.made[k].store(b.kept[k].get(), std::memory_order_release); });
     }
     template <class F> static void shared(int count, F&& job) {
         std::atomic<int> left{count}; std::atomic<bool> failed{false}; const auto work = [&] { for (int i; (i = --left) >= 0;) try { job(i); } catch (const std::exception&) { failed = true; } };

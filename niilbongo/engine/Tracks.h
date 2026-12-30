@@ -45,7 +45,7 @@ inline const TrackPlan kTrackPlans[] = {
         {"0 1 2 3 52 53 54 55", "4 5 6 7", "8 9 10 11", "12 13 14 15 44 45 46 47", "16 17 18 19 20 21 22 23", "24 25 26 27 40 41 42 43", "32 33 34 35 36 37 38 39 56 57 58 59", "28 29 30 31 48 49 50 51 60 61 62 63"}},
     {"Cyberpunk Voices", {"Pistons and pulse booms", "Steps and locks", "Rail shots", "Blade", "Sparks and glitches", "Robot shouts and cries", "Implants and breaths", "Legion, horde, choir, moans"},
         {"0 1 2 3 24 25", "4 5 6 7 8 9 10 11", "12 13 14 15", "16 17 18 19", "20 21 22 23 28 29 30 31", "32 33 34 35 36 37 38 39", "40 41 42 43 44 45 46 47 48 49 50 51", "26 27 52 53 54 55 56 57 58 59 60 61 62 63"}},
-    {"Tribal Voices", {"Tribal toms", "Shaman drums", "Giant drums", "Logs and sticks", "Feathers and horns", "Hordes and shouts", "Breaths and grunts", "Cries and bellows"},
+    {"Tribal Voices", {"Tribal toms", "Shaman drums", "Giant drums", "Logs and sticks", "Feathers and horns", "Hordes and shouts", "Breaths and choir", "Cries and bellows"},
         {"0 1 2 3", "4 5 6 7", "8 9 10 11", "12 13 14 15", "16 17 18 19 20 21 22 23", "24 25 26 27 28 29 30 31", "32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47", "48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63"}},
 };
 inline const TrackPlan* trackPlan(const Kit& k) { if (k.kind != UserKit) for (const TrackPlan& t : kTrackPlans) if (!std::strcmp(t.kit, k.name)) return &t; return nullptr; }

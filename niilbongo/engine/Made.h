@@ -22,7 +22,9 @@ namespace nb {
 struct MadeSound {
     std::vector<int16_t> l, r;                                 // its loudest moment is as loud as a number of 16 bits gets; r is empty where both sides are the same
     float ear[10] = {}, first = 0;                             // what the ear gets of its loudest third of a second, by octaves from 31 Hz up, and how the 32 ms of its blow stand to that: with these a knob can leave it as loud as it was
+    float top = 0;                                             // its loudest tenth of a second, 1 being full scale
     int length() const { return (int)l.size(); }
+    float level(int from, int count) const { double e = 0; int n = 0; for (int i = std::max(0, from); i < std::min(length(), from + count); i += 4, ++n) e += (double)l[i] * l[i] + (r.empty() ? (double)l[i] * l[i] : (double)r[i] * r[i]); return n ? (float)std::sqrt(e / (2. * n)) / 32767.f : 0.f; } // of a tenth of a second or so: every fourth sample says enough
     static float octave(int i) { return 31.25f * (float)(1 << i); }
     void weigh() {
         constexpr int n = 4096, hop = n / 2, few = 7; const Fft& fft = Fft::of(n); const int count = std::max(1, (length() + hop - 1) / hop); std::vector<std::array<float, 10>> all(count); std::vector<float> re(n), im(n);
@@ -33,6 +35,7 @@ struct MadeSound {
         for (int i = 0; i < count; ++i) look(i * hop, n, true, all[i]); float most = -1; int best = 0; const auto sum = [](const std::array<float, 10>& e) { float a = 0; for (float x : e) a += x; return a; };
         for (int i = 0; i < count; ++i) { float a = 0; for (int k = i; k < std::min(count, i + few); ++k) a += sum(all[k]); if (a > most) most = a, best = i; }
         for (int k = best; k < std::min(count, best + few); ++k) for (int i = 0; i < 10; ++i) ear[i] += all[k][i]; std::array<float, 10> e; for (int i = 0; i < 10; ++i) { look(i * 1536, 1536, false, e); first = std::max(first, sum(e) / std::max(1e-9f, most)); }
+        for (int i = 0; i < length(); i += 960) top = std::max(top, level(i, 4800));
     }
 };
 

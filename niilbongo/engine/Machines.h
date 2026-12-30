@@ -25,9 +25,9 @@ public:
         const int n = at(2.2), b = at(.055), q = n - b; Two y(n); y.put(0, shaped(air(n, 1800, 9000), env(0, .004, .07, .12)));
         y.put(b, sub(q, 120, 38, 1.1, .035, 1.5)); y.put(b, plate(q, 110, 900, 16, .5, .8)); y.put(b, shaped(both(hiss(d, q), 90 * s, 700 * k), env(0, .0008, .16, .5))); y.put(b, shaped(above(hiss(d, q), 1500 * k), env(0, .0004, .05, .35)));
         y.put(0, shaped(air(n, 700, 5200), env(.3, .03, 1.3, .17))); return finished(std::move(y), 2.2); }
-    Two mechStep() { // a machine sets down its foot: a motor that whines down, then weight, then joints that settle
-        const int n = at(1.7), b = at(.17), q = n - b; Two y(n); double p = 0; Row whine(n); for (int i = 0; i < n; ++i) { const double t = i / kRate / T; p += k2Pi * (340 * std::exp(-t / .16) + 120) * k / kRate; whine[i] = (sine(p * 4 + 1.8 * sine(p * 1.5)) + .6 * sine(p * 7 + sine(p))) * unit(t / .02) * unit((.19 - t) / .02) * .16; }
-        y.put(0, whine); y.put(b, sub(q, 95, 41, .9, .05, 1.4)); y.put(b, plate(q, 160, 1500, 14, .28, .55)); y.put(b, shaped(both(hiss(d, q), 60 * s, 420 * k), env(0, .001, .22, .7)));
+    Two mechStep() { // a machine sets down its foot: a motor that grinds low and quietly, then weight, then joints that settle
+        const int n = at(1.7), b = at(.17), q = n - b; Two y(n); Draw grain(99); Row motor = band(grain.normals(n), 180 * k, 1500 * k); const double m = most(motor); double p = 0; for (int i = 0; i < n; ++i) { const double t = i / kRate / T; p += k2Pi * (70 + 60 * unit(t / .17)) * k / kRate; motor[i] *= (.25 + .75 * std::pow(.5 + .5 * sine(p), 3)) / m * unit(t / .06) * unit((.19 - t) / .03) * .36; }
+        y.put(0, motor); y.put(b, sub(q, 95, 41, .9, .05, 1.4)); y.put(b, plate(q, 160, 1500, 14, .28, .55)); y.put(b, shaped(both(hiss(d, q), 60 * s, 420 * k), env(0, .001, .22, .7)));
         const double when[] = {.09, .15, .2}; for (int i = 0; i < 3; ++i) { const int j = b + at(when[i]); y.put(j, plate(n - j, 700, 4200, 6, .07, .22 * std::pow(.7, i))); } return finished(std::move(y), 2); }
     Two railShot() { // charge, then a bolt that leaves faster than its sound
         const int n = at(1.9), b = at(.13), q = n - b; Two y(n); double p = 0; Row x(n); for (int i = 0; i < n; ++i) { const double t = i / kRate / T, c = unit(t / .13), up = t < .13 ? c * c : 0; p += k2Pi * (180 + 2600 * up) * k / kRate; x[i] = sine(p + 2.2 * sine(p * .5)) * up * .2; } y.put(0, x);

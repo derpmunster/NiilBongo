@@ -287,10 +287,10 @@ static const MadeHit kHitMades[] = {
     {41, 0, 1, -3.f, 70.f, 0.f, -1.4f, 0.05f}, // Respirator Low
     {42, 0, 1, 0.f, 70.f, 0.f, -1.4f, 0.05f}, // Respirator Mid
     {43, 0, 1, 3.f, 70.f, 0.f, -1.3f, 0.05f}, // Respirator High
-    {44, 1, 1, -5.f, 70.f, 0.f, -1.1f, 0.04f}, // Legion Giant
-    {45, 1, 1, 0.f, 70.f, 0.f, -1.4f, 0.04f}, // Legion Low
-    {46, 1, 1, 2.f, 70.f, 0.f, -1.4f, 0.04f}, // Legion Mid
-    {47, 1, 1, 4.f, 70.f, 0.f, -1.8f, 0.04f}, // Legion High
+    {44, 1, 1, -5.f, 70.f, 0.f, -1.1f, 0.02f}, // Legion Giant
+    {45, 1, 1, 0.f, 70.f, 0.f, -1.4f, 0.02f}, // Legion Low
+    {46, 1, 1, 2.f, 70.f, 0.f, -1.4f, 0.02f}, // Legion Mid
+    {47, 1, 1, 4.f, 70.f, 0.f, -1.8f, 0.02f}, // Legion High
     {48, 1, 1, -5.f, 70.f, 0.f, -1.f, 0.f}, // Choir Core Giant
     {49, 1, 1, -3.f, 70.f, 0.f, -1.2f, 0.f}, // Choir Core Low
     {50, 1, 1, 0.f, 70.f, 0.f, -1.4f, 0.f}, // Choir Core Mid
@@ -338,11 +338,27 @@ static const MadeHit kHitMades[] = {
     {92, 0, 1, 0.f, 90.f, 0.f, -0.1f, 0.1f}, // Feathers 1
     {93, 0, 1, 0.f, 90.f, 0.f, -0.1f, 0.135f}, // Feathers 2
     {94, 0, 1, 0.f, 90.f, 0.f, 0.2f, 0.01f}, // Feathers 3
-    {95, 0, 1, 0.f, 90.f, 0.f, 0.9f, 0.08f}, // Feathers 4
+    {95, 0, 1, 0.f, 90.f, 0.f, 0.9f, 0.1f}, // Feathers 4
     {96, 1, 1, 0.f, 45.f, 0.f, 1.5f, 0.065f}, // Rustic Horn Root
     {97, 1, 1, 0.f, 45.f, 0.f, 1.6f, 0.14f}, // Rustic Horn Seventh
     {98, 1, 1, 0.f, 45.f, 0.f, -0.2f, 0.115f}, // Rustic Horn Fifth
     {99, 1, 1, 0.f, 45.f, 0.f, 0.f, 0.24f}, // Rustic Horn Fourth
+    {100, 0, 1, 0.f, 70.f, 0.f, -1.f, 0.065f}, // Gaspy Moan 7
+    {101, 0, 1, 0.f, 70.f, 0.f, 0.6f, 0.135f}, // Gaspy Moan 8
+    {102, 0, 1, 0.f, 70.f, 0.f, 0.3f, 0.015f}, // Battle Cry 7
+    {103, 0, 1, 0.f, 70.f, 0.f, 0.2f, 0.015f}, // Battle Cry 8
+    {104, 0, 1, 0.f, 70.f, 0.f, 0.3f, 0.125f}, // Bellow 5
+    {105, 0, 1, 0.f, 70.f, 0.f, -0.3f, 0.03f}, // Bellow 6
+    {106, 0, 1, 0.f, 70.f, 0.f, 0.6f, 0.01f}, // Bellow 7
+    {107, 0, 1, 0.f, 70.f, 0.f, 0.4f, 0.02f}, // Bellow 8
+    {108, 0, 1, 0.f, 70.f, 0.f, 0.6f, 0.095f}, // Bellow 9
+    {109, 0, 1, 0.f, 70.f, 0.f, 0.8f, 0.055f}, // Bellow 10
+    {110, 0, 1, 0.f, 70.f, 0.f, 1.1f, 0.04f}, // Bellow 11
+    {111, 0, 1, 0.f, 70.f, 0.f, -0.4f, 0.05f}, // Bellow 12
+    {112, 0, 1, 0.f, 70.f, 0.f, -1.5f, 0.07f}, // Ha
+    {113, 0, 1, 0.f, 70.f, 0.f, 1.f, 0.07f}, // Hey
+    {114, 0, 1, 0.f, 70.f, 0.f, 0.5f, 0.07f}, // Tribe Ho
+    {115, 0, 1, 0.f, 70.f, 0.f, 1.f, 0.07f}, // Tribe Hey
 };
 static const HitLevels kHitLevels[] = {
     {0.f, {{-1.18f, 9.8f, 5.97f, 8.27f, 5.19f}, {-1.13f, 9.68f, 5.46f, 8.11f, 4.06f}, {-1.1f, 9.73f, 5.3f, 7.97f, 3.76f}, {-1.13f, 9.86f, 5.24f, 7.68f, 3.4f}}}, // Taiko Ensemble Sub
@@ -1045,5 +1061,21 @@ static const HitKind kHits[] = {
     {"Rustic Horn Seventh", {1097, 65.40639f, 0.75f, -60.f, 30.f, -60.f, 145.f, 1.5f, -60.f, 1.518f, 0.4f, -60.f, 10.f, 120.f, 50.f, -60.f, -6.176f, 0.f, 12.83f, 1.471f, 2.07f, 0.4028f, -60.f, 0.8465f, 0.5f, 7.913f, 3.f, 0.4808f, 0.f, 72.33f, 90.f, -8.933f, -1.f, 0.f, -20.f, 54.6f, 112.1f, 0.f, 32.9f, 0.f, 0.f, 95.f, 12.f}, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, kHitMades + 97, nullptr, 0},
     {"Rustic Horn Fifth", {1098, 110.f, 0.75f, -60.f, 30.f, -60.f, 145.f, 1.5f, -60.f, 1.518f, 0.4f, -60.f, 10.f, 120.f, 50.f, -60.f, -6.176f, 0.f, 12.83f, 1.471f, 1.67f, 0.4028f, -60.f, 0.8465f, 0.5f, 7.913f, 3.f, 0.4808f, 0.f, 72.33f, 90.f, -8.933f, -1.f, 0.f, -20.f, 54.6f, 112.1f, 0.f, 32.9f, 0.f, 0.f, 95.f, 12.f}, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, kHitMades + 98, nullptr, 0},
     {"Rustic Horn Fourth", {1099, 97.99886f, 0.75f, -60.f, 30.f, -60.f, 145.f, 1.5f, -60.f, 1.518f, 0.4f, -60.f, 10.f, 120.f, 50.f, -60.f, -6.176f, 0.f, 12.83f, 1.471f, 1.98f, 0.4028f, -60.f, 0.8465f, 0.5f, 7.913f, 3.f, 0.4808f, 0.f, 72.33f, 90.f, -8.933f, -1.f, 0.f, -20.f, 54.6f, 112.1f, 0.f, 32.9f, 0.f, 0.f, 95.f, 12.f}, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, kHitMades + 99, nullptr, 0},
+    {"Gaspy Moan 7", {1100, 200.f, 0.75f, -60.f, 30.f, -60.f, 145.f, 1.5f, -60.f, 1.518f, 0.4f, -60.f, 10.f, 120.f, 50.f, -60.f, -6.176f, 0.f, 12.83f, 1.471f, 0.86f, 0.4028f, -60.f, 0.8465f, 0.5f, 7.913f, 3.f, 0.4808f, 0.f, 72.33f, 90.f, -8.933f, -1.f, 0.f, -20.f, 54.6f, 112.1f, 0.f, 32.9f, 0.f, 0.f, 95.f, 12.f}, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, kHitMades + 100, nullptr, 0},
+    {"Gaspy Moan 8", {1101, 200.f, 0.75f, -60.f, 30.f, -60.f, 145.f, 1.5f, -60.f, 1.518f, 0.4f, -60.f, 10.f, 120.f, 50.f, -60.f, -6.176f, 0.f, 12.83f, 1.471f, 1.05f, 0.4028f, -60.f, 0.8465f, 0.5f, 7.913f, 3.f, 0.4808f, 0.f, 72.33f, 90.f, -8.933f, -1.f, 0.f, -20.f, 54.6f, 112.1f, 0.f, 32.9f, 0.f, 0.f, 95.f, 12.f}, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, kHitMades + 101, nullptr, 0},
+    {"Battle Cry 7", {1102, 359.f, 0.75f, -60.f, 30.f, -60.f, 145.f, 1.5f, -60.f, 1.518f, 0.4f, -60.f, 10.f, 120.f, 50.f, -60.f, -6.176f, 0.f, 12.83f, 1.471f, 1.51f, 0.4028f, -60.f, 0.8465f, 0.5f, 7.913f, 3.f, 0.4808f, 0.f, 72.33f, 90.f, -8.933f, -1.f, 0.f, -20.f, 54.6f, 112.1f, 0.f, 32.9f, 0.f, 0.f, 95.f, 12.f}, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, kHitMades + 102, nullptr, 0},
+    {"Battle Cry 8", {1103, 398.f, 0.75f, -60.f, 30.f, -60.f, 145.f, 1.5f, -60.f, 1.518f, 0.4f, -60.f, 10.f, 120.f, 50.f, -60.f, -6.176f, 0.f, 12.83f, 1.471f, 0.98f, 0.4028f, -60.f, 0.8465f, 0.5f, 7.913f, 3.f, 0.4808f, 0.f, 72.33f, 90.f, -8.933f, -1.f, 0.f, -20.f, 54.6f, 112.1f, 0.f, 32.9f, 0.f, 0.f, 95.f, 12.f}, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, kHitMades + 103, nullptr, 0},
+    {"Bellow 5", {1104, 312.f, 0.75f, -60.f, 30.f, -60.f, 145.f, 1.5f, -60.f, 1.518f, 0.4f, -60.f, 10.f, 120.f, 50.f, -60.f, -6.176f, 0.f, 12.83f, 1.471f, 1.76f, 0.4028f, -60.f, 0.8465f, 0.5f, 7.913f, 3.f, 0.4808f, 0.f, 72.33f, 90.f, -8.933f, -1.f, 0.f, -20.f, 54.6f, 112.1f, 0.f, 32.9f, 0.f, 0.f, 95.f, 12.f}, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, kHitMades + 104, nullptr, 0},
+    {"Bellow 6", {1105, 307.f, 0.75f, -60.f, 30.f, -60.f, 145.f, 1.5f, -60.f, 1.518f, 0.4f, -60.f, 10.f, 120.f, 50.f, -60.f, -6.176f, 0.f, 12.83f, 1.471f, 1.65f, 0.4028f, -60.f, 0.8465f, 0.5f, 7.913f, 3.f, 0.4808f, 0.f, 72.33f, 90.f, -8.933f, -1.f, 0.f, -20.f, 54.6f, 112.1f, 0.f, 32.9f, 0.f, 0.f, 95.f, 12.f}, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, kHitMades + 105, nullptr, 0},
+    {"Bellow 7", {1106, 358.f, 0.75f, -60.f, 30.f, -60.f, 145.f, 1.5f, -60.f, 1.518f, 0.4f, -60.f, 10.f, 120.f, 50.f, -60.f, -6.176f, 0.f, 12.83f, 1.471f, 0.89f, 0.4028f, -60.f, 0.8465f, 0.5f, 7.913f, 3.f, 0.4808f, 0.f, 72.33f, 90.f, -8.933f, -1.f, 0.f, -20.f, 54.6f, 112.1f, 0.f, 32.9f, 0.f, 0.f, 95.f, 12.f}, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, kHitMades + 106, nullptr, 0},
+    {"Bellow 8", {1107, 262.f, 0.75f, -60.f, 30.f, -60.f, 145.f, 1.5f, -60.f, 1.518f, 0.4f, -60.f, 10.f, 120.f, 50.f, -60.f, -6.176f, 0.f, 12.83f, 1.471f, 1.88f, 0.4028f, -60.f, 0.8465f, 0.5f, 7.913f, 3.f, 0.4808f, 0.f, 72.33f, 90.f, -8.933f, -1.f, 0.f, -20.f, 54.6f, 112.1f, 0.f, 32.9f, 0.f, 0.f, 95.f, 12.f}, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, kHitMades + 107, nullptr, 0},
+    {"Bellow 9", {1108, 327.f, 0.75f, -60.f, 30.f, -60.f, 145.f, 1.5f, -60.f, 1.518f, 0.4f, -60.f, 10.f, 120.f, 50.f, -60.f, -6.176f, 0.f, 12.83f, 1.471f, 1.76f, 0.4028f, -60.f, 0.8465f, 0.5f, 7.913f, 3.f, 0.4808f, 0.f, 72.33f, 90.f, -8.933f, -1.f, 0.f, -20.f, 54.6f, 112.1f, 0.f, 32.9f, 0.f, 0.f, 95.f, 12.f}, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, kHitMades + 108, nullptr, 0},
+    {"Bellow 10", {1109, 317.f, 0.75f, -60.f, 30.f, -60.f, 145.f, 1.5f, -60.f, 1.518f, 0.4f, -60.f, 10.f, 120.f, 50.f, -60.f, -6.176f, 0.f, 12.83f, 1.471f, 1.31f, 0.4028f, -60.f, 0.8465f, 0.5f, 7.913f, 3.f, 0.4808f, 0.f, 72.33f, 90.f, -8.933f, -1.f, 0.f, -20.f, 54.6f, 112.1f, 0.f, 32.9f, 0.f, 0.f, 95.f, 12.f}, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, kHitMades + 109, nullptr, 0},
+    {"Bellow 11", {1110, 314.f, 0.75f, -60.f, 30.f, -60.f, 145.f, 1.5f, -60.f, 1.518f, 0.4f, -60.f, 10.f, 120.f, 50.f, -60.f, -6.176f, 0.f, 12.83f, 1.471f, 1.74f, 0.4028f, -60.f, 0.8465f, 0.5f, 7.913f, 3.f, 0.4808f, 0.f, 72.33f, 90.f, -8.933f, -1.f, 0.f, -20.f, 54.6f, 112.1f, 0.f, 32.9f, 0.f, 0.f, 95.f, 12.f}, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, kHitMades + 110, nullptr, 0},
+    {"Bellow 12", {1111, 304.f, 0.75f, -60.f, 30.f, -60.f, 145.f, 1.5f, -60.f, 1.518f, 0.4f, -60.f, 10.f, 120.f, 50.f, -60.f, -6.176f, 0.f, 12.83f, 1.471f, 1.67f, 0.4028f, -60.f, 0.8465f, 0.5f, 7.913f, 3.f, 0.4808f, 0.f, 72.33f, 90.f, -8.933f, -1.f, 0.f, -20.f, 54.6f, 112.1f, 0.f, 32.9f, 0.f, 0.f, 95.f, 12.f}, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, kHitMades + 111, nullptr, 0},
+    {"Ha", {1112, 185.f, 0.75f, -60.f, 30.f, -60.f, 145.f, 1.5f, -60.f, 1.518f, 0.4f, -60.f, 10.f, 120.f, 50.f, -60.f, -6.176f, 0.f, 12.83f, 1.471f, 0.32f, 0.4028f, -60.f, 0.8465f, 0.5f, 7.913f, 3.f, 0.4808f, 0.f, 72.33f, 90.f, -8.933f, -1.f, 0.f, -20.f, 54.6f, 112.1f, 0.f, 32.9f, 0.f, 0.f, 95.f, 12.f}, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, kHitMades + 112, nullptr, 0},
+    {"Hey", {1113, 183.f, 0.75f, -60.f, 30.f, -60.f, 145.f, 1.5f, -60.f, 1.518f, 0.4f, -60.f, 10.f, 120.f, 50.f, -60.f, -6.176f, 0.f, 12.83f, 1.471f, 0.26f, 0.4028f, -60.f, 0.8465f, 0.5f, 7.913f, 3.f, 0.4808f, 0.f, 72.33f, 90.f, -8.933f, -1.f, 0.f, -20.f, 54.6f, 112.1f, 0.f, 32.9f, 0.f, 0.f, 95.f, 12.f}, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, kHitMades + 113, nullptr, 0},
+    {"Tribe Ho", {1114, 200.f, 0.75f, -60.f, 30.f, -60.f, 145.f, 1.5f, -60.f, 1.518f, 0.4f, -60.f, 10.f, 120.f, 50.f, -60.f, -6.176f, 0.f, 12.83f, 1.471f, 0.37f, 0.4028f, -60.f, 0.8465f, 0.5f, 7.913f, 3.f, 0.4808f, 0.f, 72.33f, 90.f, -8.933f, -1.f, 0.f, -20.f, 54.6f, 112.1f, 0.f, 32.9f, 0.f, 0.f, 95.f, 12.f}, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, kHitMades + 114, nullptr, 0},
+    {"Tribe Hey", {1115, 215.f, 0.75f, -60.f, 30.f, -60.f, 145.f, 1.5f, -60.f, 1.518f, 0.4f, -60.f, 10.f, 120.f, 50.f, -60.f, -6.176f, 0.f, 12.83f, 1.471f, 0.37f, 0.4028f, -60.f, 0.8465f, 0.5f, 7.913f, 3.f, 0.4808f, 0.f, 72.33f, 90.f, -8.933f, -1.f, 0.f, -20.f, 54.6f, 112.1f, 0.f, 32.9f, 0.f, 0.f, 95.f, 12.f}, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, kHitMades + 115, nullptr, 0},
 };
-constexpr int kHitCount = 314;
+constexpr int kHitCount = 330;

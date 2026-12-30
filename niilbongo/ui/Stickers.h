@@ -100,7 +100,7 @@ inline std::wstring upper(std::wstring t) { for (auto& c : t) { if (c >= L'a' &&
 
 // 1.1.0: a pad that plays a note says which one, in the place of the interval its name ends with ("Timpani Fifth" is TIMPANI A2): moved by Key or tuned, the note is right
 inline std::wstring withNote(const std::wstring& name, const std::wstring& note) {
-    if (note.empty()) return name; for (const wchar_t* w : {L" Root", L" Fifth", L" Octave", L" Twelfth"}) { const size_t n = std::wcslen(w); if (name.size() > n && !name.compare(name.size() - n, n, w)) return name.substr(0, name.size() - n) + L" " + note; }
+    if (note.empty()) return name; for (const wchar_t* w : {L" Root", L" Fifth", L" Octave", L" Twelfth", L" Third", L" Fourth", L" Sixth", L" Seventh"}) { const size_t n = std::wcslen(w); if (name.size() > n && !name.compare(name.size() - n, n, w)) return name.substr(0, name.size() - n) + L" " + note; }
     return name;
 }
 

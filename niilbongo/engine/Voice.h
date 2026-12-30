@@ -372,7 +372,7 @@ private:
     void setHit(const Sound& s, float vel) {
         const HitKind& kind = kHits[std::clamp((int)std::lround(s.pitch), 0, kHitCount - 1)]; const auto turned = [](float x) { return 2 * std::clamp(x, 0.f, 1.f) - 1; }; HitKnobs q;
         q.size = turned(s.chr); q.weight = turned(s.body); q.impact = turned(s.snap); q.tail = turned(s.noise); q.drive = turned(s.drive); q.tone = turned(s.tone); q.tight = turned(s.noiseRes); q.spread = turned(s.spread);
-        q.length = std::clamp(s.decay / kind.length(), .02f, 8.f); q.vary = s.vary; q.beat = tempo > 0 ? 60 / tempo : .5f; q.players = (int)std::lround(s.players); q.begunAgo = begunAgo;
+        q.length = std::clamp(s.decay / kind.length(), .02f, 8.f); q.vary = s.vary; q.beat = tempo > 0 ? 60 / tempo : .5f; q.players = (int)std::lround(s.players); q.begunAgo = begunAgo; q.stutter = (int)std::lround(s.stutter);
         const float semitones = std::clamp(12 * std::log2(s.tune / kind.body.hz), -36.f, 36.f); // three octaves either way: more than the 32 semitones a tonal hit is played over, and further off its sub leaves what its oscillators can play
         HitRecipe recipe(*strike, kind, 1 - (1 - vel) * 2 * s.velTone, semitones, rng, q); recipe.strike();
     }

@@ -215,11 +215,12 @@ template <class T, int N> struct Few {
 //   struck twice at a moment, mostly a hat.
 constexpr int kFirstCinema = 24, kChiptune = 27, kFlairKits = (int)(sizeof kPlayerJitter / sizeof *kPlayerJitter); // 1.1.0: the cinematic kits come after all others, with one plan of pads
 inline bool ofCinema(int kit) { return kit >= kFirstCinema && kit != kChiptune; } // whose grooves are a cinematic kit's. 1.4.0: Chiptune came between them and is a drum kit
+inline bool isVoice(int kit, int pad) { return (kit == 29 && (pad >= 32 || pad == 26 || pad == 27)) || (kit == 30 && pad >= 24); } // 1.6.0: a voice comes once, where it was written: a variation may leave it out or make it softer or louder, never move it or repeat it
 constexpr int kSwellLong = 42, kSwellShort = 43; // the pads of Cinematic Acoustic's cymbal swells
 // 1.1.0: a fill in a cinematic kit is an ensemble that swells: one family of drums the groove plays, two pads of it in turn, from soft to hard,
 // eighths at a low amount and sixteenths at a high one, never louder than the groove (most) allows, and the last strokes with all hands. A big one leads into a hit, a crash and a cymbal's swell.
 struct CinemaFill { int family[4], few, all, first, crash, swell; }; // the drums it may roll on, the one if the groove has none of them; whose second pad joins in at the end, and what of if that rolls already; the hit it leads to, what rings with that, and the swell into it
-constexpr CinemaFill kCinemaFills[] = {{{12, 0, 28, 20}, 12, 0, 0, 40, kSwellShort}, {{8, 40, 32, 8}, 8, 32, 32, 53, 60}, {{56, 8, 52, 0}, 56, 8, 0, 44, 42}, {} /* Chiptune's fills are a drummer's */, {{4, 8, 0, 4}, 4, 8, 0, 13, 50}, {{8, 12, 0, 8}, 8, 12, 0, 13, 20}};
+constexpr CinemaFill kCinemaFills[] = {{{12, 0, 28, 20}, 12, 0, 0, 40, kSwellShort}, {{8, 40, 32, 8}, 8, 32, 32, 53, 60}, {{56, 8, 52, 0}, 56, 8, 0, 44, 42}, {} /* Chiptune's fills are a drummer's */, {{4, 8, 0, 4}, 4, 8, 0, 13, 50}, {{8, 12, 0, 8}, 8, 12, 0, 13, 20}, {{0, 4, 0, 4}, 0, 4, 0, 12, 17}};
 template <class R, class P> inline void cinemaFill(P&& put, uint64_t used, uint64_t mask, int w0, int len, int next, float a, float most, R&& rnd, const CinemaFill& c) {
     int some[4], n = 0; for (int f : c.family) if (used >> f & 15 && (mask >> (f + 1) & 3) == 3) some[n++] = f; if (!n) { if ((mask >> (c.few + 1) & 3) != 3) return; some[n++] = c.few; }
     const int f = some[std::min(n - 1, (int)(rnd() * n))], turn = rnd() < .5f ? 3 : 4; int k = 0;
@@ -262,11 +263,11 @@ inline void applyFlair(Pattern& p, const Flair& f, uint64_t mask, bool drums, fl
             const int w0 = b * bar + (q.pos == 0 ? 0 : q.pos == 1 ? (bar - len) / 2 : bar - len), w1 = w0 + len; const float a = q.amount;
             auto in = [&](const GrooveHit& h) { return stepOf(h) >= w0 && stepOf(h) < w1; };
             if (part == FVary) { const size_t n = v.size();
-                for (size_t i = 0; i < n; ++i) { if (!in(v[i]) || (low(v[i].pad) && (drums || v[i].step % bar == 0)) || (drums && snare(v[i].pad) && (v[i].step % bar % 8 == 4 || (now && v[i].step % 4 == 0 && v[i].vel >= .6f)))) continue; /* 1.0.7 (Eetu: a side stick where the kick should be): the kick and the backbeat are the groove, a variation leaves them alone */ const float r = rnd(), k = rnd();
-                    if (r < a * .45f) { if (k < .4f) v[i].vel = 0; /* dropped */ else if (k < .8f) { const int from = stepOf(v[i]), to = from + (k < .6f ? 1 : -1); if (to >= w0 && to < w1) { const bool grid = std::fabs(v[i].at - from - (from & 1 ? swing : 0.f)) < .3f;
+                for (size_t i = 0; i < n; ++i) { if (!in(v[i]) || (low(v[i].pad) && (drums || v[i].step % bar == 0)) || (drums && snare(v[i].pad) && (v[i].step % bar % 8 == 4 || (now && v[i].step % 4 == 0 && v[i].vel >= .6f)))) continue; /* 1.0.7 (Eetu: a side stick where the kick should be): the kick and the backbeat are the groove, a variation leaves them alone */ const float r = rnd(), k = rnd(); const bool voice = isVoice(p.kit, v[i].pad);
+                    if (r < a * .45f) { if (k < .4f) v[i].vel = 0; /* dropped */ else if (k < .8f) { if (voice) continue; const int from = stepOf(v[i]), to = from + (k < .6f ? 1 : -1); if (to >= w0 && to < w1) { const bool grid = std::fabs(v[i].at - from - (from & 1 ? swing : 0.f)) < .3f;
                         if (GrooveHit* h = now ? onto(to, v[i].pad) : nullptr) { if (h != &v[i]) { h->vel = std::max(h->vel, v[i].vel); v[i].vel = 0; } continue; } if (now && !grid) continue; /* a triplet or half a roll stays where it is */
                         v[i].at += to - from + (grid ? ((to & 1) - (from & 1)) * swing + p.lilt[to & 3] - p.lilt[from & 3] : 0.f); v[i].vel = std::clamp(v[i].vel * acc(to) / std::max(.05f, acc(from)), .05f, 1.f); v[i].step = (uint8_t)to; } } else v[i].vel = v[i].vel > .7f ? .45f : 1.f; }
-                    else if (r > 1 - a * .2f && stepOf(v[i]) + 1 < w1) played(stepOf(v[i]) + 1, v[i].pad, .4f); } }
+                    else if (r > 1 - a * .2f && !voice && stepOf(v[i]) + 1 < w1) played(stepOf(v[i]) + 1, v[i].pad, .4f); } }
             else if (part == FHits) { if (!extra.empty()) for (int s = w0; s < w1; ++s) { const float r = rnd(), k = rnd(), l = rnd(); if (r < a * .35f) { bool kick = false; for (auto& h : v) kick |= drums && low(h.pad) && stepOf(h) == s; if (!kick) played(s, extra[std::min(extra.size() - 1, (size_t)(k * extra.size()))], .3f + .25f * l); } } } /* never on top of a kick */
             else if (part == FFill && drums && !brush) { // 1.0.12: a drummer's fill (drummerFill above)
                 FillNote o[96]; const int m = drummerFill(o, 96, p.kit, mask, p.bpm, swing, w0 % bar, len, a, rnd); if (m == 0) continue;

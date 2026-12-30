@@ -11,8 +11,8 @@ Bank A follows the General MIDI drum map (36 kick, 38 snare, 42 closed hat ...),
 """
 import math, os, re
 
-SOUND = "model tune decay tone snap body noise drive pitch pitchTime chr spread noiseDecay noiseMode noiseRes attack velLevel velTone vary level velLo velHi pan on players begins attackCurve decayCurve".split()
-SOUND_DEF = [0, 55, .4, .5, .3, 1, 0, 0, 24, .04, .5, .5, .15, 1, .2, 0, .7, .5, .2, 1, 0, 1, 0, 1, 0, -1, 0, 0]
+SOUND = "model tune decay tone snap body noise drive pitch pitchTime chr spread noiseDecay noiseMode noiseRes attack velLevel velTone vary level velLo velHi pan on players begins attackCurve decayCurve stutter".split()
+SOUND_DEF = [0, 55, .4, .5, .3, 1, 0, 0, 24, .04, .5, .5, .15, 1, .2, 0, .7, .5, .2, 1, 0, 1, 0, 1, 0, -1, 0, 0, 0]
 FX = "level pan tune decay filter cutoff reso grit gritAmt punch sustain eqLow eqMid eqMidHz eqHigh reverb delay output choke note mute solo width group character".split()
 FX_DEF = [0, 0, 0, 1, 0, 18000, .1, 0, 0, 0, 0, 0, 0, 1000, 0, 0, 0, 0, 0, None, 0, 0, 1, None, 0]
 MASTER = "volume revSize revDecay revTone revLevel dlyTime dlyFeed dlyTone dlyLevel dlyPing comp compPunch tape glue limit velocity".split()
@@ -800,7 +800,8 @@ drumKit("Tech DnB", dict(comp=.4, compPunch=.75, glue=.35, tape=.2, revSize=.35,
 import hits
 HIT_AT = {}
 for fam in hits.FAMILIES:
-    for i in range(len(fam[4])): HIT_AT[(fam[0], i)] = (len(HIT_AT), fam[2], i)
+    had = sum(f == fam[0] for f, _ in HIT_AT) # a family that got more hits later goes on counting
+    for i in range(len(fam[4])): HIT_AT[(fam[0], had + i)] = (len(HIT_AT), fam[2], i)
 def hitFamily(short, family, gains, role="hit", names=("Sub", "Low", "Mid", "High"), pan=(0, 0, 0, 0), **fx):
     pads = []; one = role == "tone" and names[0] == "Sub" # four notes of one hit; a tone with names of its own is four hits
     for i, name in enumerate(("Root", "Fifth", "Octave", "Twelfth") if one else names):
@@ -810,7 +811,7 @@ def hitFamily(short, family, gains, role="hit", names=("Sub", "Low", "Mid", "Hig
         pads.append((title, role, [layer], dict(fx, level=gains[i] if isinstance(gains, tuple) else gains, pan=pan[i])))
     return pads
 # Reverb size, decay, tone and every pad's send, in Room, Mix and Huge; then comp, glue and tape
-CINEMA = {name: (((.3, 1.7, .5, .3), (.5, 3.2, .47, .32), (.75, 5.5, .45, .42)), (0, 0, 0)) for name in ("Cinematic Acoustic", "Cinematic Synthetic", "Cinematic Fantasy", "Cinematic Hybrid", "Cyberpunk Voices")}
+CINEMA = {name: (((.3, 1.7, .5, .3), (.5, 3.2, .47, .32), (.75, 5.5, .45, .42)), (0, 0, 0)) for name in ("Cinematic Acoustic", "Cinematic Synthetic", "Cinematic Fantasy", "Cinematic Hybrid", "Cyberpunk Voices", "Tribal Voices")}
 KITS.append(("Cinematic Acoustic", 3, {}, sum([
     hitFamily("Taiko Ensemble", "Taiko Ensemble", (-1.5, -1.7, -1.4, -2.4)), hitFamily("Solo Giant Drum", "Solo Giant Drum", (-1, -1.5, -2.3, -2.4)),
     hitFamily("Concert Bass Drum", "Concert Bass Drum", (-1.5, -4.3, -2.4, -1.4)), hitFamily("Low Tom Ensemble", "Low Tom Ensemble", (.1, -.4, .3, .3)),
@@ -873,13 +874,33 @@ KITS.append(("Cinematic Hybrid", 3, {}, sum([
     hitFamily("Bell and Sub", "Bell and Sub", -.3, "tone"), hitFamily("Piano and Sub", "Piano and Sub", -5, "tone"), hitFamily("Glass Tone", "Glass Shatter Tone", -11.7, "tone"), hitFamily("Gong Drone", "Gong into Drone", -.8, "tone"),
     hitFamily("Swell into Hit", "Swell into Hit", (1, 1, 1, 1), names=AHEAD, choke=2), hitFamily("Hard Stop", "Hard Stop", (-.5, -3, -4.4, -3.6), choke=2, hall=.1), hitFamily("Logo Hit", "Logo Hit", -3.8, "tone"), hitFamily("Final Hit", "Final Hit", (.7, -1.6, -3.5, -2.7))], [])))
 # 30 Cyberpunk Voices (1.6.0; Eetu: "let's do a set of Cyberpunk/Robotic hits as well", "we want cyberpunk hits to accompany the voices"): four rows of machines, four more with a blade,
-# sparks and two that Cinematic Synthetic has as well, and eight robots, each in four sizes. The approved one of each is among the four.
-ROBOTS = ("Giant", "Low", "Mid", "High")
+# sparks and two that Cinematic Synthetic has as well, and eight robots, each in three sizes. The approved one of each is among them. A robot's fourth pad is its stutter version (Eetu, 2026-12-30:
+# "We may need to create the stutter versions of the pads to have those effects easily addable for users"): the approved size, which gets stuck before it comes out (under 0) or breaks up after (Sound::stutter)
+def stuttered(like, title, by): return (title + " Stutter", like[1], [dict(like[2][0], stutter=by)], dict(like[3], hall=.4))
+# Roll Call: "a machine calling, human horde replying" (Eetu, 2026-12-30). Two of the tribe's hordes stand here in place of the two highest pulse booms
+HUMANS = [hitFamily("Human Horde", "Horde", (-3.5, -4, -4.5, -3.4), names=("1", "2", "3", "2"), pan=(0,) * 4)[i] for i in (0, 3)]
+def robot(name, gains, stutter, of=2, role="tone"):
+    pads = hitFamily(name, name, gains + (0,), role, ("Giant", "Low", "Mid", "High"))[:3]; return pads + [stuttered(pads[of], name, stutter)]
 KITS.append(("Cyberpunk Voices", 3, {}, sum([
     hitFamily("Piston Slam", "Piston Slam", (.8, 1, -.1, -.7)), hitFamily("Mech Step", "Mech Step", (-2.9, -2, -2.4, -.4)), hitFamily("Mag Lock", "Mag Lock", (.6, .7, .5, .1)), hitFamily("Rail Shot", "Rail Shot", (1, 1, 1, .9)),
-    hitFamily("Blade Draw", "Blade Draw", (-6.7, -6.2, -5.8, -6.2), "tone", ("Root", "Fourth", "Octave", "Eleventh")), hitFamily("Overload", "Overload", (-4.2, -1.4, -2.5, -2)), hitFamily("Pulse Boom", "Pulse Boom", .1, "tone"), hitFamily("Glitch Burst", "Glitch Burst", (-1.3, -.6, -2.4, -5.3)),
-    hitFamily("Robot Shout", "Robot Shout", (-4.5, -5.4, -6, -7.3), "tone", ROBOTS), hitFamily("Machine Cry", "Machine Cry", (-5.8, -7, -8.4, -8.3), "tone", ROBOTS), hitFamily("Implant", "Implant", (-8.5, -7.9, -8.9, -8.5), "tone", ROBOTS), hitFamily("Android Gasp", "Android Gasp", (-7.3, -8.1, -8.2, -8.5), "tone", ROBOTS),
-    hitFamily("Respirator", "Respirator", (-6.4, -6.4, -6, -6.8), names=ROBOTS), hitFamily("Legion", "Legion", (-4.4, -5.1, -4.8, -4.8), "tone", ROBOTS), hitFamily("Choir Core", "Choir Core", (-3.8, -3.9, -5.1, -5.7), "tone", ROBOTS), hitFamily("Cyborg Moan", "Cyborg Moan", (-6, -7.3, -7.4, -7.5), "tone", ROBOTS)], [])))
+    hitFamily("Blade Draw", "Blade Draw", (-6.7, -6.2, -5.8, -6.2), "tone", ("Root", "Fourth", "Octave", "Eleventh")), hitFamily("Overload", "Overload", (-4.2, -1.4, -2.5, -2)), hitFamily("Pulse Boom", "Pulse Boom", .1, "tone")[:2], HUMANS, hitFamily("Glitch Burst", "Glitch Burst", (-1.3, -.6, -2.4, -5.3)),
+    robot("Robot Shout", (-4.5, -5.4, -6), -2), robot("Machine Cry", (-5.8, -7, -8.4), 2), robot("Implant", (-8.5, -7.9, -8.9), 1), robot("Android Gasp", (-7.3, -8.1, -8.2), -2),
+    robot("Respirator", (-6.4, -6.4, -6), -1, role="hit"), robot("Legion", (-3.8, -5.2, -4), -3, 1), robot("Choir Core", (-3.8, -3.9, -5.1), 3), robot("Cyborg Moan", (-6, -7.3, -7.4), 2)], [])))
+# 31 Tribal Voices (1.6.0; Eetu: "tribal accompaniment instruments like tribal toms, shaman drums, feather rustling, and bowed rustic horns"; 2026-12-30: "only tribal
+# voices", "no stutter effects in tribal. the most we want is huh-hei close staccato cries"). Bank A is what a groove stands on: toms, shaman drums, a giant drum, logs and sticks. Nothing synthetic (Eetu, the same day: "the Tribal kit should not have synthetic sounds at all"). B: feathers, horns, hordes and four short shouts.
+# C and D: 8 gasps, 8 moans, 8 battle cries and the 8 fierce bellows. The four bellows before those have no pad here and are in the list of hits
+def people(name, gains): return hitFamily(name, name, gains, names=[str(i + 1) for i in range(len(gains))], pan=(0,) * len(gains))
+GASPS, MOANS = people("Gasp", (-5.9, -7.9, -6, -5.9, -5.4, -6.4, -5, -5)), people("Gaspy Moan", (-6.7, -4.5, -5.6, -5.5, -6.6, -7.3, -6.2, -6.3))
+CRIES, BELLOWS = people("Battle Cry", (-6.4, -6.2, -5.9, -5.7, -6.9, -2.7, -6.7, -4.6)), people("Bellow", (0, 0, 0, 0, -6, -2.5, -7.3, -4.1, -5.4, -6.1, -6, -4.6))[4:]
+def shout(name, gain): return (name,) + hitFamily(name, name, (gain,), names=("",), pan=(0,), hall=.5)[0][1:]
+HORDES = people("Horde", (-3.5, -4, -4.5, -3.4)); BELLOWS = [("Bellow %d" % (i + 1),) + b[1:] for i, b in enumerate(BELLOWS)]
+LOGS = [(t, r, [dict(l, body=.3, drive=.2)], fx) for t, r, (l,), fx in hitFamily("Log Slam", "Log and Wood Slam", (.6, -1.8, -2.5, -.9), names=("Low", "", "", "High"))[::3]] # wood, with less of the boom and the heat that a cinematic slam has
+KITS.append(("Tribal Voices", 3, {}, sum([
+    hitFamily("Tribal Tom", "Tribal Tom", (-2.1, -1.5, -.3, -.4)), hitFamily("Shaman Drum", "Shaman Drum", (.6, -.2, 1, .3), names=("Sub", "Low", "Mid", "Rattle")), hitFamily("Giant Drum", "Solo Giant Drum", (-1, -1.5, -2.3, -2.4)),
+    LOGS, hitFamily("Sticks", "Stick and Rim Clacks", (-5.6, -5.7, -5.3, -7.3), names=("", "", "Low", "High"))[:1:-1],
+    hitFamily("Feathers", "Feathers", (-1.2, -2, 1, -6.2), names="1234"), hitFamily("Rustic Horn", "Rustic Horn", (-2.3, -.5, -4.7, -2.6), "tone", ("Root", "Seventh", "Fifth", "Fourth")), HORDES,
+    [*(shout(n, -1) for n in ("Ha", "Hey", "Tribe Ho", "Tribe Hey"))],
+    GASPS, MOANS, CRIES, BELLOWS], [])))
 
 # ---------------------------------------------------------------- writing
 ROLE_TARGET = {"riser": -24, "ride": -24, "kick": -7, "snare": -9, "clap": -10, "tom": -10, "hat": -18.5, "ohat": -18, "cym": -19, "perc": -12, "fx": -13}

@@ -167,6 +167,10 @@ public:
     }
     // 1.6.0: a sound that was made before, from s `at`, `speed` times as fast as it was made: a larger one is lower and slower. Several can play it together
     void plays(const MadeSound& m, float at, float speed, float pan, float level) { if (readers == kReaders) return; Reader& r = reader[readers++]; const double by = speed * MadeSounds::kRate / sr, in = -at * sr * by; const float a = (std::clamp(pan, -1.f, 1.f) + 1) * .785398f; r = {&m, by, in, std::max(0., in), 1.41421f * std::cos(a) * level, 1.41421f * std::sin(a) * level}; due = std::max(due, at + m.length() / (speed * MadeSounds::kRate)); }
+    // and one piece of it, cut off at both ends: what is heard from s `from` on, for `lasts` s
+    void piece(const MadeSound& m, float at, float from, float lasts, float speed, float pan, float level) {
+        if (readers == kReaders) return; Reader& r = reader[readers++]; const double by = speed * MadeSounds::kRate / sr, in = std::max(0.f, from) * MadeSounds::kRate, out = in + lasts * sr * by; const float a = (std::clamp(pan, -1.f, 1.f) + 1) * .785398f;
+        r = {&m, by, in - at * sr * by, in, 1.41421f * std::cos(a) * level, 1.41421f * std::sin(a) * level, out, std::min(.005 * sr * by, .5 * (out - in))}; due = std::max(due, at + std::min(lasts, (m.length() - (float)in) / (speed * MadeSounds::kRate))); }
     struct Finish { float cut = 70, weight = 0, weightHz = 150, bright = 0, brightHz = 3000, push = 0, pushed = 0, first = 0, firstMs = 30, firstAt = 0, ends = 0, wide = 1, out = 1; }; // Hz it ends under; dB under and over those; dB into the clip, and how much of what comes out of it; dB its first moment is louder or softer, how long that is, and when; s until it has faded (0: it ends by itself); the sides; and the gain at the end
     bool isMade() const { return readers > 0; }
     float heardBy() const { return (readers ? done.firstAt : due) + .03f; } // s from its start until it has been heard: a made hit's run-up, or the way up of one that leads to another, and a moment for the blow itself
@@ -228,10 +232,10 @@ public:
     float rate() const { return sr; }
 
 private:
-    static constexpr int kFours = 224, kPlaces = 11, kMelts = 48, kLanes = 96, kBooms = 8, kSaws = 8, kTaps = 24, kReaders = 9, kZones = 32, kEars = 24, kReach = 8192, kReeds = 16, kPending = kLanes, kQuarter = kStep / 4, kDeepLine = 3 + 2 * kQuarter + kEars / 4; static constexpr float kDeep = .058f, kCymbal = .06f; // tones under 2.8 kHz are worked out at a quarter of the rate
+    static constexpr int kFours = 224, kPlaces = 11, kMelts = 48, kLanes = 96, kBooms = 8, kSaws = 8, kTaps = 24, kReaders = 48, kZones = 32, kEars = 24, kReach = 8192, kReeds = 16, kPending = kLanes, kQuarter = kStep / 4, kDeepLine = 3 + 2 * kQuarter + kEars / 4; static constexpr float kDeep = .058f, kCymbal = .06f; // tones under 2.8 kHz are worked out at a quarter of the rate
     struct Four { float s[4], c[4], r[4], i[4], w[4], amp[4], fall[4], bend, bendK; int melt, wait, place, rest; bool deep; }; // four tones of one bank: where they are, and how far they turn (and fall) in a sample
     struct Way { float amount, ms, wide, even; };
-    struct Reader { const MadeSound* from; double by, at, in; float l, r; }; // in: where it began, if that was inside the sound
+    struct Reader { const MadeSound* from; double by, at, in; float l, r; double out = 1e18, off = 1; }; // in: where it began, if that was inside the sound; out: where it stops, and how long that takes
     struct Lane { float at, hz, hz2, sweepMs, q, attack, ms, l, r; bool top; };
     struct Noise4 { float z1[4], z2[4], env[4], envK[4], rise[4], riseK[4], hz[4], slide[4], slideK[4], k[4], l[4], r[4]; int wait[4], rest; uint32_t from; };
     struct Boom { float f0, f1, tau1, f2, tau2, curve, hold, t1, t2; bool melts; };
@@ -419,14 +423,15 @@ private:
     }
     void reads(float* l, float* r) {
         const float* v = curve();
-        for (int k = 0; k < readers; ++k) { Reader& q = reader[k]; const int n = q.from->length(); const int16_t *a = q.from->l.data(), *b = q.from->r.empty() ? a : q.from->r.data(); const float scale = 1 / 32767.f; if (q.at > n + 2 * kSide * std::max(1., q.by)) continue;
-            const bool enters = q.in > 0 && q.at < q.in + 150; // 3 ms, so that it doesn't click
-            if (q.by == 1 && q.at == std::floor(q.at) && !enters) { for (int i = 0; i < kStep; ++i) { const int j = (int)q.at + i; if (j >= 0 && j < n) { l[i] += scale * q.l * a[j]; r[i] += scale * q.r * b[j]; } } q.at += kStep; continue; } // as it was made
+        for (int k = 0; k < readers; ++k) { Reader& q = reader[k]; const int n = q.from->length(); const int16_t *a = q.from->l.data(), *b = q.from->r.empty() ? a : q.from->r.data(); const float scale = 1 / 32767.f; if (q.at > std::min(q.out, n + 2 * kSide * std::max(1., q.by))) continue;
+            if (q.in > 0 && q.at + kStep * q.by <= q.in) { q.at += kStep * q.by; continue; } // a piece that has yet to come
+            const bool enters = q.in > 0 && q.at < q.in + 150, leaves = q.at + kStep * q.by > q.out - q.off; // 3 ms, so that it doesn't click, and 5
+            if (q.by == 1 && q.at == std::floor(q.at) && !enters && !leaves) { for (int i = 0; i < kStep; ++i) { const int j = (int)q.at + i; if (j >= 0 && j < n) { l[i] += scale * q.l * a[j]; r[i] += scale * q.r * b[j]; } } q.at += kStep; continue; } // as it was made
             const float slow = q.by > 1.0001 ? .96f / (float)q.by : 1.f, reach = kSide / slow, step = slow * kFine, g = scale * slow;
             for (int i = 0; i < kStep; ++i, q.at += q.by) {
                 const int first = std::max(0, (int)std::ceil(q.at - reach)), last = std::min(n - 1, (int)std::floor(q.at + reach)); float x = 0, y = 0;
                 for (int j = first; j <= last; ++j) { const float d = std::fabs((float)(j - q.at)) * step; const int e = (int)d; const float w = v[e] + (v[e + 1] - v[e]) * (d - e); x += w * a[j]; y += w * b[j]; }
-                const float in = enters ? (float)std::min(1., (q.at - q.in) / 150) : 1.f; l[i] += in * g * q.l * x; r[i] += in * g * q.r * y; } }
+                const float in = (enters ? (float)std::clamp((q.at - q.in) / 150, 0., 1.) : 1.f) * (leaves ? (float)std::clamp((q.out - q.at) / q.off, 0., 1.) : 1.f); l[i] += in * g * q.l * x; r[i] += in * g * q.r * y; } }
     }
     float doneAt(int sample) const { // how loud the finish leaves it at that moment
         const float t = sample / sr, x = (t - done.firstAt) / (.001f * done.firstMs * (t < done.firstAt ? .4f : 1.f)), a = std::exp(-x * x); float g = done.first >= 0 ? 1 + (std::pow(10.f, done.first / 20) - 1) * a : 1 - (1 - std::pow(10.f, done.first / 20)) * a;

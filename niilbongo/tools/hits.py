@@ -350,7 +350,7 @@ voices('Machine Cry', 28, (110., 146.8324, 220., 293.6648), (-5, -3, 0, 2), (1.9
 voices('Implant', 32, (146.8324, 220., 293.6648, 440.), (-5, -2, 0, 3), (1.65, 1.4, 1.24, 1.05), loud=(-0.9, -2.1, -2.3, -2.3), lead=.12)
 voices('Android Gasp', 36, (55., 73.41619, 110., 146.8324), (-6, -3, 0, 3), (1.4, 1.17, .98, .83), loud=(-0.3, 0.2, -0.1, 0.1), lead=.11)
 voices('Respirator', 40, (62, 78, 98, 123), (-6, -3, 0, 3), (1.5, 1.27, 1.07, .9), tuned=0, loud=(-1.6, -1.4, -1.4, -1.3), lead=.05)
-voices('Legion', 44, (36.7081, 55., 73.41619, 110.), (-5, 0, 2, 4), (2.4, 1.8, 1.6, 1.43), loud=(-1.1, -1.4, -1.4, -1.8), lead=.04)
+voices('Legion', 44, (36.7081, 55., 73.41619, 110.), (-5, 0, 2, 4), (2.4, 1.8, 1.6, 1.43), loud=(-1.1, -1.4, -1.4, -1.8), lead=.02)
 voices('Choir Core', 48, (55., 73.41619, 110., 146.8324), (-5, -3, 0, 2), (2.05, 1.83, 1.54, 1.37), loud=(-1, -1.2, -1.4, -0.5))
 voices('Cyborg Moan', 52, (73.41619, 87.30706, 116.5409, 146.8324), (-5, -2, 0, 3), (1.72, 1.45, 1.29, 1.09), loud=(0.2, 0.2, 0.8, 0.6), lead=.05)
 
@@ -364,8 +364,16 @@ tribe('Bellow', 76, (285, 278, 305, 296), (1.76, 1.81, 1.66, 1.64), loud=(0.7, 1
 tribe('Horde', 80, 300, (1.65, 2.07, 1.9, 1.53), loud=(-0.1, 0.3, 0.5, -0.9), lead=(.07, .135, .095, .055))
 tribe('Tribal Tom', 84, (66, 92, 131, 185), (1.63, 1.25, .99, .77), loud=(-1.6, -1.7, -2.8, -1.8), cut=(26, 30, 40, 50), pads=SIZES)
 tribe('Shaman Drum', 88, (62, 74, 80, 106), (1.91, 1.3, 1.22, 1.39), loud=(-1.8, -1.1, -2.6, -2.3), cut=(26, 30, 40, 30), pads=('Sub', 'Low', 'Mid', 'Rattle'))
-tribe('Feathers', 92, 300, (.92, 1.28, .84, .32), loud=(-0.1, -0.1, 0.2, 0.9), cut=90, lead=(.1, .135, .01, .08))
+tribe('Feathers', 92, 300, (.92, 1.28, .84, .32), loud=(-0.1, -0.1, 0.2, 0.9), cut=90, lead=(.1, .135, .01, .1))
 tribe('Rustic Horn', 96, (73.41619, 65.40639, 110, 97.99886), (2.08, 2.07, 1.67, 1.98), loud=(1.5, 1.6, -0.2, 0), cut=45, lead=(.065, .14, .115, .24), pads=('Root', 'Seventh', 'Fifth', 'Fourth'), tuned=1)
+# the last twelve voices (Eetu, 2026-12-30): two more moans, two more cries and the fiercer bellows
+tribe('Gaspy Moan', 100, 200, (.86, 1.05), loud=(-1, .6), lead=(.065, .135), pads=('7', '8'))
+tribe('Battle Cry', 102, (359, 398), (1.51, .98), loud=(.3, .2), lead=.015, pads=('7', '8'))
+tribe('Bellow', 104, (312, 307, 358, 262, 327, 317, 314, 304), (1.76, 1.65, .89, 1.88, 1.76, 1.31, 1.74, 1.67), loud=(.3, -.3, .6, .4, .6, .8, 1.1, -.4), lead=(.125, .03, .01, .02, .095, .055, .04, .05), pads=tuple(str(i) for i in range(5, 13)))
+tribe('Ha', 112, 185, (.32,), loud=-1.5, lead=.07, pads=('',))
+tribe('Hey', 113, 183, (.26,), loud=1, lead=.07, pads=('',))
+tribe('Tribe Ho', 114, 200, (.37,), loud=.5, lead=.07, pads=('',))
+tribe('Tribe Hey', 115, 215, (.37,), loud=1, lead=.07, pads=('',)) # "we should go for a "hey!" or "ha!" or "ho!"" (Eetu, 2026-12-30)
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ENGINE = os.path.join(HERE, '..', 'engine')
 LEVELS = os.path.join(HERE, 'hit_levels.txt') # one line a pad, strength and note: name | velocity | note | top peak over out body, as dev/hitlevels.sh wrote them

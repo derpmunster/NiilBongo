@@ -30,7 +30,7 @@ inline const char* const kNoiseModeNames[kNumNoiseModes] = {"Low", "Band", "High
 // 1.0.15: how many of each list the window's knobs offer. The last ones are made and play, but they come to the window with their kits and not before.
 // A sound that has one shows it, with its own knobs. kNumModels and kNumNoiseModes offer them all
 constexpr int kModelsOffered = kNumModels, kNoisesOffered = kNumNoiseModes;
-constexpr int kCymbalsMade = 53, kHitsMade = 314; // how many cymbals (Bronze.h) and hits (FactoryHits.h) there are, for loadKit. Voice.h checks it
+constexpr int kCymbalsMade = 53, kHitsMade = 330; // how many cymbals (Bronze.h) and hits (FactoryHits.h) there are, for loadKit. Voice.h checks it
 
 // One sound: what plays when a pad is hit within a velocity range. All values in real units.
 struct Sound {
@@ -60,7 +60,8 @@ struct Sound {
     float players = 0;      // 1.1.0: 1..16, how many strike a cinematic hit together; 0 is as many as it was made with
     float begins = -1;      // 1.0.15, no knob: s, the Attack it was made with, once its Attack has been turned by hand (turnAttack). -1: it never was
     float attackCurve = 0, decayCurve = 0; // 1.1.0: -1..1, how the way up and the way down bend (Voice::bend1). 0 is as every version before played them
-    static constexpr int kCount = 28;
+    float stutter = 0;      // 1.6.0: -3..3, what a made sound does in time with the song: it gets stuck for so long before it comes out, or breaks up for so long after (kStutterBeats in Hits.h). 0 is as it was made
+    static constexpr int kCount = 29;
     float* f() { return &model; }
     const float* f() const { return &model; }
 };
@@ -73,7 +74,7 @@ inline float velocityFrom(int n) { return n <= 0 ? 0.f : (n - .49735f) / 127; }
 inline float velocityUpTo(int n) { return n >= 127 ? 1.f : (n + .4773f) / 127; }
 
 struct SoundField { const char* name; float lo, hi; bool log; int steps; const char* unit; };
-constexpr int kAttackField = 15, kPlayersField = 24, kBeginsField = 25, kAttackCurve = 26, kDecayCurve = 27; // Sound::attack, players, begins and the two curves
+constexpr int kAttackField = 15, kPlayersField = 24, kBeginsField = 25, kAttackCurve = 26, kDecayCurve = 27, kStutterField = 28; // Sound::attack, players, begins, the two curves and stutter
 inline const SoundField kSoundFields[Sound::kCount] = {
     {"Model", 0, kNumModels - 1, false, kNumModels - 1, ""}, {"Tune", 20, 8000, true, 0, "Hz"}, {"Decay", .01f, 12, true, 0, "s"}, {"Tone", 0, 1, false, 0, "%"},
     {"Snap", 0, 1, false, 0, "%"}, {"Body", 0, 1, false, 0, "%"}, {"Noise", 0, 1, false, 0, "%"}, {"Drive", 0, 1, false, 0, "%"},
@@ -81,7 +82,7 @@ inline const SoundField kSoundFields[Sound::kCount] = {
     {"Noise decay", .005f, 4, true, 0, "s"}, {"Noise type", 0, kNumNoiseModes - 1, false, kNumNoiseModes - 1, ""}, {"Noise reso", 0, 1, false, 0, "%"}, {"Attack", 0, 4, true, 0, "s"},
     {"Vel level", 0, 1, false, 0, "%"}, {"Vel tone", 0, 1, false, 0, "%"}, {"Vary", 0, 1, false, 0, "%"}, {"Level", 0, 2, false, 0, ""},
     {"Vel low", 0, 1, false, 0, ""}, {"Vel high", 0, 1, false, 0, ""}, {"Pan", -1, 1, false, 0, ""}, {"On", 0, 1, false, 1, ""}, {"Players", 0, 16, false, 16, ""}, {"Begins", -1, 4, false, 0, "s"},
-    {"Attack curve", -1, 1, false, 0, "%"}, {"Decay curve", -1, 1, false, 0, "%"}};
+    {"Attack curve", -1, 1, false, 0, "%"}, {"Decay curve", -1, 1, false, 0, "%"}, {"Stutter", -3, 3, false, 6, ""}};
 // Attack, turned by hand (the Sound page's knob, and Swell on the Quick page). Until 1.0.15 it only did something to what holds its level while it begins:
 // the analog models, a tube, the old cymbals and plain noise. Everything else rang from its first moment. What is turned now remembers how it was made and
 // fades in from there on (Voice::swellUp); what nobody turns, in a kit or in an older project, sounds as it always did.

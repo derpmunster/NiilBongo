@@ -263,13 +263,13 @@ inline void placeHits(Pattern& p, const Kit& kit, float humanize) {
 // 1.1.0: a groove writes a cymbal's swell where it peaks, and here it starts as much earlier as it takes: 2.56 and 1.30 s at any tempo, so the
 // groove is read again when the song's tempo has moved (Drums::gBpm). 1.2.0: so do the hits that lead somewhere, which take a number of beats.
 inline float kitShift(const Kit& kit, const Pad& p);
-inline float runUpOf(const Kit& kit, const Pad& p) { // 1.6.0: s that a made hit on this pad takes until its blow. The first layer that is on says it
-    int l = 0; while (l < kLayers - 1 && p.layer[l].on < .5f) ++l; const Sound& s = p.layer[l]; if (s.on < .5f || (int)std::lround(s.model) != Hit) return 0; const HitKind& kind = kHits[std::clamp((int)std::lround(s.pitch), 0, kHitCount - 1)]; if (!kind.made) return 0;
+inline float runUpOf(const Kit& kit, const Pad& p, double bpm) { // 1.6.0: s that a made hit on this pad takes until its blow, or the beats that it stutters before it. The first layer that is on says it
+    int l = 0; while (l < kLayers - 1 && p.layer[l].on < .5f) ++l; const Sound& s = p.layer[l]; if (s.on < .5f || (int)std::lround(s.model) != Hit) return 0; const HitKind& kind = kHits[std::clamp((int)std::lround(s.pitch), 0, kHitCount - 1)]; if (!kind.made) return 0; if (const float beats = stutterAhead((int)std::lround(s.stutter)); beats > 0) return beats * 60 / (float)bpm;
     return kind.made->lead / std::exp2(kind.made->speed / 12) * kind.body.hz / s.tune * std::exp2((kind.tonal() ? 0.f : .8f * (s.chr - .5f)) - (p.fx.tune + kitShift(kit, p)) / 12) * (1 - std::max(0.f, 2 * s.noiseRes - 1)); }
 inline void landSwells(Pattern& p, const Kit& kit, double bpm) {
     if (!ofCinema(p.kit)) return; bool any = false;
     for (int i = 0; i < p.count; ++i) { GrooveHit& h = p.hit[i]; if (h.pad >= kPads) continue; const Sound& s = kit.pad[h.pad].layer[0]; const int which = (int)std::lround(s.model) == Hit ? std::clamp((int)std::lround(s.pitch), 0, kHitCount - 1) : -1;
-        const float swell = which == 48 ? 2.56f * (float)bpm / 15 : which == 49 ? 1.30f * (float)bpm / 15 : which >= 0 && kHits[which].beats() > 0 ? 4 * beatsOf(s) : 0, steps = swell > 0 ? swell : runUpOf(kit, kit.pad[h.pad]) * (float)bpm / 15; if (steps == 0) continue;
+        const float swell = which == 48 ? 2.56f * (float)bpm / 15 : which == 49 ? 1.30f * (float)bpm / 15 : which >= 0 && kHits[which].beats() > 0 ? 4 * beatsOf(s) : 0, steps = swell > 0 ? swell : runUpOf(kit, kit.pad[h.pad], bpm) * (float)bpm / 15; if (steps == 0) continue;
         h.at = std::fmod(h.at - steps, (float)p.steps); if (h.at < 0) h.at += p.steps; h.at = std::min(h.at, p.steps - .01f); if (swell > 0) h.step = (uint8_t)std::min(255, (int)h.at); /* after a short run-up the window shows the blow */ any = true; }
     if (any) std::sort(p.hit, p.hit + p.count, [](const GrooveHit& a, const GrooveHit& b) { return a.at < b.at || (a.at == b.at && a.pad < b.pad); });
 }
@@ -277,7 +277,7 @@ inline void landSwells(Pattern& p, const Kit& kit, double bpm) {
 // the loop itself. As notes the first round would begin without that blow, and the last one would leave it behind in the next bar. So there the note
 // starts with the bar and says how much of the run-up is over already (begun; in FL a note's Mod X), and the blow is on time in every round.
 inline void startInside(Pattern& p, const Kit& kit, double bpm) {
-    bool any = false; for (int i = 0; i < p.count; ++i) { GrooveHit& h = p.hit[i]; const float up = h.pad < kPads ? runUpOf(kit, kit.pad[h.pad]) * (float)bpm / 15 : 0.f, late = h.at + up - p.steps; if (up <= 0 || late < -.02f) continue; h.begun = std::clamp(1 - late / up, 0.f, 1.f); h.at = 0; any = true; }
+    bool any = false; for (int i = 0; i < p.count; ++i) { GrooveHit& h = p.hit[i]; const float up = h.pad < kPads ? runUpOf(kit, kit.pad[h.pad], bpm) * (float)bpm / 15 : 0.f, late = h.at + up - p.steps; if (up <= 0 || late < -.02f) continue; h.begun = std::clamp(1 - late / up, 0.f, 1.f); h.at = 0; any = true; }
     if (any) std::sort(p.hit, p.hit + p.count, [](const GrooveHit& a, const GrooveHit& b) { return a.at < b.at || (a.at == b.at && a.pad < b.pad); });
 }
 
@@ -286,7 +286,7 @@ inline void startInside(Pattern& p, const Kit& kit, double bpm) {
 // that plays is read again as well (Drums::stale). Until then it went on as it had been read, and came back a little different.
 inline uint64_t readFrom(const Kit& kit) {
     uint64_t x = 1469598103934665603ull + kit.even; // a kit from before has Humanize's old way
-    for (int i = 0; i < kPads; ++i) { const Pad& pd = kit.pad[i]; x = (x ^ (uint64_t)(pd.empty() ? 0 : 1 + 2 * openHat(kit, i) + 4 * playedBy(pd) + 32 * (plainGroup(pd.fx) == 1 + TunePerc) + 64 * (int)pd.fx.choke + 65536 * (int)(8 * beatsOf(pd.layer[0])))) * 1099511628211ull; if (const float up = runUpOf(kit, pd); up > 0) x = (x ^ (uint64_t)(1e5f * up)) * 1099511628211ull; }
+    for (int i = 0; i < kPads; ++i) { const Pad& pd = kit.pad[i]; x = (x ^ (uint64_t)(pd.empty() ? 0 : 1 + 2 * openHat(kit, i) + 4 * playedBy(pd) + 32 * (plainGroup(pd.fx) == 1 + TunePerc) + 64 * (int)pd.fx.choke + 65536 * (int)(8 * beatsOf(pd.layer[0])))) * 1099511628211ull; if (const float up = runUpOf(kit, pd, 120); up > 0) x = (x ^ (uint64_t)(1e5f * up)) * 1099511628211ull; }
     return x;
 }
 
@@ -507,7 +507,7 @@ public:
                 const bool every = both >> 39 & 1; bool own = false; if (every && kit.lower >= 0) for (const Pad& p : kit.pad) own |= (int)p.fx.note == note && !p.empty(); // a pad on its own note comes first
                 const float melody = every && !own ? lowerKey(note) : -99.f;
                 for (int pd = melody > -99 ? kit.lower : every ? 0 : e >> 16 & 63; pd < kPads; ++pd) { if (every && melody <= -99 && (int)kit.pad[pd].fx.note != note) continue;
-                    const uint64_t before = clock; begunAgo = begun < .98f ? begun * runUpOf(kit, kit.pad[pd]) : 60.f; trigger(pd, (e & 0xFFFF) / 65535.f, 0, ((int)(e >> 22 & 255) - 128) / 127.f, melody > -99 ? melody + fine : -99.f); begunAgo = 0;
+                    const uint64_t before = clock; begunAgo = begun < .98f ? begun * runUpOf(kit, kit.pad[pd], bpm) : 60.f; trigger(pd, (e & 0xFFFF) / 65535.f, 0, ((int)(e >> 22 & 255) - 128) / 127.f, melody > -99 ? melody + fine : -99.f); begunAgo = 0;
                     if (e & 1u << 30) for (auto& v : voices) if (v.on && v.pad == pd && (ends || v.stirring() ? v.born > before : v.born > clock - kLayers)) { if (v.note != note) v.holds = 0; v.held = true; v.note = note; v.hit = number; ++v.holds; }
                     if (!every || melody > -99) break; } }
             else for (auto& v : voices) if (v.on && v.held && v.note == note && (v.stirring() || !(e & 1u << 29))) { /* the note it began with: the pad may have another by now */
@@ -522,7 +522,7 @@ public:
             double off = want - std::fmod(gpos, len); if (off > len / 2) off -= len; else if (off < -len / 2) off += len;
             if (!running || led != wasLed || (led && std::fabs(off) > .25)) { gpos = want; gnext = 0; glap = 0; past.reset(); while (gnext < groove.count && groove.hit[gnext].at < want - 1e-6) ++gnext; if (gnext == groove.count) { gnext = 0; glap = len; }
                 for (int i = 0; i < groove.count; ++i) { const GrooveHit& h = groove.hit[i]; if (h.pad >= kPads) continue; const double ago = std::fmod(want - h.at + len, len); // 1.6.0: a run-up that would have begun already: its blow comes on time all the same
-                    if (ago > 1e-6 && ago <= runUpOf(kit, kit.pad[h.pad]) * inc * sr + 1e-4) { begunAgo = (float)(ago / (inc * sr)); trigger(h.pad, h.vel, std::max(1, (int)(h.len / inc)), h.pan); begunAgo = 0; } } }
+                    if (ago > 1e-6 && ago <= runUpOf(kit, kit.pad[h.pad], bpm) * inc * sr + 1e-4) { begunAgo = (float)(ago / (inc * sr)); trigger(h.pad, h.vel, std::max(1, (int)(h.len / inc)), h.pan); begunAgo = 0; } } }
             else if (led) rate = std::max(inc * .5, inc + off / (sr * .25)); // a small error is steered away, never jumped: no hit twice, none lost
         }
         running = run; wasLed = led;

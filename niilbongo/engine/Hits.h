@@ -8,11 +8,16 @@
 namespace nb {
 
 struct HitKnobs { // how a pad turns its hit: -1..1, 0 as made. length: times its own. players: 0 as many as it was made with
-    float size = 0, weight = 0, impact = 0, tail = 0, drive = 0, tone = 0, tight = 0, spread = 0, length = 1, vary = 0, beat = .5f; /* s, 1.2.0: the song's, for what leads up to something */ int players = 0; float begunAgo = 0; /* s, 1.6.0: so much of its run-up is over already */
+    float size = 0, weight = 0, impact = 0, tail = 0, drive = 0, tone = 0, tight = 0, spread = 0, length = 1, vary = 0, beat = .5f; /* s, 1.2.0: the song's, for what leads up to something */ int players = 0; float begunAgo = 0; /* s, 1.6.0: so much of its run-up is over already */ int stutter = 0; // 1.6.0, see Sound::stutter
     static float up(float x, float most, float least) { return x > 0 ? most * x : least * x; } // dB: so many at 1, so many less at -1
     float slower() const { return std::exp2(.45f * size); } // a larger thing takes longer over everything
     float lasts() const { return slower() * std::pow(length, .8f) * std::exp2(tail < 0 ? .9f * tail : .3f * tail); } // what rings by itself: skins, plates, the sub
 };
+
+constexpr float kStutterBeats[4] = {0, .5f, 1, 2}; // how long, in the song's beats, before the sound (Sound::stutter under 0) or after it
+// Sound::stutter: how many beats a sound stutters before it comes out, and how long (s) after its blow it breaks up: on an eighth note, once a syllable has been heard
+inline float stutterAhead(int stutter) { return stutter < 0 ? kStutterBeats[std::min(3, -stutter)] : 0.f; }
+inline float stutterFrom(float beat) { return .5f * beat * std::max(1.f, std::ceil(.32f / (.5f * beat) - .02f)); }
 
 struct HitBody { // what every hit has
     int seed;                                                  // who its players are: the same ones at every strike
@@ -659,14 +664,34 @@ private:
 
     // ---- 1.3.0, Drums in the Deep to Deep Voices
     void made(MadeHit p) { // 1.6.0. A note keeps its note: what makes such a voice larger is a second one an octave below it, half as fast, as beasts are made for films. A machine without a note is larger when all of it is lower and slower
-        const MadeSound* m = MadeSounds::get(p.sound); if (!m) return; p.turn(q); p.soften(soft); const float speed = std::exp2(p.speed / 12) * hz / k.body.hz, big = k.tonal() ? std::max(0.f, q.size) : 0.f, little = k.tonal() ? std::max(0.f, -q.size) : 0.f, lasts = m->length() / (MadeSounds::kRate * speed) * (big > 0 ? 2.f : 1.f);
-        const int n = players(8); const float each = 1 / std::sqrt((float)n), up = p.lead / speed, in = std::min(up, up * std::max(0.f, q.tight) + q.begunAgo); /* s of the run-up that are left out */ for (int i = 0; i < n; ++i) { const float at_ = i ? std::max(0.f, (.012f + .05f * (float)more.random()) * std::exp2(-2 * q.tight) + wob(.004f)) : 0.f, by = i ? std::exp2((float)more.from(-.45, .45) / 12) : 1.f; s.plays(*m, at_ - in, speed * by, n == 1 ? 0.f : stand(i ? (i & 1 ? -1.f : 1.f) * (float)more.from(.3, .9) : 0.f), each * (1 - .25f * big - .55f * little)); }
-        if (big > 0) s.plays(*m, -in - up, .5f * speed, 0, .85f * std::sqrt(big)); if (little > 0) s.plays(*m, .5f * up - in, 2 * speed, 0, .7f * std::sqrt(little));
-        done.cut = std::clamp(p.cut, 20.f, 400.f); done.weight = q.up(q.weight, 5, 5); done.bright = p.dark + 5 * std::min(0.f, q.drive) + wob(1); done.push = -3 + 17 * std::max(0.f, q.drive); done.pushed = std::min(1.f, 5 * std::max(0.f, q.drive)); done.first = q.up(q.impact, 7, 16); done.firstMs = q.impact < 0 ? 70 : 32; done.firstAt = up - in; done.wide = n > 1 ? 1.f : 1 + q.spread; // several stand further apart, one gets wider
-        if (const float part = std::min(1.f, q.length) * std::exp2(1.3f * std::min(0.f, q.tail)); part < .97f) done.ends = up - in + (lasts - up + in) * part; // a shorter one keeps its run-up and its blow, and loses what comes after
+        const MadeSound* m = MadeSounds::get(p.sound); if (!m) return; p.turn(q); p.soften(soft); const float speed = std::exp2(p.speed / 12) * hz / k.body.hz, big = k.tonal() ? std::max(0.f, q.size) : 0.f, little = k.tonal() ? std::max(0.f, -q.size) : 0.f;
+        const int n = players(8); const float each = 1 / std::sqrt((float)n), up = p.lead / speed, ahead = stutterAhead(q.stutter) * q.beat, blow = ahead > 0 ? ahead : up, in = std::min(blow, (ahead > 0 ? 0.f : up * std::max(0.f, q.tight)) + q.begunAgo), stuck = q.stutter > 0 ? stutterFrom(q.beat) : 0.f; /* in: s of the run-up that are left out; stuck: s after its blow, and there it breaks up */
+        const float whole = m->length() / (MadeSounds::kRate * speed) * (big > 0 ? 2.f : 1.f), lasts = ahead > 0 ? ahead - up + whole : stuck > 0 ? up + stuck + kStutterBeats[q.stutter] * q.beat : whole;
+        const auto voice = [&](float late, float by, float pan, float level) { // one of them, whole, or as much of it as the stutter leaves
+            const float wait = late + blow - in - p.lead / (speed * by); if (!q.stutter) { s.plays(*m, by == .5f ? -in - up : by == 2.f ? .5f * up - in : late - in, speed * by, pan, level); return; }
+            const float from = std::max(ahead > 0 ? std::max(0.f, p.lead - .015f) : 0.f, -wait * speed * by); s.piece(*m, wait + from / (speed * by), from, stuck > 0 ? late + blow - in + stuck - (wait + from / (speed * by)) : 1e3f, speed * by, pan, level); };
+        for (int i = 0; i < n; ++i) { const float late = i ? std::max(0.f, (.012f + .05f * (float)more.random()) * std::exp2(-2 * q.tight) + wob(.004f)) : 0.f, by = i ? std::exp2((float)more.from(-.45, .45) / 12) : 1.f; voice(late, by, n == 1 ? 0.f : stand(i ? (i & 1 ? -1.f : 1.f) * (float)more.from(.3, .9) : 0.f), each * (1 - .25f * big - .55f * little)); }
+        if (big > 0) voice(0, .5f, 0, .85f * std::sqrt(big)); if (little > 0) voice(0, 2, 0, .7f * std::sqrt(little)); if (q.stutter) stutter(*m, p.lead, speed, ahead, blow - in + stuck, in);
+        done.cut = std::clamp(p.cut, 20.f, 400.f); done.weight = q.up(q.weight, 5, 5); done.bright = p.dark + 5 * std::min(0.f, q.drive) + wob(1); done.push = -3 + 17 * std::max(0.f, q.drive); done.pushed = std::min(1.f, 5 * std::max(0.f, q.drive)); done.first = q.up(q.impact, 7, 16); done.firstMs = q.impact < 0 ? 70 : 32; done.firstAt = blow - in; done.wide = n > 1 ? 1.f : 1 + q.spread; // several stand further apart, one gets wider
+        if (const float part = std::min(1.f, q.length) * std::exp2(1.3f * std::min(0.f, q.tail)); part < .97f) done.ends = blow - in + (lasts - blow + in) * part; // a shorter one keeps its run-up and its blow, and loses what comes after
         if (const float more_ = std::max(0.f, q.tail) + .5f * std::log2(std::max(1.f, q.length)); more_ > .02f) { ends = true; h.wall = -60; s.tailOf(-17 + 19 * std::min(1.4f, more_), -.5f, .5f, 6, 1.7f * std::exp2(.9f * std::min(1.4f, more_)), .45f, .45f); } // the room it rings on in: none as it was made
         HitSound::Finish turned = done; turned.bright = 7 * q.tone + 5 * std::min(0.f, q.drive); const float first = 10 * std::log10(1 + std::min(.9f, m->first) * (std::pow(10.f, .1f * done.first) - 1));
         peakBy = p.loud - .85f * (MadeHit::louder(*m, turned, k.made->cut, MadeHit::dull(-.9f * q.tone)) + first) - 7 * std::max(0.f, q.drive); // a knob changes the sound and leaves the loudness, a soft stroke is soft
+    }
+    // (Eetu: "cacophonic chopping and stutter effects before or after appearing", with "subtlety and nuance".) Before: the sound's first moment gets stuck, twice for a quarter of the time, twice for an eighth
+    // and so on, each a little louder, until all of it comes out on the beat. After: it stops where it is, says its last bit a few times over and falls apart, softer and softer. Between those, a few bits of other places and other
+    // notes, an octave or a fifth away, stand at the sides. ahead: s it takes before; broken: when it breaks up; ago: so much of it is over already
+    void stutter(const MadeSound& m, float lead, float speed, float ahead, float broken, float ago) {
+        const float beat = q.beat, least = .026f, wide = m.length() / MadeSounds::kRate - lead;
+        const auto bit = [&](float at_, float from, float len, float by, float pan, float level) { if (at_ < 0) { from -= at_ * speed * by; len += at_; at_ = 0; } if (len > .006f) s.piece(m, at_, from, len, speed * by, stand(pan), db(level)); };
+        const auto other = [&](float at_, float len, float pan, float level) { static constexpr float kBy[4] = {.5f, .749154f, 1.498307f, 2}; const float by = kBy[std::min(3, (int)(4 * more.random()))]; bit(at_, lead + wide * ((float)more.from(.12, .62) + wob(.06f)), std::min(len, .16f), by, pan, level); if (more.random() < .5) bit(at_, lead + wide * ((float)more.from(.12, .62) + wob(.06f)), std::min(.8f * len, .14f), kBy[std::min(3, (int)(4 * more.random()))], -pan, level - 5); }; // another place, another note, and now and then two of them at once
+        if (ahead > 0) { const float syllable = std::max(0.f, lead - .015f), lift = std::clamp(20 * std::log10(std::max(1e-3f, m.top) / std::max(1e-3f, m.level((int)(syllable * MadeSounds::kRate), 4800))), 0.f, 14.f); /* some voices begin softly: every one's pieces come up to the same height under it */ float t = -ago, slot = .25f * ahead, side = -1; const float all = ahead; int i = 0; const auto one = [&](float len, float gate) { const float y = std::clamp((t + ago) / all, 0.f, 1.f); bit(t, syllable, std::min(gate * len, .24f), 1, side * .32f * (1 - y), lift - 13 + 10 * y + wob(1)); if (len > 3 * least && (i % 3) != 2) other(t + .5f * len, .42f * len, -side * (float)more.from(.55, .95), -19 + 9 * y + wob(1.5f)); t += len; side = -side; ++i; };
+            while (slot > .0626f * beat * 1.01f) { one(slot, .72f); one(slot, .72f); slot *= .5f; } const float last = ahead - (t + ago); const int many = std::max(1, (int)std::floor(last / std::max(.0625f * beat, least) + .02f)); for (int j = 0; j < many; ++j) one(last / many, .74f); return; }
+        const float all = kStutterBeats[q.stutter] * beat; float u = .125f * beat; while (u < .045f) u *= 2; const float last = lead + (stutterFrom(beat) - u) * speed; float t = 0, from = last, side = 1; int i = 0;
+        while (t < all - .3f * u) { const float y = t / all, len = std::min(i > 3 && more.random() < .35 ? 2 * u : u, all - t), level = -10 * y + wob(1), pan = side * (.12f + .7f * y); const double what = more.random();
+            if (i < 2 || what < .45) { if (i > 2 && what < .16 && .5f * len > least) { bit(broken + t, from, .35f * len, 1, pan, level); bit(broken + t + .5f * len, from, .35f * len, 1, -pan, level - 2); } else bit(broken + t, from, .66f * len, 1, pan, level); }
+            else if (what < .85) { if (what < .6) from = lead + wide * (float)more.from(0, .6); other(broken + t, .7f * len, pan, level - 1); } // else a hole
+            t += len; side = -side; ++i; }
     }
     void myth(MythHit p) {
         p.turn(q); p.soften(soft); const float root = k.body.hz, x = p.tuned ? std::log2(hz / root) : 0.f; auto grown = [x](float a) { return std::exp2(a * x); }; const float low = p.tuned ? 58 * grown(.25f) * std::exp2(-.3f * q.size) : hz;

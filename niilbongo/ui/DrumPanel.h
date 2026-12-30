@@ -46,5 +46,10 @@ public:
     virtual void redraw() = 0;
 };
 
+// 1.6.0: what the window says and writes, for the tests to look at too
+namespace nb { struct SoundFile; }
+const wchar_t* fxWords(const nb::Kit& kit, int line);                // what the chosen FX state does, in two lines
+std::vector<nb::SoundFile> padFiles(const nb::Kit& kit, double bpm); // every pad of the kit as a 24-bit WAV file
+
 void panelModuleInit(void* instance); // Windows: the module's HINSTANCE. Nothing to do on a Mac
 void panelModuleExit(void* instance);

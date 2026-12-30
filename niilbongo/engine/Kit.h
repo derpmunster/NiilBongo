@@ -65,6 +65,12 @@ struct Sound {
     const float* f() const { return &model; }
 };
 static_assert(sizeof(Sound) == Sound::kCount * sizeof(float), "Sound is a list of floats");
+// Which strokes a layer plays. Its range is typed and shown as MIDI counts the playing strength, 0 to 127, but a stroke can lie between two of those numbers:
+// FL Studio counts 128 steps, and a groove's strokes lie anywhere. So since 1.6.0 an end that is set lies about half way to the next number, and layers for
+// 0 to 63 and 64 to 127 meet; a stroke between the two was silent. Not quite half way, for that is where FL Studio's 64 of 128 lies
+inline bool inRange(const Sound& s, float vel) { return !(vel < s.velLo - 1e-4f || vel > s.velHi + 1e-4f); }
+inline float velocityFrom(int n) { return n <= 0 ? 0.f : (n - .49735f) / 127; }
+inline float velocityUpTo(int n) { return n >= 127 ? 1.f : (n + .4773f) / 127; }
 
 struct SoundField { const char* name; float lo, hi; bool log; int steps; const char* unit; };
 constexpr int kAttackField = 15, kPlayersField = 24, kBeginsField = 25, kAttackCurve = 26, kDecayCurve = 27; // Sound::attack, players, begins and the two curves

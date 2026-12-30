@@ -27,7 +27,7 @@ int main(int argc, char** argv) {
     auto work = [&]() { for (size_t j; (j = next++) < jobs.size();) {
         const int num = jobs[j].first, st = jobs[j].second, gi = grooveIndex(num); if (gi < 0) continue; const FactoryGroove& fg = kFactoryGrooves[gi];
         auto d = std::make_unique<Drums>(); d->setSampleRate(48000);
-        { std::lock_guard<std::mutex> g(d->edit); Kit kit = factoryKit(fg.kit); kit.applyFx(st, false); d->kit = kit; d->setGroove(num); }
+        { std::lock_guard<std::mutex> g(d->edit); Kit kit = factoryKit(fg.kit); kit.applyFx(st, false); d->kit = kit; d->setGroove(num); } d->makeReady();
         d->setTempo(fg.bpm); d->grooveOn = true; const int bars = std::clamp(fg.steps / 16, 4, 8); const size_t total = (size_t)std::lround(sr * 60.0 / fg.bpm * 4 * bars);
         std::vector<double> L, R; L.reserve(total); R.reserve(total); float l[480], r[480]; float* o[2] = {l, r};
         for (size_t at = 0; at < total; at += 480) { d->render(o, 1, 480); for (int i = 0; i < 480 && at + i < total; ++i) { L.push_back(l[i]); R.push_back(r[i]); } }

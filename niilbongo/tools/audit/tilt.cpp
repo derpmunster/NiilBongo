@@ -12,7 +12,7 @@
 #include "niilbongo/tools/audit/measure.h"
 using namespace nb;
 static void go(const Kit& kit, int num, double bpm, std::vector<double>& L, std::vector<double>& R) {
-    auto d = std::make_unique<Drums>(); d->setSampleRate(48000); { std::lock_guard<std::mutex> g(d->edit); d->kit = kit; d->setGroove(num); }
+    auto d = std::make_unique<Drums>(); d->setSampleRate(48000); { std::lock_guard<std::mutex> g(d->edit); d->kit = kit; d->setGroove(num); } d->makeReady();
     d->setTempo(bpm); d->grooveOn = true; const size_t total = (size_t)(48000 * 60.0 / bpm * 16) / 480 * 480; float l[480], r[480]; float* o[2] = {l, r};
     for (size_t at = 0; at < total; at += 480) { d->render(o, 1, 480); for (int i = 0; i < 480; ++i) L.push_back(l[i]), R.push_back(r[i]); }
 }

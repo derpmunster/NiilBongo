@@ -11,7 +11,7 @@
 using namespace nb;
 static void render(int num, double bpm, size_t total, std::vector<double>& L, std::vector<double>& R) {
     const FactoryGroove& fg = kFactoryGrooves[grooveIndex(num)]; auto d = std::make_unique<Drums>(); d->setSampleRate(48000);
-    { std::lock_guard<std::mutex> g(d->edit); Kit kit = factoryKit(fg.kit); kit.applyFx(0, false); d->kit = kit; d->setGroove(num); }
+    { std::lock_guard<std::mutex> g(d->edit); Kit kit = factoryKit(fg.kit); kit.applyFx(0, false); d->kit = kit; d->setGroove(num); } d->makeReady();
     d->setTempo(bpm); d->grooveOn = true; float l[480], r[480]; float* o[2] = {l, r};
     for (size_t at = 0; at < total; at += 480) { d->render(o, 1, 480); for (int i = 0; i < 480 && at + i < total; ++i) { L.push_back(l[i]); R.push_back(r[i]); } } }
 int main(int argc, char** argv) {

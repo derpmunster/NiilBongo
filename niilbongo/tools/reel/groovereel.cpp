@@ -31,7 +31,7 @@ static void (*gWatch)(Drums& d, Drums* second, int at) = nullptr; // tools/reel/
 
 static const FactoryGroove& written(int num) { const int at = grooveIndex(num); if (at < 0) { fprintf(stderr, "no groove %d\n", num); exit(1); } return kFactoryGrooves[at]; }
 static std::unique_ptr<Drums> make(int kit, int state, double bpm) {
-    auto d = std::make_unique<Drums>(); d->setSampleRate(48000); d->kit = factoryKit(kit); d->kit.applyFx(state, false); d->setTempo(bpm); return d;
+    auto d = std::make_unique<Drums>(); d->setSampleRate(48000); d->kit = factoryKit(kit); d->kit.applyFx(state, false); d->makeReady(); /* 1.6.0: the voices kits' sounds */ d->setTempo(bpm); return d;
 }
 static void setGroove(Drums& d, const Part& q, int fillEvery, uint32_t seed) { // fillEvery: bars, 0 no fill
     std::lock_guard<std::mutex> g(d.edit);

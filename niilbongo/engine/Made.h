@@ -40,7 +40,7 @@ public:
     static const MadeSound* get(int i) { return i < 0 || i >= kMost ? nullptr : bank().made[i].load(std::memory_order_acquire); } // null until it is made
     // the sounds by their numbers, for good: 0 to 23 the machine hits, 24 to 55 the robots, four sizes of each, and 56 to 99 the tribe
     static constexpr int kMachines = 0, kRobots = 24, kTribe = 56, kSounds = kTribe + making::Tribe::kSounds;
-    static void make(std::vector<int> which) { // those that are still missing, by up to four threads. Several instances may ask at once: each sound is made by one of them, and all wait for it
+    static void make(std::vector<int> which) { // those that are still missing, by up to eight threads. Several instances may ask at once: each sound is made by one of them, and all wait for it
         Bank& b = bank(); std::lock_guard<std::mutex> g(b.making); which.erase(std::remove_if(which.begin(), which.end(), [](int i) { return i < 0 || i >= kSounds || get(i); }), which.end()); if (which.empty()) return;
         std::unique_ptr<making::Robots> robots; std::unique_ptr<making::Tribe> tribe; std::vector<int> voices; const auto needs = [&](int k) { if (std::find(voices.begin(), voices.end(), k) == voices.end()) voices.push_back(k); }; constexpr int others = making::Robots::kPeople; // the tribe's people are counted after the robots'
         for (int i : which) if (i >= kTribe) { if (!tribe) tribe = std::make_unique<making::Tribe>(); making::Tribe::peopleOf(i - kTribe, [&](int k) { needs(others + k); }); } else if (i >= kRobots) { if (!robots) robots = std::make_unique<making::Robots>(); const auto p = making::Robots::peopleOf((i - kRobots) / 4); for (int k = p.first; k < p.first + p.second; ++k) needs(k); }

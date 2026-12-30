@@ -263,14 +263,14 @@ inline void placeHits(Pattern& p, const Kit& kit, float humanize) {
 // 1.1.0: a groove writes a cymbal's swell where it peaks, and here it starts as much earlier as it takes: 2.56 and 1.30 s at any tempo, so the
 // groove is read again when the song's tempo has moved (Drums::gBpm). 1.2.0: so do the hits that lead somewhere, which take a number of beats.
 inline float kitShift(const Kit& kit, const Pad& p);
-inline float runUpOf(const Kit& kit, const Pad& p) { // 1.6.0: s that a made hit on this pad takes until its blow
-    const Sound& s = p.layer[0]; if ((int)std::lround(s.model) != Hit) return 0; const HitKind& kind = kHits[std::clamp((int)std::lround(s.pitch), 0, kHitCount - 1)]; if (!kind.made) return 0;
+inline float runUpOf(const Kit& kit, const Pad& p) { // 1.6.0: s that a made hit on this pad takes until its blow. The first layer that is on says it
+    int l = 0; while (l < kLayers - 1 && p.layer[l].on < .5f) ++l; const Sound& s = p.layer[l]; if (s.on < .5f || (int)std::lround(s.model) != Hit) return 0; const HitKind& kind = kHits[std::clamp((int)std::lround(s.pitch), 0, kHitCount - 1)]; if (!kind.made) return 0;
     return kind.made->lead / std::exp2(kind.made->speed / 12) * kind.body.hz / s.tune * std::exp2((kind.tonal() ? 0.f : .8f * (s.chr - .5f)) - (p.fx.tune + kitShift(kit, p)) / 12) * (1 - std::max(0.f, 2 * s.noiseRes - 1)); }
 inline void landSwells(Pattern& p, const Kit& kit, double bpm) {
     if (!ofCinema(p.kit)) return; bool any = false;
-    for (int i = 0; i < p.count; ++i) { GrooveHit& h = p.hit[i]; if (h.pad >= kPads) continue; const Sound& s = kit.pad[h.pad].layer[0]; const int which = (int)std::lround(s.model) == Hit ? std::clamp((int)std::lround(s.pitch), 0, kHitCount - 1) : -1; if (which < 0) continue;
-        const float steps = which == 48 ? 2.56f * (float)bpm / 15 : which == 49 ? 1.30f * (float)bpm / 15 : kHits[which].beats() > 0 ? 4 * beatsOf(s) : runUpOf(kit, kit.pad[h.pad]) * (float)bpm / 15; if (steps == 0) continue;
-        h.at = std::fmod(h.at - steps, (float)p.steps); if (h.at < 0) h.at += p.steps; h.at = std::min(h.at, p.steps - .01f); if (!kHits[which].made) h.step = (uint8_t)std::min(255, (int)h.at); /* a short run-up: the window shows the blow */ any = true; }
+    for (int i = 0; i < p.count; ++i) { GrooveHit& h = p.hit[i]; if (h.pad >= kPads) continue; const Sound& s = kit.pad[h.pad].layer[0]; const int which = (int)std::lround(s.model) == Hit ? std::clamp((int)std::lround(s.pitch), 0, kHitCount - 1) : -1;
+        const float swell = which == 48 ? 2.56f * (float)bpm / 15 : which == 49 ? 1.30f * (float)bpm / 15 : which >= 0 && kHits[which].beats() > 0 ? 4 * beatsOf(s) : 0, steps = swell > 0 ? swell : runUpOf(kit, kit.pad[h.pad]) * (float)bpm / 15; if (steps == 0) continue;
+        h.at = std::fmod(h.at - steps, (float)p.steps); if (h.at < 0) h.at += p.steps; h.at = std::min(h.at, p.steps - .01f); if (swell > 0) h.step = (uint8_t)std::min(255, (int)h.at); /* after a short run-up the window shows the blow */ any = true; }
     if (any) std::sort(p.hit, p.hit + p.count, [](const GrooveHit& a, const GrooveHit& b) { return a.at < b.at || (a.at == b.at && a.pad < b.pad); });
 }
 // 1.6.0: a groove that leaves for FL's piano roll. The run-up to a blow on the loop's first beat lies at the loop's end, which is right as long as NiilBongo plays
@@ -437,7 +437,7 @@ public:
         if (parting) { parting = false; for (auto& v : voices) if (v.on) v.leave(.05f); } // the kit before leaves, see bringIn, and sooner still where this hit is
         if (way[padIndex].old) { way[padIndex].old = false; for (auto& v : voices) if (v.on && v.pad == padIndex) v.damp(.005f); }
         for (int l = 0; l < kLayers; ++l) {
-            const Sound& s = pd.layer[l]; if (s.on < .5f || vel < s.velLo - 1e-4f || vel > s.velHi + 1e-4f) continue;
+            const Sound& s = pd.layer[l]; if (s.on < .5f || !inRange(s, vel)) continue;
             if (brushes) {} // every tap rings on under the next
             else if (hand) { for (auto& v : voices) if (v.on && v.pad == padIndex && v.layer == l) v.damp(std::min(damp, .08f)); }
             else if (choke) for (auto& v : voices) if (v.on && v.pad == padIndex && v.layer == l) v.choke(); // a choked pad also cuts itself, like a hi-hat

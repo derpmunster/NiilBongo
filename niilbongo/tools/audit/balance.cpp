@@ -15,7 +15,7 @@ int main(int argc, char** argv) {
         auto d = std::make_unique<Drums>(); d->setSampleRate(48000);
         { std::lock_guard<std::mutex> g(d->edit); d->kit = base; Pad& p = d->kit.pad[i]; p.fx.pan = p.fx.reverb = p.fx.delay = 0; for (auto& l : p.layer) l.vary = 0; // the hit as set, without its round-robin difference
           float* m = d->kit.master; m[MComp] = m[MGlue] = m[MTape] = m[MLimit] = 0; }
-        d->flush(); d->trigger(i, v / 10.f); const int n = 96000; std::vector<float> L(n), R(n);
+        d->makeReady(); d->flush(); d->trigger(i, v / 10.f); const int n = 96000; std::vector<float> L(n), R(n);
         for (int at = 0; at < n; at += 480) { float* o[2] = {L.data() + at, R.data() + at}; d->render(o, 1, 480); }
         std::vector<double> x(n); for (int s = 0; s < n; ++s) x[s] = (L[s] + R[s]) / 2;
         const double mid = energy(filt(x, 300, 2500, 48000)), high = energy(filt(x, 2500, 0, 48000)); kweight(x);

@@ -143,7 +143,7 @@ public:
     static float noiseToTakeOver(const Pad& pd, float velocity, float sr, float moved = 1) { // moved: 1.0.15, how far the pad's tuning moves its noise, as a ratio
         float air = 0; int notes = 0;
         for (const Sound& s : pd.layer) {
-            if (s.on < .5f || velocity < s.velLo - 1e-4f || velocity > s.velHi + 1e-4f) continue;
+            if (s.on < .5f || !inRange(s, velocity)) continue;
             const int kind = (int)std::lround(s.noiseMode); notes += s.body > 0;
             if (s.noise > 0 && kind <= NoiseClap && (s.body <= 0 || (int)std::lround(s.model) <= Pair)) air += s.level * s.level * s.noise * s.noise * noisePower(kind, 200 * std::exp2(s.tone * 6.3f) * moved, s.noiseRes, sr) * heardFor(s.noiseDecay);
         }

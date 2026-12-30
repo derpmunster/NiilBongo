@@ -57,9 +57,12 @@ def snare909(tune=190, **k):
     return [S(tune=tune, decay=.16, pitch=10, pitchTime=.02, snap=.35, noise=.75, noiseMode=HIGH, tone=.72, noiseDecay=.2, noiseRes=.1, body=.65, chr=.2).o(k)]
 def snare808(tune=175, **k): return [S(tune=tune, decay=.12, pitch=8, pitchTime=.015, snap=.25, noise=.6, noiseMode=HIGH, tone=.7, noiseDecay=.14, body=.8, chr=.1).o(k)]
 def snareTight(tune=210, **k): return [S(tune=tune, decay=.11, pitch=14, pitchTime=.012, snap=.7, noise=.85, noiseMode=BAND, tone=.78, noiseDecay=.13, noiseRes=.15, body=.6, chr=.25, drive=.2).o(k)]
+# 1.6.0: two layers that share the playing strength meet at one point. The engine lets a layer play .0001 beyond its ends (inRange in Kit.h), so
+# the upper one starts this much over the end of the lower one: no stroke falls between them, and none plays both.
+MEET = .0002
 def snareAcoustic(tune=185, ring=.22, wires=.24, **k): # the head leads and rings in several modes; the wires sit some 6 dB under it and are not bright
     soft = S("membrane", tune=tune, decay=ring * 1.35, pitch=2, pitchTime=.02, chr=.75, spread=.35, snap=.35, tone=.52, noise=.4, noiseMode=BAND, noiseDecay=wires * 1.1, noiseRes=.1, velLo=0, velHi=.55, velLevel=.5, vary=.5) # 1.0.13: every stroke a little different (was .2)
-    hard = S("membrane", tune=tune, decay=ring * 1.45, pitch=3, pitchTime=.015, chr=.82, spread=.42, snap=.7, tone=.58, noise=.4, noiseMode=BAND, noiseDecay=wires * 1.25, noiseRes=.12, velLo=.55, velHi=1, velLevel=.35, vary=.5)
+    hard = S("membrane", tune=tune, decay=ring * 1.45, pitch=3, pitchTime=.015, chr=.82, spread=.42, snap=.7, tone=.58, noise=.4, noiseMode=BAND, noiseDecay=wires * 1.25, noiseRes=.12, velLo=.55 + MEET, velHi=1, velLevel=.35, vary=.5)
     for l in (soft, hard): l.update(k)
     return [soft, hard]
 def clap(tone=.58, decay=.28, **k): return [S(body=0, snap=0, noise=1, noiseMode=CLAP, tone=tone, noiseDecay=decay, noiseRes=.32).o(k)]
@@ -122,11 +125,12 @@ def tambourine(decay=.22, tone=.95, **k):
     return [S("cymbal", tune=5200, decay=decay * 3.4, pitch=0, tone=1 - (.95 - tone), chr=.7, spread=.9, snap=.2, noise=.3, noiseMode=HIGH, noiseDecay=.05, attack=.002, vary=.5).o(k)]
 # 1.0.11 (Eetu's brief: a tambourine hit and a continuous shake are different sounds): up to velocity 88 it is shaken, the jingles
 # swelling over some 45 ms as they and the beads of its frame rattle; from 89 up it is hit, all its jingles at once.
-SHAKE_TOP = .695
+# 1.6.0: they meet (see MEET). Until then .6951 to .6999 was empty: FL Studio's velocity 89 of 128 and 25 strokes of the grooves were silent.
+SHAKE_TOP = .6975
 def tamb(decay=.22, tone=.95, **k):
     return [S("cymbal", tune=5200, decay=decay * 2.2, pitch=0, tone=1 - (.95 - tone) - .05, chr=.7, spread=.9, snap=0, attack=.012, level=.63, vary=.6, velHi=SHAKE_TOP).o(k),
             S(body=0, snap=0, noise=1, noiseMode=BEADS, tone=.86 - (.95 - tone) * .5, noiseRes=.25, noiseDecay=decay * .45, attack=.018, level=.69, velTone=.4, vary=.6, velHi=SHAKE_TOP)] + \
-           [dict(l, velLo=SHAKE_TOP + .005) for l in tambourine(decay, tone, **k)]
+           [dict(l, velLo=SHAKE_TOP + MEET) for l in tambourine(decay, tone, **k)]
 # 1.0.13 (Eetu, Synthwave Main: the hat sound "dragging"): the shake swelled over 35-45 ms, so on a steady eighth it sounded late. Now
 # 12-18 ms, in the programmed kits as quick as a machine's sample; 4 dB down, as a quicker swell is that much louder to the ear.
 def tambMachine(decay=.22, tone=.95, **k):

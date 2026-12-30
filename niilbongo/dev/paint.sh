@@ -14,8 +14,9 @@ one() { # <side> <which of four> <arguments>
     if [ "$s" = win ]; then env -i PATH=/usr/bin:/bin HOME="$HOME" LANG=C.UTF-8 LC_ALL=C.UTF-8 DISPLAY="$DISPLAY" WINEDEBUG=-all PAINT_AT="${places[$n]}" timeout -s KILL 900 wine ../win.exe "$@" 2> errors.txt | tr -d '\r' > out.txt
     else HOME=$PWD timeout -s KILL 900 ../mac.exe "$@" -GSFontAntiAlias NO > out.txt 2> errors.txt; fi
 }
-[[ $sides != *mac* ]] || pgrep -x gpbs >/dev/null || { gpbs >/dev/null 2>&1; sleep 1; } # GNUstep's helper for the clipboard: four programs that start it at once get in each other's way
+mine=; [[ $sides != *mac* ]] || pgrep -x gpbs >/dev/null || { gpbs >/dev/null 2>&1; sleep 1; mine=$(pgrep -x gpbs); } # GNUstep's helper for the clipboard: four programs that start it at once get in each other's way
 bad=0; for s in $sides; do
     for n in 0 1 2 3; do if [ "$1" = every ]; then one $s $n pages $n 4 "${2:-100}" & else seeds=${3:-8}; from=$((seeds * n / 4)) to=$((seeds * (n + 1) / 4)); [ $to -gt $from ] && one $s $n $((${2:-1} + from)) $((to - from)) "${1:-600}" & fi; done; wait
     for n in 0 1 2 3; do o="$out/$s$n/out.txt"; [ -f "$o" ] || continue; grep "^FAIL" "$o" | cut -c1-700; last=$(tail -n 1 "$o"); echo "$s: ${last:-nothing}"; [[ "$last" =~ :\ [1-9][0-9]*\ looks,\ 0\ failed ]] || bad=1; done
-done; [ $bad = 0 ] && echo "all the same" || echo "NOT THE SAME, see $out"; exit $bad
+done; [ -z "$mine" ] || kill $mine # left running it would keep the display's clipboard to itself, and WinPanelTest's clipboard with it
+[ $bad = 0 ] && echo "all the same" || echo "NOT THE SAME, see $out"; exit $bad

@@ -62,7 +62,10 @@ public:
     void typeStart(const std::wstring& text, int x, int y, int w, int h) override {
         typeEnd(); box = CreateWindowExW(0, L"EDIT", text.c_str(), WS_CHILD | WS_VISIBLE | (fieldBrush ? 0 : WS_BORDER) | ES_CENTER | ES_AUTOHSCROLL, x, y, w, h, hwnd, nullptr, gInst, nullptr);
         SetPropW(box, L"old", (HANDLE)SetWindowLongPtrW(box, GWLP_WNDPROC, (LONG_PTR)boxProc));
-        font = CreateFontW(-h * 13 / 22, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, L"IBM Plex Sans Condensed Medium"); SendMessageW(box, WM_SETFONT, (WPARAM)font, 0); SendMessageW(box, EM_SETSEL, 0, -1); SetFocus(box);
+        font = CreateFontW(-h * 13 / 22, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, L"IBM Plex Sans Condensed Medium"); SendMessageW(box, WM_SETFONT, (WPARAM)font, 0); oneLine(box, font, x, y, w, h); SendMessageW(box, EM_SETSEL, 0, -1); SetFocus(box);
+    }
+    void oneLine(HWND e, HFONT f, int x, int y, int w, int h) { // an edit box writes at its top: so it is one line high, in the middle of the panel's own field
+        if (!fieldBrush) return; HDC dc = GetDC(e); HGDIOBJ was = SelectObject(dc, f); TEXTMETRICW t; GetTextMetricsW(dc, &t); SelectObject(dc, was); ReleaseDC(e, dc); const int line = std::min((int)t.tmHeight, h); SetWindowPos(e, nullptr, x, y + (h - line) / 2, w, line, SWP_NOZORDER | SWP_NOACTIVATE);
     }
     std::wstring typeEnd() override { if (!box) return L""; HWND w = box; box = nullptr; wchar_t t[64]; GetWindowTextW(w, t, 64); giveBack(w); DestroyWindow(w); DeleteObject(font); return t; }
     void searchStart(const std::wstring& text, int x, int y, int w, int h) override {
@@ -198,6 +201,7 @@ std::unique_ptr<Microphone> Microphone::start() { auto m = std::make_unique<WinM
 namespace platform {
 int setting(const char* n, int def) { DWORD v = (DWORD)def, s = sizeof v; RegGetValueW(HKEY_CURRENT_USER, L"Software\\" WIDE(PRODUCT_NAME), w16(n).c_str(), RRF_RT_REG_DWORD, nullptr, &v, &s); return (int)v; }
 void remember(const char* n, int value) { DWORD v = (DWORD)value; RegSetKeyValueW(HKEY_CURRENT_USER, L"Software\\" WIDE(PRODUCT_NAME), w16(n).c_str(), REG_DWORD, &v, sizeof v); }
+int displayHeight() { return GetSystemMetrics(SM_CYSCREEN); }
 int displayPercent() { UINT dpi = 96; if (auto f = (UINT(WINAPI*)())(void*)GetProcAddress(GetModuleHandleW(L"user32"), "GetDpiForSystem")) dpi = f(); return (int)(dpi * 100 / 96); }
 uint32_t ticks() { return GetTickCount(); }
 std::vector<std::string> midiInputs() { std::vector<std::string> v; for (UINT i = 0, n = midiInGetNumDevs(); i < n; ++i) { MIDIINCAPSW c{}; if (midiInGetDevCapsW(i, &c, sizeof c) == MMSYSERR_NOERROR) v.push_back(u8(c.szPname)); } return v; }
@@ -212,6 +216,10 @@ std::vector<std::string> flMidiInputs() { // Software\\Image-Line\\FL Studio <n>
         RegCloseKey(in); if (!on.empty() && when >= newest) { newest = when; best.swap(on); }
     }
     RegCloseKey(root); return best;
+}
+std::wstring fromHost(const char* s) {
+    for (const UINT page : {(UINT)CP_UTF8, (UINT)CP_ACP}) if (const int n = MultiByteToWideChar(page, page == CP_UTF8 ? MB_ERR_INVALID_CHARS : 0, s, -1, nullptr, 0); n > 0) { std::wstring w((size_t)n, 0); MultiByteToWideChar(page, 0, s, -1, &w[0], n); w.pop_back(); return w; }
+    return {};
 }
 // Not verified: for a Documents folder on a drive or server that is away right now Windows otherwise answers with nothing, and presets went to a folder beside whatever the host had open last (1.17). Now saving says that it didn't work.
 std::string documents() { for (int id : {CSIDL_PERSONAL, CSIDL_PROFILE}) if (wchar_t p[MAX_PATH] = L""; SHGetFolderPathW(nullptr, id | CSIDL_FLAG_DONT_VERIFY, nullptr, 0, p) == S_OK && p[0]) return u8(p); return {}; }

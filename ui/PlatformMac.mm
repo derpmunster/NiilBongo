@@ -49,13 +49,27 @@ static std::wstring wideOf(NSString* s) { std::wstring r; const NSUInteger n = [
 - (void)giveBack;
 @end
 
+// Marked letters and the caret come from a text view that the window lends to whichever box is in use, in the system's colours: on a light Mac a pale ground under our white letters, and a black caret on our dark field (until 1.16).
+// Ours while a box of ours has it, and what was there afterwards, because the host's own boxes may be lent the same one.
+struct Lent {
+    NSTextView* view; NSDictionary* marked; NSColor* caret; // all empty at first: Objective-C clears what it makes
+    void ink(NSTextField* f) {
+        NSTextView* t = (NSTextView*)[f currentEditor]; if (view || ![t isKindOfClass:[NSTextView class]] || ![f drawsBackground]) return;
+        view = [t retain]; marked = [[t selectedTextAttributes] retain]; caret = [[t insertionPointColor] retain]; [t setInsertionPointColor:[f textColor]];
+        [t setSelectedTextAttributes:[NSDictionary dictionaryWithObjectsAndKeys:[f textColor], NSBackgroundColorAttributeName, [f backgroundColor], NSForegroundColorAttributeName, nil]];
+    }
+    void back() { if (!view) return; if (marked) [view setSelectedTextAttributes:marked]; if (caret) [view setInsertionPointColor:caret]; [marked release]; [caret release]; [view release]; view = nil; marked = nil; caret = nil; }
+};
+
 // the box for typing a value
-@interface TAPPARSAW_FIELD : NSTextField { @public PanelEvents* ev; }
+@interface TAPPARSAW_FIELD : NSTextField { @public PanelEvents* ev; Lent lent; }
 @end
 @implementation TAPPARSAW_FIELD
+- (BOOL)becomeFirstResponder { const BOOL ok = [super becomeFirstResponder]; if (ok) lent.ink(self); return ok; }
+- (void)dealloc { lent.back(); [super dealloc]; }
 - (void)report:(NSNumber*)ok { if (ev) ev->onTyped([ok boolValue]); }
 - (void)textDidEndEditing:(NSNotification*)n {
-    const int why = [[[n userInfo] objectForKey:@"NSTextMovement"] intValue]; [super textDidEndEditing:n];
+    const int why = [[[n userInfo] objectForKey:@"NSTextMovement"] intValue]; lent.back(); [super textDidEndEditing:n];
     [self performSelector:@selector(report:) withObject:[NSNumber numberWithBool:why == NSReturnTextMovement] afterDelay:0]; // not from inside its own event
 }
 - (void)cancelOperation:(id)sender { (void)sender; [self performSelector:@selector(report:) withObject:[NSNumber numberWithBool:NO] afterDelay:0]; }
@@ -176,8 +190,9 @@ public:
         static Gdiplus::FontFamily* const face = new Gdiplus::FontFamily(L"IBMPlexSansCond-Medium", kFontMedium, kFontMediumSize); NSFont* own = face->make(h * 13 / 22.f, false); [f setFont:own ? own : [NSFont systemFontOfSize:h * 12 / 22.]]; if (!inked) return;
         auto c = [](uint32_t v) { return Gdiplus::Color(255, v >> 16 & 255, v >> 8 & 255, v & 255).ns(); }; [f setTextColor:c(inkWords)]; [f setBackgroundColor:c(inkGround)]; [f setBordered:NO]; [f setBezeled:NO]; [f setDrawsBackground:YES]; [f setFocusRingType:NSFocusRingTypeNone];
     }
+    void oneLine(NSTextField* f, int x, int y, int w, int h) { if (!inked) return; const int line = std::min(h, (int)std::ceil([[f cell] cellSize].height)); [f setFrame:NSMakeRect(x, y + (h - line) / 2, w, line)]; } // in the middle of the panel's own field: it writes at its top
     void typeStart(const std::wstring& t, int x, int y, int w, int h) override {
-        typeEnd(); [view look]; box = [[TAPPARSAW_FIELD alloc] initWithFrame:NSMakeRect(x, y, w, h)]; box->ev = view->ev; ink(box, h); [box setDelegate:(id)box]; [box setAlignment:NSCenterTextAlignment]; [box setStringValue:Gdiplus::nsText(t.c_str())]; [view addSubview:box]; [[view window] makeFirstResponder:box];
+        typeEnd(); [view look]; box = [[TAPPARSAW_FIELD alloc] initWithFrame:NSMakeRect(x, y, w, h)]; box->ev = view->ev; ink(box, h); oneLine(box, x, y, w, h); [box setDelegate:(id)box]; [box setAlignment:NSCenterTextAlignment]; [box setStringValue:Gdiplus::nsText(t.c_str())]; [view addSubview:box]; [[view window] makeFirstResponder:box];
         [[box currentEditor] selectAll:nil]; [NSObject cancelPreviousPerformRequestsWithTarget:box]; // not the box's own selectText:, which on a real Mac first ends the typing that has just begun. Until then it was there: the box closed at once, and no value or name could be typed
     }
     void searchStart(const std::wstring& t, int x, int y, int w, int h) override {
@@ -246,6 +261,7 @@ namespace platform {
 static NSString* key(const char* n) { return [@PRODUCT_NAME "." stringByAppendingString:[NSString stringWithUTF8String:n]]; }
 int setting(const char* n, int def) { id v = [[NSUserDefaults standardUserDefaults] objectForKey:key(n)]; return v ? [v intValue] : def; }
 void remember(const char* n, int v) { [[NSUserDefaults standardUserDefaults] setInteger:v forKey:key(n)]; }
+int displayHeight() { return (int)NSScreen.mainScreen.visibleFrame.size.height; }
 int displayPercent() { return 100; } // macOS scales windows for high-resolution screens itself
 uint32_t ticks() { return (uint32_t)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 std::vector<std::string> midiInputs() {
@@ -259,6 +275,7 @@ std::vector<std::string> flMidiInputs() { // FL Studio for Mac keeps a copy of i
     NSString* f = [NSHomeDirectory() stringByAppendingPathComponent:@"Library/Preferences/Image-Line/reg.xml"]; NSData* d = [NSData dataWithContentsOfFile:f];
     return d && [d length] < (64u << 20) ? engine::flInputs(std::string((const char*)[d bytes], [d length])) : std::vector<std::string>();
 }
+std::wstring fromHost(const char* text) { NSString* s = [NSString stringWithUTF8String:text]; return wideOf(s ? s : [NSString stringWithCString:text encoding:NSISOLatin1StringEncoding]); }
 std::string documents() { NSArray* a = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES); return [a count] ? u8([a objectAtIndex:0]) : u8(NSHomeDirectory()); }
 void reveal(const std::string& f) { [[NSWorkspace sharedWorkspace] openURL:[NSURL fileURLWithPath:[NSString stringWithUTF8String:f.c_str()]]]; }
 void revealFile(const std::string& f) {

@@ -2,13 +2,16 @@
 // are those of Jousimies 1.2.0, the author's other synth: the files in choir/ are its own, unchanged (a fix belongs there first), and this file asks
 // them for one word. Folds, lungs, tongues and lips are worked out, no recording is in there.
 #pragma once
+#pragma push_macro("small")
 #pragma push_macro("near")
 #pragma push_macro("far")
+#undef small
 #undef near
 #undef far
 #include "choir/VoicesChoir.h"
 #pragma pop_macro("far")
 #pragma pop_macro("near")
+#pragma pop_macro("small")
 #include <cmath>
 #include <memory>
 #include <vector>

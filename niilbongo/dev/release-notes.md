@@ -14,7 +14,6 @@ NiilBongo @V@ for Windows 10 and 11 and for macOS 10.15 or later, on Intel and A
 - **Typing:** the box for a name or a value has the window's own colors.
 - **FL Studio in other languages:** its entries in a knob's right-click menu read right.
 - **4K screens:** the window opens a quarter larger the first time.
-- **A smaller download:** each program is about a fifth smaller.
 - The groove reel is a video now, too.
 
 Your projects sound as they did, except for that click.

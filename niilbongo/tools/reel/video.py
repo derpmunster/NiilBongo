@@ -107,5 +107,5 @@ subprocess.run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-r", str(FPS), "-t
 open(work + "/list.txt", "w").write("".join("file '%02d.mp4'\n" % k for k in range(len(show))) + "file 'end.mp4'\n")
 cuts = "".join("[0:a]atrim=%.4f:%.4f,asetpts=PTS-STARTPTS[a%d];" % (r["at"], r["to"], k) for k, r in enumerate(show)) + "".join("[a%d]" % k for k in range(len(show))) + "concat=n=%d:v=0:a=1,apad=pad_dur=%g[a]" % (len(show), END)
 name = os.path.join(outdir, "NiilBongo-%s-%s.mp4" % (V, "Short" if TALL else "Groove-reel"))
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", reel, "-f", "concat", "-i", work + "/list.txt", "-filter_complex", cuts, "-map", "1:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", name], check=True)
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", reel, "-f", "concat", "-i", work + "/list.txt", "-filter_complex", cuts, "-map", "1:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "320k", "-aac_tns", "0", "-aac_pns", "0", "-movflags", "+faststart", name], check=True)
 print("%s: %.1f s, %.1f MB" % (name, LONG / FPS + END, os.path.getsize(name) / 1e6))

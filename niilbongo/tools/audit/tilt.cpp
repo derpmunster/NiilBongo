@@ -1,6 +1,6 @@
 // tilt (1.0.13): how much duller than the drums each kit's reverb is, over two of its grooves: its level under the drums' from 8 kHz up less the same from 500 Hz to 2 kHz,
 // then its loudness under the drums and its middle under theirs. First as the kit is, then through the reverb of 1.0.12, then at five Tones.
-// usage, from the repository root: g++ -std=c++17 -O2 -w -I. niilbongo/tools/audit/tilt.cpp engine/Imprints.cpp engine/Bodies.cpp engine/AudioFile.cpp -lpthread -o tilt && ./tilt [state: 1 Room, 2 Mix, 3 Big]
+// usage, from the repository root: g++ -std=c++17 -O2 -w -I. niilbongo/tools/audit/tilt.cpp -lpthread -o tilt && ./tilt [state: 1 Room, 2 Mix, 3 Big]
 #include <atomic>
 #include <cstdio>
 #include <cstdlib>

@@ -4,8 +4,7 @@
 Writes niilbongo/engine/FactoryKits.h. Pad levels come from niilbongo/tools/levels.txt, which the bench
 niilbongo/tools/level.cpp writes by measuring every pad (run it after changing a sound, then run this again):
 
-    python3 niilbongo/tools/kits.py && g++ -std=c++17 -O2 -w -I. niilbongo/tools/level.cpp engine/Imprints.cpp \
-        engine/Bodies.cpp engine/AudioFile.cpp -lpthread -o /tmp/nblevel && /tmp/nblevel > niilbongo/tools/levels.txt \
+    python3 niilbongo/tools/kits.py && g++ -std=c++17 -O2 -w -I. niilbongo/tools/level.cpp -lpthread -o /tmp/nblevel && /tmp/nblevel > niilbongo/tools/levels.txt \
         && python3 niilbongo/tools/kits.py
 
 Bank A follows the General MIDI drum map (36 kick, 38 snare, 42 closed hat ...), bank B holds each kit's extras.

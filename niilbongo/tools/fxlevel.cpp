@@ -1,5 +1,5 @@
 // Level match of the FX states (1.0.8): every factory kit's first groove, 8 bars, in Dry, Room, Mix and Big, K-weighted (BS.1770).
-//   g++ -std=c++17 -O2 -w -I. niilbongo/tools/fxlevel.cpp engine/Imprints.cpp engine/Bodies.cpp engine/AudioFile.cpp -lpthread -o /tmp/nbfx && /tmp/nbfx [aggro] > /tmp/nbfx.txt
+//   g++ -std=c++17 -O2 -w -I. niilbongo/tools/fxlevel.cpp -lpthread -o /tmp/nbfx && /tmp/nbfx [aggro] > /tmp/nbfx.txt
 // Prints: kit state loudness(dB) limiter-deepest(dB) limiter-busy(%); fxlevel.py turns it into tools/fxtrims.txt (Dry is the reference since 1.0.13, so a kit sounds as loud in every state).
 #include <atomic>
 #include <cstdio>

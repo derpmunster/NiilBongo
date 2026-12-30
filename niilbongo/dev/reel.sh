@@ -13,5 +13,5 @@ if [ "$V" != "$FOR" ]; then
     if [ "${RELEASE:-false}" = true ]; then echo "::error::$stale"; exit 1; else echo "::warning::$stale"; fi
 fi
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
-(cd "$ROOT" && g++ -std=c++17 -O2 -w -I. niilbongo/tools/reel/groovereel.cpp engine/Imprints.cpp engine/Bodies.cpp engine/AudioFile.cpp -lpthread -o "$T/groovereel")
+(cd "$ROOT" && g++ -std=c++17 -O2 -w -I. niilbongo/tools/reel/groovereel.cpp -lpthread -o "$T/groovereel")
 python3 "$ROOT/niilbongo/tools/reel/groovereel.py" "$T/groovereel" "$T" "$OUT" "$V"

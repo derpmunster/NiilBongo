@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The sound check (1.0.8): is any pad too loud next to the rest of its kit, as an ear hears it?
 
-    g++ -std=c++17 -O2 -w -I. niilbongo/tools/soundcheck.cpp engine/Imprints.cpp engine/Bodies.cpp engine/AudioFile.cpp -lpthread -o /tmp/nbsc
+    g++ -std=c++17 -O2 -w -I. niilbongo/tools/soundcheck.cpp -lpthread -o /tmp/nbsc
     /tmp/nbsc .8 /tmp/nbsc.raw 0 > /tmp/nbsc.txt          # 0: Dry, how a kit opens (a kit number after it: only that kit)
     python3 niilbongo/tools/soundcheck.py /tmp/nbsc.txt /tmp/nbsc.raw [--write]    # then kits.py again
 

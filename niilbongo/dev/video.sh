@@ -8,7 +8,7 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd); mkdir -p "$3"; REEL=$(cd "$1" && pwd); STARTS=$(realpath "$2"); OUT=$(cd "$3" && pwd); cd "$ROOT"
 V=$(sed -n 's/.*CFBundleShortVersionString<\/key><string>\([0-9.]*\)<.*/\1/p' niilbongo/vst3/Info.plist.in)
 T=$(mktemp -d); X=; trap '[ -z "$X" ] || kill "$X"; rm -rf "$T"' EXIT; jobs=()
-for f in niilbongo/tools/reel/film.cpp niilbongo/ui/DrumPanel.cpp ui/PlatformWin.cpp engine/Imprints.cpp engine/Bodies.cpp engine/AudioFile.cpp; do
+for f in niilbongo/tools/reel/film.cpp niilbongo/ui/DrumPanel.cpp ui/PlatformWin.cpp; do
     python3 -m ziglang c++ -target x86_64-windows-gnu -std=c++17 -O2 -w '-DPRODUCT_NAME="NiilBongo"' -I. -c "$f" -o "$T/$(basename "$f").o" & jobs+=($!)
 done
 for j in "${jobs[@]}"; do wait "$j"; done

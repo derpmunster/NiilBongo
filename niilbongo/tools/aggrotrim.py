@@ -24,7 +24,7 @@ def measure(kit, limiter): # [state][step][groove] = loudness, peak, RMS, limite
     return m
 
 if __name__ == "__main__":
-    subprocess.check_call("g++ -std=c++17 -O3 -march=native -w -I. niilbongo/tools/aggroloud.cpp engine/Imprints.cpp engine/Bodies.cpp engine/AudioFile.cpp -lpthread -o " + prog, shell=True)
+    subprocess.check_call("g++ -std=c++17 -O3 -march=native -w -I. niilbongo/tools/aggroloud.cpp -lpthread -o " + prog, shell=True)
     check, kits, trims, worst = "--check" in sys.argv, names(), read(), []
     only = sys.argv[sys.argv.index("--kit") + 1] if "--kit" in sys.argv else None; every_kit = kits; pick = [i for i, k in enumerate(kits) if only in (None, k)]; kits = [kits[i] for i in pick]
     with ThreadPoolExecutor(os.cpu_count()) as pool: every = list(pool.map(lambda k: measure(k, check), pick))

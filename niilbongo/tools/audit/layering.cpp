@@ -1,5 +1,5 @@
 // Stage 0 audit (long-run prompt, 2026-12-21): a percussion kit's groove played along with a drum kit's groove, at the drum groove's tempo, Dry, no Flair.
-//   g++ -std=c++17 -O2 -w -I. niilbongo/tools/audit/layering.cpp engine/Imprints.cpp engine/Bodies.cpp engine/AudioFile.cpp -lpthread -o /tmp/nblayer
+//   g++ -std=c++17 -O2 -w -I. niilbongo/tools/audit/layering.cpp -lpthread -o /tmp/nblayer
 //   /tmp/nblayer <drum groove>:<percussion groove> ...
 // Prints: drum perc | LUFS drum, percussion, both | percussion against the drums (LU) | what the percussion adds at 2-6 kHz and at 7-12 kHz (dB) | percussion side (dB under mid)
 #include <cstdio>

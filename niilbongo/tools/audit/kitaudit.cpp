@@ -1,5 +1,5 @@
 // Stage 0 audit (long-run prompt, 2026-12-21): every pad of every factory kit, for kitaudit.py (velocity ladders, masking, tuning, uniqueness).
-//   g++ -std=c++17 -O2 -w -I. niilbongo/tools/audit/kitaudit.cpp engine/Imprints.cpp engine/Bodies.cpp engine/AudioFile.cpp -lpthread -o /tmp/nbkit && /tmp/nbkit > kits.txt
+//   g++ -std=c++17 -O2 -w -I. niilbongo/tools/audit/kitaudit.cpp -lpthread -o /tmp/nbkit && /tmp/nbkit > kits.txt
 // One line a pad: kit pad pan | loudness (BS.1770 momentary max, 400 ms) at velocity .35 .7 1 | at full velocity: pitch early (10-120 ms) and late (150-400 ms) in Hz,
 // time to fall 40 dB (s), share over 1 kHz in the first 50 ms (dB), centroid of the first 200 ms (Hz) | 31 third-octave levels of the first 200 ms (dB, 20 Hz to 16 kHz)
 // The sound itself: the master limiter off, the pad's reverb and delay off, Dry state, AGGRO as made, |name after the last bar.

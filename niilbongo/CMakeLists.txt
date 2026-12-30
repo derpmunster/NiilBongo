@@ -6,7 +6,7 @@ set(S ${R}/third_party/vst3sdk)
 
 # the window, once per plugin: Objective-C class names must differ when several are loaded together
 function(add_drum_ui target)
-  target_sources(${target} PRIVATE ${R}/niilbongo/ui/DrumPanel.cpp ${R}/engine/Imprints.cpp ${R}/engine/Bodies.cpp ${R}/engine/AudioFile.cpp)
+  target_sources(${target} PRIVATE ${R}/niilbongo/ui/DrumPanel.cpp)
   target_compile_definitions(${target} PRIVATE PRODUCT_NAME="NiilBongo")
   if(APPLE)
     target_sources(${target} PRIVATE ${R}/ui/PlatformMac.mm)
@@ -68,7 +68,7 @@ if(WIN32)
 endif()
 
 # --- tests ---
-add_executable(NBEngineTest tests/EngineTest.cpp ${R}/engine/Imprints.cpp ${R}/engine/Bodies.cpp ${R}/engine/AudioFile.cpp)
+add_executable(NBEngineTest tests/EngineTest.cpp)
 target_link_libraries(NBEngineTest PRIVATE Threads::Threads)
 if(MSVC) # 1.0.11: the test's one long main() keeps dozens of kits (34 KB each) and patterns on the stack, and MSVC gives each its own room: past Windows' 1 MB it crashed at once
   target_link_options(NBEngineTest PRIVATE /STACK:16777216)

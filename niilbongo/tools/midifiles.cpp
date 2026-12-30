@@ -1,5 +1,5 @@
 // Writes every factory groove as a MIDI file, as dragging it out of the window does (feel included), sorted by kit:
-//   g++ -std=c++17 -O2 -w -I. niilbongo/tools/midifiles.cpp engine/Imprints.cpp engine/Bodies.cpp engine/AudioFile.cpp -lpthread -o /tmp/nbmidi && /tmp/nbmidi <folder>
+//   g++ -std=c++17 -O2 -w -I. niilbongo/tools/midifiles.cpp -lpthread -o /tmp/nbmidi && /tmp/nbmidi <folder>
 #include "niilbongo/engine/Drums.h"
 #include "niilbongo/engine/Factory.h"
 #include <filesystem>

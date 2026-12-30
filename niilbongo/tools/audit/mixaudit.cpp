@@ -1,6 +1,6 @@
 // Stage 0 audit (long-run prompt, 2026-12-21): how every factory groove sits in a mix. Renders each groove (no Flair, AGGRO as the kit is made)
 // in the FX states asked for and prints one line a groove and state:
-//   g++ -std=c++17 -O2 -w -I. niilbongo/tools/audit/mixaudit.cpp engine/Imprints.cpp engine/Bodies.cpp engine/AudioFile.cpp -lpthread -o /tmp/nbmix
+//   g++ -std=c++17 -O2 -w -I. niilbongo/tools/audit/mixaudit.cpp -lpthread -o /tmp/nbmix
 //   /tmp/nbmix <states: 0 = Dry only, 4 = all four> [groove numbers...] > mix.txt      (no numbers: every groove)
 // Columns: number state LUFS(integrated) maxShortTerm truePeak(dBTP) crest | energy share (dB) of 20-50 50-120 120-300 300-700 700-2.5k 2.5-6k 6-16k Hz
 //          | lowBusy (share of time the band under 120 Hz is within 12 dB of its loudest) vocalBusy (the same for 1-4 kHz) side(dB under mid) monoLoss(dB) phoneLoss(dB)

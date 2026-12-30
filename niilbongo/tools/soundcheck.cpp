@@ -1,5 +1,5 @@
 // The sound check (1.0.8): renders every factory pad as its kit plays it, for soundcheck.py, which weighs it as an ear does.
-//   g++ -std=c++17 -O2 -w -I. niilbongo/tools/soundcheck.cpp engine/Imprints.cpp engine/Bodies.cpp engine/AudioFile.cpp -lpthread -o /tmp/nbsc && /tmp/nbsc .8 /tmp/nbsc.raw [state [kit]] > /tmp/nbsc.txt
+//   g++ -std=c++17 -O2 -w -I. niilbongo/tools/soundcheck.cpp -lpthread -o /tmp/nbsc && /tmp/nbsc .8 /tmp/nbsc.raw [state [kit]] > /tmp/nbsc.txt
 // Every factory pad as the kit plays it (its level, effects, master chain, AGGRO 50), hit at velocity v.
 // Prints: kit pad LUFS-momentary(400 ms max) LUFS-100ms-max peak raw10ms length
 #include <cstdio>

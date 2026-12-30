@@ -1,5 +1,5 @@
 // Stage 0 audit (long-run prompt, 2026-12-21): every factory groove as it plays (swing and feel included), one line a groove then one a hit:
-//   g++ -std=c++17 -O2 -w -I. niilbongo/tools/audit/groovedump.cpp engine/Imprints.cpp engine/Bodies.cpp engine/AudioFile.cpp -lpthread -o /tmp/nbdump && /tmp/nbdump > /tmp/grooves.txt
+//   g++ -std=c++17 -O2 -w -I. niilbongo/tools/audit/groovedump.cpp -lpthread -o /tmp/nbdump && /tmp/nbdump > /tmp/grooves.txt
 //   G <number> <kit> <family> <bpm> <steps> <swing> <feel> <hits> <label>|<name>
 //   <at in sixteenths> <pad> <written step> <velocity>
 #include "niilbongo/engine/Drums.h"

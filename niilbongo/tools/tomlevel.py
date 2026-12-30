@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The toms' levels (1.0.12): each drum kit's nine toms as an ear hears them next to the snare and the kick.
 
-    g++ -std=c++17 -O2 -w -I. niilbongo/tools/soundcheck.cpp engine/Imprints.cpp engine/Bodies.cpp engine/AudioFile.cpp -lpthread -o /tmp/nbsc
+    g++ -std=c++17 -O2 -w -I. niilbongo/tools/soundcheck.cpp -lpthread -o /tmp/nbsc
     /tmp/nbsc .8 /tmp/nbsc.raw 0 > /tmp/nbsc.txt    # the kits dry, as they start
     python3 niilbongo/tools/tomlevel.py /tmp/nbsc.txt /tmp/nbsc.raw [--write]    # then kits.py again
 

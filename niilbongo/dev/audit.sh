@@ -4,7 +4,7 @@
 # Writes grooves.txt, grooveaudit.csv/.txt, kits.txt + kitaudit.txt, mix_dry.txt + mix_states.txt + mixreport.txt, layering.txt. About 40 minutes on 4 cores.
 set -euo pipefail
 O=${1:?out folder}; mkdir -p "$O"; cd "$(dirname "$0")/../.."
-B="engine/Imprints.cpp engine/Bodies.cpp engine/AudioFile.cpp -lpthread"; T=niilbongo/tools/audit
+B="-lpthread"; T=niilbongo/tools/audit
 for t in groovedump kitaudit mixaudit layering; do g++ -std=c++17 -O2 -w -I. $T/$t.cpp $B -o "$O/$t"; done
 [ -n "${2:-}" ] && python3 $T/gmd.py "$2"
 "$O/groovedump" > "$O/grooves.txt"

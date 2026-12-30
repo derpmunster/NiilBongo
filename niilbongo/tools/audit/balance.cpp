@@ -1,5 +1,5 @@
 // The energy of every pad at every velocity step (mono, its kit Dry): K-weighted, 300 to 2500 Hz and above 2.5 kHz, for balance.py.
-//   g++ -std=c++17 -O2 -w -I. niilbongo/tools/audit/balance.cpp engine/Imprints.cpp engine/Bodies.cpp engine/AudioFile.cpp -lpthread -o /tmp/nbbal
+//   g++ -std=c++17 -O2 -w -I. niilbongo/tools/audit/balance.cpp -lpthread -o /tmp/nbbal
 //   seq 0 22 | xargs -P4 -I{} sh -c '/tmp/nbbal {} > /tmp/nbbal_{}.txt' && cat /tmp/nbbal_*.txt > /tmp/nbbal.txt      (about a minute)
 #include <cstdio>
 #include <cstdlib>

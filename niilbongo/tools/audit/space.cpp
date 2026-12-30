@@ -1,5 +1,5 @@
 // space (1.0.13): every kit's main groove (or the numbers given) in Room, Mix and Big: how far the reverb and delay alone sit under the drums, and how wide the whole is
-// usage, from the repository root: g++ -std=c++17 -O2 -w -I. niilbongo/tools/audit/space.cpp engine/Imprints.cpp engine/Bodies.cpp engine/AudioFile.cpp -lpthread -o space && ./space [groove numbers]
+// usage, from the repository root: g++ -std=c++17 -O2 -w -I. niilbongo/tools/audit/space.cpp -lpthread -o space && ./space [groove numbers]
 #include <atomic>
 #include <cstdio>
 #include <cstdlib>

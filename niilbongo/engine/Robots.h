@@ -8,21 +8,6 @@ namespace nb::making {
 
 struct Person { Row sound; Sheet mouth; Row loud; }; // 48 kHz; the mouth's colour, a column per frame, and how loud each frame is (logarithms)
 
-class Air { // from 32 to 48 kHz. What lies over 15 kHz is hiss, as loud as what lies just under it and falling on as steeply
-public:
-    Air() { Draw d(99); std::vector<Cx> a(kSize), h(kSize), b(kSize); for (Cx& v : a) v = d.normal(); const Spectrum& f = Spectrum::of(kSize); f.forward(a.data(), h.data());
-        for (int two = 0; two < 2; ++two) { for (int i = 0; i < kSize; ++i) { const double hz = 48000. * std::min(i, kSize - i) / kSize, up = std::sin(kPi / 2 * std::clamp((hz - 14900) / 700, 0., 1.)), g = up * up * std::clamp((22500 - hz) / 2000, 0., 1.); const auto fall = [&](int s) { return g * std::pow(10, std::min(kSlope[s] * (hz / 1000 - 13.5), 0.) / 20); }; b[i] = h[i] * Cx(fall(2 * two), fall(2 * two + 1)); }
-            f.back(b.data(), a.data()); for (int s = 0; s < 2; ++s) { Wave& w = treble[2 * two + s]; w.resize(kSize); for (int i = 0; i < kSize; ++i) w[i] = (float)(s ? a[i].imag() : a[i].real()); } }
-        double sum = 0; const auto bessel = [](double x) { double s = 1, t = 1; for (int k = 1; k < 30; ++k) { t *= x * x / (4. * k * k); s += t; } return s; }; for (int i = -30; i <= 30; ++i) { const double u = i / 30., x = kPi * i / 3; sum += tap[i + 30] = (i ? std::sin(x) / x : 1) * bessel(5 * std::sqrt(1 - u * u)); } for (double& t : tap) t *= 3 / sum; }
-    Row on(const Wave& y, int seed = 0) const {
-        const Windows& w = Windows::of(128); Spectra s; w.go(y, s); const int size = (int)y.size(), n = size * 3 / 2, frames = s.re.cols; Row just(frames), under(frames); for (int k = 36; k < 60; ++k) if (k != 47 && k != 48) { Row& to = k > 48 ? just : under; const double g = w.tilt[k] * w.tilt[k] / 11; const float *a = s.re[k], *b = s.im[k]; for (int c = 0; c < frames; ++c) to[c] += g * (a[c] * a[c] + b[c] * b[c]); }
-        const Row a = smooth(just, 10), b = smooth(under, 10); Row level(frames), place(frames); for (int c = 0; c < frames; ++c) { level[c] = std::sqrt(1.5 * just[c]); const double fall = std::clamp(10 * std::log10((a[c] + 1e-14) / (b[c] + 1e-14)) / 3.2, kSlope[0], kSlope[3]); int i = 0; while (i < 2 && fall > kSlope[i + 1]) ++i; place[c] = i + (fall - kSlope[i]) / (kSlope[i + 1] - kSlope[i]); }
-        Row x(n); for (int m = 0; m < n; ++m) { double v = 0; for (int j = std::max(0, (2 * m - 28) / 3), end = std::min(size - 1, (2 * m + 30) / 3); j <= end; ++j) v += y[j] * tap[2 * m - 3 * j + 30]; const int c = std::min(m / 48, frames - 1), e = std::min(c + 1, frames - 1); const double f = (m % 48) / 48., g = level[c] + (level[e] - level[c]) * f, u = place[c] + (place[e] - place[c]) * f; const int k = std::min((int)u, 2), i = (m + seed * 7919) & (kSize - 1); x[m] = v + g * (treble[k][i] * (1 - (u - k)) + treble[k + 1][i] * (u - k)); }
-        return x; }
-private:
-    static constexpr int kSize = 65536; static constexpr double kSlope[4] = {-8, -4, -2, -.6}; Wave treble[4]; double tap[61];
-};
-
 class Robots {
 public:
     static constexpr int kPeople = 16, kKinds = 8; // Robot Shout, Machine Cry, Implant, Android Gasp, Respirator, Legion (six people), Choir Core (four mouths), Cyborg Moan

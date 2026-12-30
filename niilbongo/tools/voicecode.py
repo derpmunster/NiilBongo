@@ -63,7 +63,7 @@ def picture(e, k, q):
 def voice(e, o): # a voice, a mouth that a machine speaks with, or both
     v = 'FC' in o; e.raw(int(v), 1); e.raw(int('M' in o), 1); e.raw(o['T'], 10)
     if v:
-        e.raw(FINENESS.index(o['q']), 2); e.raw(o['loud'], 1); e.raw(o['beats'], 1); e.raw(o['seed'], 14)
+        e.raw(FINENESS.index(o['q']), 2); e.raw(o['loud'], 1); e.raw(o['beats'], 1); e.raw(o.get('low', 0), 1); e.raw(o.get('still', 0), 2); e.raw(o['seed'], 14)
         if o['beats']: e.raw(o['P0'], 12); e.raw(o['P1'], 23); picture(e, 5, o['P']); picture(e, 6, o['v'])
         for k in range(5): picture(e, k, o[COURSES[k]])
     if 'M' in o: picture(e, 8, o['lv']); picture(e, 7, o['M'])

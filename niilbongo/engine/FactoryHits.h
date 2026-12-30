@@ -267,38 +267,38 @@ static const MadeHit kHitMades[] = {
     {21, 0, 1, 0.f, 70.f, 0.f, -4.3f, 0.f}, // Overload Low
     {22, 0, 1, 0.f, 70.f, 0.f, -3.3f, 0.f}, // Overload Mid
     {23, 0, 1, 0.f, 70.f, 0.f, -2.4f, 0.f}, // Overload High
-    {24, 1, 1, -5.f, 70.f, 0.f, -2.6f, 0.025f}, // Robot Shout Giant
-    {25, 1, 1, -2.f, 70.f, 0.f, -1.8f, 0.025f}, // Robot Shout Low
-    {26, 1, 1, 0.f, 70.f, 0.f, -1.2f, 0.025f}, // Robot Shout Mid
+    {24, 1, 1, -5.f, 70.f, 0.f, -2.1f, 0.025f}, // Robot Shout Giant
+    {25, 1, 1, -2.f, 70.f, 0.f, -2.2f, 0.025f}, // Robot Shout Low
+    {26, 1, 1, 0.f, 70.f, 0.f, -1.5f, 0.025f}, // Robot Shout Mid
     {27, 1, 1, 3.f, 70.f, 0.f, -0.4f, 0.025f}, // Robot Shout High
-    {28, 1, 1, -5.f, 70.f, 0.f, -2.3f, 0.24f}, // Machine Cry Giant
-    {29, 1, 1, -3.f, 70.f, 0.f, -1.1f, 0.24f}, // Machine Cry Low
-    {30, 1, 1, 0.f, 70.f, 0.f, -0.3f, 0.24f}, // Machine Cry Mid
-    {31, 1, 1, 2.f, 70.f, 0.f, -1.5f, 0.24f}, // Machine Cry High
-    {32, 1, 1, -5.f, 70.f, 0.f, -0.1f, 0.12f}, // Implant Giant
-    {33, 1, 1, -2.f, 70.f, 0.f, -1.8f, 0.12f}, // Implant Low
-    {34, 1, 1, 0.f, 70.f, 0.f, -2.1f, 0.12f}, // Implant Mid
-    {35, 1, 1, 3.f, 70.f, 0.f, -2.f, 0.12f}, // Implant High
-    {36, 1, 1, -6.f, 70.f, 0.f, -0.2f, 0.11f}, // Android Gasp Giant
-    {37, 1, 1, -3.f, 70.f, 0.f, 0.4f, 0.11f}, // Android Gasp Low
-    {38, 1, 1, 0.f, 70.f, 0.f, -0.2f, 0.11f}, // Android Gasp Mid
-    {39, 1, 1, 3.f, 70.f, 0.f, 0.2f, 0.11f}, // Android Gasp High
+    {28, 1, 1, -5.f, 70.f, 0.f, -2.1f, 0.24f}, // Machine Cry Giant
+    {29, 1, 1, -3.f, 70.f, 0.f, -0.8f, 0.24f}, // Machine Cry Low
+    {30, 1, 1, 0.f, 70.f, 0.f, -0.4f, 0.24f}, // Machine Cry Mid
+    {31, 1, 1, 2.f, 70.f, 0.f, -1.3f, 0.24f}, // Machine Cry High
+    {32, 1, 1, -5.f, 70.f, 0.f, -0.9f, 0.12f}, // Implant Giant
+    {33, 1, 1, -2.f, 70.f, 0.f, -2.1f, 0.12f}, // Implant Low
+    {34, 1, 1, 0.f, 70.f, 0.f, -2.3f, 0.12f}, // Implant Mid
+    {35, 1, 1, 3.f, 70.f, 0.f, -2.3f, 0.12f}, // Implant High
+    {36, 1, 1, -6.f, 70.f, 0.f, -0.3f, 0.11f}, // Android Gasp Giant
+    {37, 1, 1, -3.f, 70.f, 0.f, 0.2f, 0.11f}, // Android Gasp Low
+    {38, 1, 1, 0.f, 70.f, 0.f, -0.1f, 0.11f}, // Android Gasp Mid
+    {39, 1, 1, 3.f, 70.f, 0.f, 0.1f, 0.11f}, // Android Gasp High
     {40, 0, 1, -6.f, 70.f, 0.f, -1.6f, 0.05f}, // Respirator Giant
     {41, 0, 1, -3.f, 70.f, 0.f, -1.4f, 0.05f}, // Respirator Low
     {42, 0, 1, 0.f, 70.f, 0.f, -1.4f, 0.05f}, // Respirator Mid
     {43, 0, 1, 3.f, 70.f, 0.f, -1.3f, 0.05f}, // Respirator High
-    {44, 1, 1, -5.f, 70.f, 0.f, -0.8f, 0.04f}, // Legion Giant
-    {45, 1, 1, 0.f, 70.f, 0.f, -1.f, 0.04f}, // Legion Low
-    {46, 1, 1, 2.f, 70.f, 0.f, -1.1f, 0.04f}, // Legion Mid
-    {47, 1, 1, 4.f, 70.f, 0.f, -1.2f, 0.04f}, // Legion High
+    {44, 1, 1, -5.f, 70.f, 0.f, -1.1f, 0.04f}, // Legion Giant
+    {45, 1, 1, 0.f, 70.f, 0.f, -1.4f, 0.04f}, // Legion Low
+    {46, 1, 1, 2.f, 70.f, 0.f, -1.4f, 0.04f}, // Legion Mid
+    {47, 1, 1, 4.f, 70.f, 0.f, -1.8f, 0.04f}, // Legion High
     {48, 1, 1, -5.f, 70.f, 0.f, -1.f, 0.f}, // Choir Core Giant
     {49, 1, 1, -3.f, 70.f, 0.f, -1.2f, 0.f}, // Choir Core Low
     {50, 1, 1, 0.f, 70.f, 0.f, -1.4f, 0.f}, // Choir Core Mid
     {51, 1, 1, 2.f, 70.f, 0.f, -0.5f, 0.f}, // Choir Core High
     {52, 1, 1, -5.f, 70.f, 0.f, 0.2f, 0.05f}, // Cyborg Moan Giant
-    {53, 1, 1, -2.f, 70.f, 0.f, 0.f, 0.05f}, // Cyborg Moan Low
-    {54, 1, 1, 0.f, 70.f, 0.f, 1.1f, 0.05f}, // Cyborg Moan Mid
-    {55, 1, 1, 3.f, 70.f, 0.f, 0.5f, 0.05f}, // Cyborg Moan High
+    {53, 1, 1, -2.f, 70.f, 0.f, 0.2f, 0.05f}, // Cyborg Moan Low
+    {54, 1, 1, 0.f, 70.f, 0.f, 0.8f, 0.05f}, // Cyborg Moan Mid
+    {55, 1, 1, 3.f, 70.f, 0.f, 0.6f, 0.05f}, // Cyborg Moan High
 };
 static const HitLevels kHitLevels[] = {
     {0.f, {{-1.18f, 9.8f, 5.97f, 8.27f, 5.19f}, {-1.13f, 9.68f, 5.46f, 8.11f, 4.06f}, {-1.1f, 9.73f, 5.3f, 7.97f, 3.76f}, {-1.13f, 9.86f, 5.24f, 7.68f, 3.4f}}}, // Taiko Ensemble Sub

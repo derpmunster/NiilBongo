@@ -58,6 +58,8 @@ inline std::vector<Biquad> passes(double hz, bool high, double rate = 48000) { c
 inline std::vector<Biquad> passes(double lo, double hi, double rate = 48000) { // a band
     const double a = 4 * std::tan(kPi * lo / rate), b = 4 * std::tan(kPi * hi / rate), wide = b - a; const Cx p = Cx(-std::sqrt(.5), std::sqrt(.5)) * (wide / 2), root = std::sqrt(p * p - Cx(a * b)); std::vector<Biquad> q; double g = wide * wide; const double f = 4;
     for (const Cx& s : {p + root, p - root}) { const Cx z = (f + s) / (f - s); g *= f / std::norm(f - s); q.push_back({1, 0, -1, -2 * z.real(), std::norm(z)}); } q[0].b0 = g; q[0].b2 = -g; return q; }
+inline std::vector<Biquad> gently(double hz, double rate = 48000) { const double k = std::tan(kPi * hz / rate), g = k / (1 + k); return {{g, g, 0, (k - 1) / (k + 1), 0}}; } // half as steep: a low pass, and a band
+inline std::vector<Biquad> gently(double lo, double hi, double rate) { const double a = std::tan(kPi * lo / rate), b = std::tan(kPi * hi / rate), d = 1 / (1 + b - a + a * b), g = (b - a) * d; return {{g, 0, -g, 2 * (a * b - 1) * d, (1 - b + a + a * b) * d}}; }
 inline Row low(Row x, double hz, double rate = 48000) { throughBothWays(x, passes(hz, false, rate)); return x; }
 inline Row high(Row x, double hz, double rate = 48000) { throughBothWays(x, passes(hz, true, rate)); return x; }
 inline Row band(Row x, double lo, double hi, double rate = 48000) { throughBothWays(x, passes(lo, hi, rate)); return x; }
@@ -100,9 +102,9 @@ inline Two hiss(Draw& d, int n) { Two y(n); for (int i = 0; i < n; ++i) { y.l[i]
 template <class F> inline Two shaped(Two y, F&& level) { for (int i = 0; i < y.size(); ++i) { const double g = level(i); y.l[i] *= g; y.r[i] *= g; } return y; }
 
 // the end of every sound: its deepest rumble off, driven, cut where it can no longer be heard, faded, its loudest moment at one
-inline Two finished(Two y, double drive, double fade = .12, double low_ = 30, int in = 48) {
+inline Two finished(Two y, double drive, double fade = .12, double low_ = 30, int in = 48, double unheard = .0015, double calm = 100) {
     y.each([&](Row& x) { x = high(std::move(x), low_); }); double m = std::max(most(y.l), most(y.r)); const double over = std::tanh(drive); y.each([&](Row& x) { for (double& v : x) v = std::tanh(v / m * drive) / over; });
-    const int n = y.size(); Row e(n); for (int i = 0; i < n; ++i) e[i] = std::max(std::fabs(y.l[i]), std::fabs(y.r[i])); const Row w = bell(100); int i = n - 1; while (i > 0 && smoothAt(e, w, i) <= .0015) i -= std::min(i, 16); int last = std::min(n - 1, i + 15); while (last > i && smoothAt(e, w, last) <= .0015) --last;
+    const int n = y.size(); Row e(n); for (int i = 0; i < n; ++i) e[i] = std::max(std::fabs(y.l[i]), std::fabs(y.r[i])); const Row w = bell(calm); int i = n - 1; while (i > 0 && smoothAt(e, w, i) <= unheard) i -= std::min(i, 16); int last = std::min(n - 1, i + 15); while (last > i && smoothAt(e, w, last) <= unheard) --last;
     y.l.resize(last + 1); y.r.resize(last + 1); const int k = std::min((int)(fade * 48000), (last + 1) / 3); for (int j = 0; j < k; ++j) { const double c = std::cos(kPi / 2 * j / (k - 1)), g = c * c; y.l[last + 1 - k + j] *= g; y.r[last + 1 - k + j] *= g; } for (int j = 0; j < in && j <= last; ++j) { y.l[j] *= j / (in - 1.); y.r[j] *= j / (in - 1.); }
     m = std::max(most(y.l), most(y.r)); y.each([&](Row& x) { for (double& v : x) v /= m; }); return y; }
 

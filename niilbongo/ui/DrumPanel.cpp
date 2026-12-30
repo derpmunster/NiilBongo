@@ -301,6 +301,7 @@ public:
     std::vector<Area> onPaint(Graphics& g, bool fresh) override { std::vector<Area> a; event([&] { a = paint(g, fresh); }); return a; }
     void onPaintPart(Graphics& g, const Area& part) override { event([&] { paintPart(g, part); }); }
     void tick() {
+        if (coming && --coming->ticks <= 0) { const auto c = std::move(coming); useKit(c->kit, c->multi); }
         follow();
         for (int w = 0; w < 2; ++w) { const uint32_t bits = d.hit[w].exchange(0); for (int b = 0; b < 32; ++b) if (bits >> b & 1) lit[w * 32 + b] = 1; }
         for (int i = 0; i < kPadsPerBank; ++i) { float& l = lit[bank * kPadsPerBank + i]; if (l > 0) { hurt(padBox(i)); l = l < .06f ? 0 : l * .78f; } }
@@ -580,7 +581,7 @@ private:
         else if (b == BMute) { pad().fx.mute = pad().fx.mute > .5f ? 0.f : 1.f; changed(); }
         else if (b == BSolo) { pad().fx.solo = pad().fx.solo > .5f ? 0.f : 1.f; changed(); }
         else if (b == BName) startTyping(PadName, toWide(pad().name), btn[BName]);
-        else if (b == BPrev || b == BNext) useKit(factoryKit(stepKit(factoryIndex(), b == BNext ? 1 : -1))); // in the kit menu's order
+        else if (b == BPrev || b == BNext) pickKit(factoryKit(stepKit(coming ? factoryIndexOf(coming->kit) : factoryIndex(), b == BNext ? 1 : -1))); // in the kit menu's order
         else if (b == BKit) kitMenu();
         else if (b == BMenu) mainMenu();
         else if (b == BUndo) step(undo, redo);
@@ -673,7 +674,11 @@ private:
         if (!dir.empty()) platform::reveal(dir);
     }
     int factoryIndex() const { for (int i = 0; i < kNumFactoryKits; ++i) if (!std::strcmp(kFactoryKits[i].name, d.kit.name) && d.kit.kind == kFactoryKits[i].kind) return i; return -1; }
-    void useKit(const Kit& k, int multi = -1) { look(); if (!std::strcmp(seen.name, held.name)) watchFlush(); /* 1.0.15: a knob turned a moment ago, here or by the song, belongs to the kit that goes */ handAt = platform::ticks(); switchKit(d, k, multi); host.kitChanged(); host.stateChanged(); layer = 0; }
+    // 1.6.0: a kit whose sounds have to be made first (Made.h) keeps the window waiting, up to a second or two on a slow computer. So the line at the
+    // bottom says it before, and the kit comes in at the window's next tick but one, when that has been drawn. The old one plays on until it is there
+    struct Coming { Kit kit; int multi, ticks; }; std::unique_ptr<Coming> coming;
+    void pickKit(const Kit& k, int multi = -1) { if (!soundsMissing(k)) return useKit(k, multi); coming.reset(new Coming{k, multi, 2}); hurt(hintBox); show(); }
+    void useKit(const Kit& k, int multi = -1) { coming.reset(); look(); if (!std::strcmp(seen.name, held.name)) watchFlush(); /* 1.0.15: a knob turned a moment ago, here or by the song, belongs to the kit that goes */ handAt = platform::ticks(); switchKit(d, k, multi); host.kitChanged(); host.stateChanged(); layer = 0; }
     // ---------- grooves ----------
     int ownGroove() const { const int k = factoryIndex(); return kFactoryGrooves[std::max(0, firstGrooveOf(k < 0 ? 0 : k))].number; } // the first groove of the kit in use
     void useGroove(int number) { { std::lock_guard<std::mutex> g(d.edit); d.places = d.leans = true; d.before14 = false; d.setGroove(number); } if (number < 0) d.grooveOn = false; host.stateChanged(); hurt(btn[BGroove]); hurt(btn[BGPlay]); hurt(grooveBox); hurt(hintBox); show(); } // the hint names the groove
@@ -781,8 +786,8 @@ private:
             else { std::vector<std::string> in; for (const auto& f : files) if (f.category == c) in.push_back(f.path); const std::string f = platform::documents() + "/NiilBongo/Shared/" + safeName(c.c_str()) + ".niilbongo"; if (savePackFile(f, c, in)) platform::revealFile(f); else message(L"The category could not be written to Documents/NiilBongo/Shared."); } }
         else if (r >= 1000 && r - 1000 < (int)files.size()) { Kit k; int newer = 0; if (loadKitFile(files[r - 1000].path, k, &newer)) { useKit(k); kitIsIn(files[r - 1000].path); tellNewer(newer); } else message(L"This file is not a NiilBongo kit, category or sound."); }
         else if (r == 8) startTyping(CategoryName, L"New category", btn[BKit]);
-        else if (r >= 100 && r < 100 + kNumFactoryKits) useKit(factoryKit(r - 100), 0);
-        else if (r >= 300 && r < 300 + kNumFactoryKits) useKit(factoryKit(r - 300), 1);
+        else if (r >= 100 && r < 100 + kNumFactoryKits) pickKit(factoryKit(r - 100), 0);
+        else if (r >= 300 && r < 300 + kNumFactoryKits) pickKit(factoryKit(r - 300), 1);
         else if (r == 1) startTyping(KitName, toWide(d.kit.name), btn[BKit]);
         else if (r == 2) { const std::string f = askOpen({"niilbongo", "niilpad", "txt"}); if (!f.empty()) openFile(f, false); }
         else if (r == 3) { std::error_code ec; fs::create_directories(fs::u8path(folder()), ec); platform::reveal(folder()); }
@@ -1225,6 +1230,7 @@ private:
     }
     static std::wstring kitsOf(int kind) { int n = 0; for (const FactoryKit& k : kFactoryKits) n += k.kind == kind; return std::to_wstring(n); }
     std::wstring hintText() {
+        if (coming) return L"One moment: making the sounds of " + toWide(coming->kit.name) + L".\nAfter this first time the kit comes in right away.";
         if (!steppedText.empty()) return steppedText;
         if (hover >= 0 && hover < (int)ctls.size()) { const Ctl& k = ctls[hover]; std::wstring l = k.of == OfAggro ? L"Aggro" : k.of == OfTouch ? toWide(paramName(kTouchParam + k.field)) : k.of == OfMaster ? toWide(kMasterFields[k.field].name) : (k.of == OfEvery || tab == TabQuick) && !ownKnob(hover) ? std::wstring(k.label) : k.of == OfSound && k.field >= 20 ? L"Vel range" : labelOf(hover); return l + L": " + valueText(hover, true) + L"\n" + hintOf(hover); }
         if (hover >= 1000 && hover < 2000) { const int i = hover - 1000; const Pad& p = d.kit.pad[bank * kPadsPerBank + i]; std::wstring id = std::wstring(1, L'A' + bank) + std::to_wstring(i + 1); // 1.0.13: the name in full, whatever the sticker could hold

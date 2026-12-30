@@ -16,7 +16,7 @@ static void wav(const char* path, const std::vector<float>& L, const std::vector
 }
 int main(int argc, char** argv) {
     const int sr = 48000; static Drums d; d.setSampleRate(sr);
-    { std::lock_guard<std::mutex> g(d.edit); d.kit = factoryKit(std::atoi(argv[1])); }
+    { std::lock_guard<std::mutex> g(d.edit); d.kit = factoryKit(std::atoi(argv[1])); } d.makeReady();
     std::string word; double bpm = 120; std::cin >> word >> bpm; d.setTempo(bpm);
     struct Ev { double t; int pad; float vel; }; std::vector<Ev> ev; Ev e; while (std::cin >> e.t >> e.pad >> e.vel) ev.push_back(e);
     double end = 0; for (auto& x : ev) end = std::max(end, x.t);

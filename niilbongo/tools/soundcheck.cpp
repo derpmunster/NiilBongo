@@ -23,7 +23,7 @@ int main(int argc, char** argv) {
             if (kit.pad[i].empty()) continue;
             dp = fresh(); Drums& d = *dp;
             { std::lock_guard<std::mutex> g(d.edit); d.kit = kit; }
-            d.flush(); d.trigger(i, vel);
+            d.makeReady(); d.flush(); d.trigger(i, vel);
             const int n = 48000 * 5; std::vector<float> L(n), R(n);
             for (int at = 0; at < n; at += 480) { float* o[2] = {L.data() + at, R.data() + at}; d.render(o, 1, 480); }
             if (dump) for (int s = 0; s < 96000; ++s) { short v = (short)std::lround(std::clamp((L[s] + R[s]) * .5f, -1.f, 1.f) * 32767); fwrite(&v, 2, 1, dump); }

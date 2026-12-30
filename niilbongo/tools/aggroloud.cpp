@@ -18,7 +18,7 @@ int main(int argc, char** argv) {
     for (int st = 0; st < kFxStates; ++st) for (int step = 0; step < kAggroSteps; ++step) for (int gr = 0; gr < 3; ++gr) {
         auto d = std::make_unique<Drums>(); d->setSampleRate(48000);
         { std::lock_guard<std::mutex> g(d->edit); d->kit = factoryKit(k); d->kit.applyFx(st, false); d->kit.aggro = (float)step / (kAggroSteps - 1); if (!limit) d->kit.master[MLimit] = 0; d->setGroove(pick[gr]); }
-        d->setTempo(d->groove.bpm); d->grooveOn = true; const int total = (int)(48000 * 60.0 / d->groove.bpm * 4 * 4);
+        d->makeReady(); d->setTempo(d->groove.bpm); d->grooveOn = true; const int total = (int)(48000 * 60.0 / d->groove.bpm * 4 * 4);
         Bq s1 = kShelf(), h1 = kHp(), s2 = kShelf(), h2 = kHp(); float L[480], R[480]; float* o[2] = {L, R}; double e = 0, rms = 0; long n = 0; float peak = 0, deep = 1;
         for (int at = 0; at < total; at += 480) { d->render(o, 1, 480); deep = std::min(deep, d->limiting.load());
             for (int i = 0; i < 480; ++i) { peak = std::max(peak, std::max(std::fabs(L[i]), std::fabs(R[i]))); const double l = h1.run(s1.run(L[i])), r = h2.run(s2.run(R[i])); if (at > 24000) { e += l * l + r * r; rms += L[i] * L[i] + R[i] * R[i]; ++n; } } }

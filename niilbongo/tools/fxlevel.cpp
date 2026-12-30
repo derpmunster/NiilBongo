@@ -19,7 +19,7 @@ int main(int argc, char** argv) {
     for (int t = 0; t < 4; ++t) hands.emplace_back([&] { for (int job; (job = next++) < (int)out.size();) { const int k = job / kFxStates, st = job % kFxStates;
             auto d = std::make_unique<Drums>(); d->setSampleRate(48000);
             { std::lock_guard<std::mutex> g(d->edit); Kit kit = factoryKit(k); kit.applyFx(st, false); kit.aggro = aggro; d->kit = kit; d->setGroove(kFactoryGrooves[firstGrooveOf(k)].number); }
-            d->setTempo(d->groove.bpm); d->grooveOn = true; const int total = (int)(48000 * 60.0 / d->groove.bpm * 4 * 8);
+            d->makeReady(); d->setTempo(d->groove.bpm); d->grooveOn = true; const int total = (int)(48000 * 60.0 / d->groove.bpm * 4 * 8);
             Bq s1 = kShelf(), h1 = kHp(), s2 = kShelf(), h2 = kHp(); float L[480], R[480]; float* o[2] = {L, R}; double e = 0; long n = 0; float gmin = 1; int blocks = 0, squeezed = 0;
             for (int at = 0; at < total; at += 480) { d->render(o, 1, 480); for (int i = 0; i < 480; ++i) { const double l = h1.run(s1.run(L[i])), r = h2.run(s2.run(R[i])); if (at > 48000) { e += l * l + r * r; ++n; } } const float gr = d->limiting.load(); gmin = std::min(gmin, gr); ++blocks; squeezed += gr < .8f; }
             char line[80]; std::snprintf(line, sizeof line, "%d %d %.2f %.1f %.1f", k, st, -0.691 + 10 * std::log10(e / n + 1e-12), 20 * std::log10(gmin + 1e-9), 100.0 * squeezed / blocks); // and the limiter: its deepest cut in dB, % of the time beyond 2 dB

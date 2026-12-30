@@ -15,7 +15,7 @@ using namespace nb;
 static void run(int k, int num, int st, float lim, double* rms, float* pk) {
   auto d = std::make_unique<Drums>(); d->setSampleRate(48000);
   { std::lock_guard<std::mutex> g(d->edit); Kit kit = factoryKit(k); kit.applyFx(st,false); kit.master[MLimit] = lim; d->kit = kit; d->setGroove(num); }
-  d->setTempo(d->groove.bpm); d->grooveOn = true; long bar = std::lround(48000*60.0/d->groove.bpm*4); float L[480],R[480]; float* o[2]={L,R};
+  d->makeReady(); d->setTempo(d->groove.bpm); d->grooveOn = true; long bar = std::lround(48000*60.0/d->groove.bpm*4); float L[480],R[480]; float* o[2]={L,R};
   double e=0; std::vector<float> a; a.reserve(4*bar+480);
   for (long at=0; at<4*bar; at+=480) { d->render(o,1,480); for(int i=0;i<480;++i){ float m=(L[i]+R[i])*.5f; e+=m*m; a.push_back(std::max(std::fabs(L[i]),std::fabs(R[i]))); } }
   *rms = 10*log10(e/(4*bar)+1e-20); std::sort(a.begin(), a.end()); *pk = 20*log10(a[(size_t)(a.size()*.999)]+1e-9);

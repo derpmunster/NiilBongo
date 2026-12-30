@@ -129,7 +129,7 @@ struct Soak {
 int main(int argc, char** argv) {
     if (argc > 3 && !std::strcmp(argv[1], "every")) { auto s = std::make_unique<Soak>(1); s->every(std::atoi(argv[2]), std::atoi(argv[3])); return s->faults != 0; } // soak every <part> <of so many>
     const uint32_t seed = argc > 1 ? (uint32_t)std::strtoul(argv[1], nullptr, 10) : 1; const long steps = argc > 2 ? std::atol(argv[2]) : 5000;
-    auto s = std::make_unique<Soak>(seed); { std::lock_guard<std::mutex> q(s->d->edit); s->d->kit = factoryKit(s->pick(kNumFactoryKits)); }
+    auto s = std::make_unique<Soak>(seed); { std::lock_guard<std::mutex> q(s->d->edit); s->d->kit = factoryKit(s->pick(kNumFactoryKits)); } s->d->makeReady();
     for (; s->step < steps && s->faults < 3; ++s->step) s->act(); s->quiet();
     std::printf("seed %u: %ld steps, %.0f s of sound, longest tail %.0f s, slowest block %.2f of its time, %d faults\n", seed, s->step, s->seconds, s->longestTail, s->slowest, s->faults); return s->faults != 0;
 }

@@ -62,6 +62,7 @@ public:
             case FPD_Flush: { Lock l(m); if (!playing && !d.offline) d.halt(); d.flush(!d.offline); break; } // FL sends it at Stop too, also when the song stands already: then it ends a groove on Play. A rendered file begins with nothing
             case FPD_SetPlaying: if (!playing.exchange(value != 0) && !value) d.halt(); break; // may come from the mixing thread
             case FPD_SetTimeSig: if (value && ((PTimeSigInfo)value)->PPQ > 0) ppq = ((PTimeSigInfo)value)->PPQ; break;
+            case FPD_UseVoiceLevels: return index == 0 ? 2 : 0; // 1.6.0: a note's Mod X, by a name of our own
             case FPD_GetParamInfo: if (index >= 0 && index < kNumParams) { const SoundField& f = paramField((int)index); return f.steps ? PI_CantInterpolate : f.lo < 0 && !f.log ? PI_Centered : 0; } break;
         }
         return 0;
@@ -85,6 +86,7 @@ public:
         if (section == FPN_Preset && index >= 0 && index < kNumFactoryKits) std::snprintf(name, 64, "%s", kFactoryKits[hostKitAt(index)].name);
         else if (section == FPN_Param && index >= 0 && index < kNumParams) std::strcpy(name, paramName(index).c_str());
         else if (section == FPN_ParamValue && index >= 0 && index < kNumParams) formatParam(index, fromNorm(paramField(index), value / (float)kScale), name, 64);
+        else if (index == 0 && (section == FPN_VoiceLevel || section == FPN_VoiceLevelHint)) std::strcpy(name, section == FPN_VoiceLevel ? "Mod X (run-up)" : "To the right a sound starts closer to its blow");
         else if (section == FPN_Semitone && index >= 0 && index < 128) { std::lock_guard<std::mutex> g(d.edit); std::snprintf(name, 24, "%s", keyName(d.kit, index).c_str()); } // pad names in the piano roll
     }
     int _stdcall ProcessEvent(int id, int value, int flags) override {
@@ -127,7 +129,7 @@ public:
     TVoiceHandle _stdcall TriggerVoice(PVoiceParams p, intptr_t tag) override {
         Lock l(m);
         int i = 0; while (i < kLive && live[i].handle) ++i; const bool room = i < kLive; // without room FL gets no handle, so it can't tell when the note ends: it plays like a tap on the pad
-        listen(p); const int note = noteOf(*p); const uint32_t hit = d.tapNote(note, strengthOf(p->InitLevels.Vol), d.places ? p->InitLevels.Pan : 0.f, room, fineOf(*p)); // played at the start of the render that follows
+        listen(p); const int note = noteOf(*p); const uint32_t hit = d.tapNote(note, strengthOf(p->InitLevels.Vol), d.places ? p->InitLevels.Pan : 0.f, room, fineOf(*p), begunOf(*p)); // played at the start of the render that follows
         if (!room) return FVH_Null;
         live[i] = {tag, (TVoiceHandle)(++serial * kLive + i + 1), note, false, p, hit}; return live[i].handle; // a handle is never used twice, so a late Voice_Kill cannot hit a newer voice
     }
@@ -152,14 +154,14 @@ public:
     Drums& drums() override { return d; }
     bool insideFL() const override { return true; }
     bool toPianoRoll() override { // the groove into this channel's piano roll, at the start of the current pattern, once through
-        Pattern p; int notes[kPads]; { std::lock_guard<std::mutex> g(d.edit); if (!d.places) { d.places = true; d.readTouched(d.groove.number); } p = d.groove; for (int i = 0; i < kPads; ++i) notes[i] = (int)d.kit.pad[i].fx.note; }
+        Pattern p; int notes[kPads]; { std::lock_guard<std::mutex> g(d.edit); if (!d.places) { d.places = true; d.readTouched(d.groove.number); } p = d.groove; wholeBars(p); startInside(p, d.kit, d.readAt()); for (int i = 0; i < kPads; ++i) notes[i] = (int)d.kit.pad[i].fx.note; }
         if (!p.count) return false;
-        wholeBars(p); const std::vector<NoteSpan> spans = noteSpans(p, notes, ppq.load()); // no note crosses the last bar line, so the pattern loops
+        const std::vector<NoteSpan> spans = noteSpans(p, notes, ppq.load()); // no note crosses the last bar line, so the pattern loops
         std::vector<char> mem(sizeof(TNotesParams) + sizeof(TNoteParams) * (size_t)p.count); auto* np = reinterpret_cast<PNotesParams>(mem.data());
         np->Target = 1; np->Flags = 0; np->PatNum = -1; np->ChanNum = -1; np->Count = 0; // Flags 0: added to what is there, nothing deleted
         for (int i = 0; i < p.count; ++i) { const GrooveHit& h = p.hit[i]; const NoteSpan at = spans[i]; if (!at.length) continue; TNoteParams& n = np->NoteParams[np->Count++];
             const float vel = oldStrengths ? velocityOf(h.vel) : h.vel; // in an old project: the velocity that it plays this hard
-            n = {}; n.Position = at.from; n.Length = at.length; n.Pan = (int)std::lround(h.pan * 64); std::memcpy(&n.Vol, &vel, sizeof n.Vol); n.Note = (short)notes[h.pad]; }
+            n = {}; n.Position = at.from; n.Length = at.length; n.Pan = (int)std::lround(h.pan * 64); std::memcpy(&n.Vol, &vel, sizeof n.Vol); n.Note = (short)notes[h.pad]; n.FCut = h.begun; }
         fl->Dispatcher(HostTag, FHD_AddNotesToPR, 0, (intptr_t)np); // 1.0.14: Vol is a float, 0 to 1, whatever the C++ header says (int): FL is written in Delphi, whose header has "Vol: Single; // default=100/128". Read as FL does, 1 to 128 in an int is 0: every note came in silent (Eetu, 2026-12-23)
         return true;
     }
@@ -192,6 +194,7 @@ private:
     // with the channel's pitch. Up to 1.0.13 InitLevels was read as counted from C5 too: a note on a pad's own key was silent and played five
     // octaves lower (Eetu, 2026-12-23). A project from then may have its notes down there, so in one a key without a pad plays the pad five octaves up.
     static float fineOf(const TVoiceParams& p) { const float at = p.InitLevels.Pitch / 100; return std::isfinite(at) ? at - std::round(at) : 0.f; } // 1.1.0: a note's fine pitch, in semitones, for the melody on the lower keys
+    static float begunOf(const TVoiceParams& p) { const float x = p.InitLevels.FCut; return x > .02f && x <= 1 ? x : 0.f; } // 1.6.0: a note's Mod X, -1 to 1 with 0 in the middle: to the right a sound with a run-up starts so far inside it
     int noteOf(const TVoiceParams& p) const {
         const int note = (int)std::lround(p.InitLevels.Pitch / 100); if (!lowNotes) return note;
         for (const Pad& q : d.kit.pad) if ((int)q.fx.note == note && !q.empty()) return note;

@@ -34,7 +34,7 @@ int main(int argc, char** argv) {
             if (kit.pad[i].empty() || (argc > 1 && !only.count({k, i}))) continue;
             dp = fresh(); Drums& d = *dp;
             { std::lock_guard<std::mutex> g(d.edit); d.kit = kit; float* m = d.kit.master; m[MRevLevel] = m[MDlyLevel] = m[MComp] = m[MGlue] = m[MTape] = m[MLimit] = 0; m[MVolume] = 0;
-              for (auto& p : d.kit.pad) { p.fx.level = 0; p.fx.reverb = p.fx.delay = 0; p.fx.pan = 0; for (auto& l : p.layer) l.vary = 0; } for (auto& f : d.kit.fxs) f.trim = 0; } /* 1.0.8: the FX state's loudness trim is not the pad's */
+              for (auto& p : d.kit.pad) { p.fx.level = 0; p.fx.reverb = p.fx.delay = 0; p.fx.pan = 0; for (auto& l : p.layer) l.vary = 0; } for (auto& f : d.kit.fxs) f.trim = 0; } /* 1.0.8: the FX state's loudness trim is not the pad's */ d.makeReady();
             bool bronze = false; for (const auto& l : kit.pad[i].layer) bronze |= l.on > .5f && (int)std::lround(l.model) == Bronze;
             const float character = bronze ? 0 : kit.pad[i].fx.character; double more = 0, high = 0; { std::lock_guard<std::mutex> g(d.edit); d.kit.pad[i].fx.character = 0; }
             if (character != 0) { auto h = fresh(); { std::lock_guard<std::mutex> g(h->edit); h->kit = d.kit; } const Hits a = hits(*h, kit.pad[i], i, character), b = hits(*h, kit.pad[i], i, 0); more = a.loud - b.loud; high = a.peak - b.peak - more; }

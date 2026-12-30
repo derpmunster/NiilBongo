@@ -1,7 +1,10 @@
 NiilBongo @V@ for Windows 10 and 11 and for macOS 10.15 or later, on Intel and Apple Silicon Macs.
 
 **New since 1.5.0**
-@NEWS@ (the voices kits go here once the owner has approved their last sounds and grooves; the drafts are in dev/guide-next.md)
+- **Cyberpunk Voices, a new kit:** 64 sounds of people inside machines, from pistons and mech steps to robotic voices, and 16 grooves.
+- **Tribal Voices, a new kit:** 64 sounds of a tribe around its drums, with hides, horns, shouts, battle cries, bellows and a low choir, and 16 grooves.
+- **Stutter,** a new knob for the sounds of both kits, chops a sound up in time with your song.
+- Every sound in them is synthesized. The first time you pick one of the two, it takes a moment to work its sounds out.
 - **Every stroke sounds:** in 18 grooves of 13 drum kits, tambourine strokes of a certain strength were silent. In an older project, pick the kit again to hear them.
 - **Layers meet:** Split velocity evenly leaves no gap between two layers, and Vel range goes by whole numbers.
 - **Whole sounds:** Export every pad as a WAV file no longer cuts the longest risers and bells.

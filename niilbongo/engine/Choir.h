@@ -1,5 +1,5 @@
 // 1.6.0 (Eetu: "low register elvish choir voices from Jousimies"): short words of a language that nobody speaks, sung low by a choir of men. The singers
-// are those of Jousimies 1.2.0, the author's other synth: the files in choir/ are its own, unchanged (a fix belongs there first), and this file asks
+// are those of Jousimies 1.2.0, the author's other synth: the files in choir/ are its own, unchanged but for one line (a fix belongs there first), and this file asks
 // them for one word. Folds, lungs, tongues and lips are worked out, no recording is in there.
 #pragma once
 #pragma push_macro("small")

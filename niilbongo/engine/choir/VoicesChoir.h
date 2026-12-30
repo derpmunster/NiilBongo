@@ -1987,7 +1987,8 @@ private:
     {
         const float x = clampf ((m.effort - kSoftly) * (2.0f / (kLoudly - kSoftly)), 0.0f, 2.0f);
         const int   k = std::min (1, (int) x);
-        const auto  by = [k, t = x - (float) k] (const float (&of)[3]) { return mix (of[k], of[k + 1], t); };
+        const float t = x - (float) k; // NiilBongo: named here, since GCC's Objective-C++ (the Mac window's test) can't read it inside the brackets
+        const auto  by = [k, t] (const float (&of)[3]) { return mix (of[k], of[k + 1], t); };
         const Four thin = of (q.thin), apart = of (q.apartNow), tip = of (q.tip);
         const float chest = std::log2 (by (kFoldsHz[0])), head = std::log2 (by (kFoldsHz[1]));
         Swing w;

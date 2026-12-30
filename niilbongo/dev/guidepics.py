@@ -1,6 +1,6 @@
 """The pictures in the user's guide, taken from the plugin's own window. Build the DLL first (bash niilbongo/dev-test.sh), then
     python3 niilbongo/dev/guidepics.py /tmp/guidepics
-writes 1-window, 2-stickers, 3-aggro, 4-sound, 5-touch, 6-flair, 7-looks, 8-cinematic, 9-synthetic, 10-fantasy and 11-chiptune as PNG files. They are uploaded to the online guide by
+writes 1-window, 2-stickers, 3-aggro, 4-sound, 5-touch, 6-flair, 7-looks, 8-cinematic, 9-synthetic, 10-fantasy, 11-chiptune, 12-hybrid, 13-cyberpunk and 14-tribal as PNG files. They are uploaded to the online guide by
 hand; dev/HANDOFF.md says where each one goes. Everything is taken at 200 %, so the pictures stay sharp in print."""
 import shlex, subprocess, sys
 from pathlib import Path
@@ -20,6 +20,7 @@ def save(im, name): im.save(OUT / f'{name}.png'); print(name, *im.size)
 
 HOUSE = 'click 36 620 pump 200 click 36 620 click 302 458 pump 1500'     # Play chooses House Main, a second click stops it; then the snare
 QUICK, SOUND, TOUCH, FLAIR = (f'click {492 + 62 * i + 29} 32 pump 200' for i in (0, 1, 4, 5))
+def back(n): return 'click 212 32 pump 900 ' * n + 'pump 1500'             # the last kits of the menu, by the left arrow from House: so a cinematic kit opens in its hall
 AWAY = 'move 700 560 pump 200'                                           # off every control, so the hint lines rest
 
 shots(0, f'{HOUSE} move 682 328 shot gwin '                              # over Snap: the hint lines explain it
@@ -27,10 +28,12 @@ shots(0, f'{HOUSE} move 682 328 shot gwin '                              # over 
          f'{TOUCH} {AWAY} shot gtouch {FLAIR} click 540 175 {AWAY} shot gflair')
 shots(0, 'click 460 32 ' * 13 + f'pump 400 click 302 458 pump 1500 {SOUND} {AWAY} shot gsound')  # GM Acoustic, whose snare has two layers
 shots(0, 'kit 0 rename 21 "My sound" shot gsta click 80 567 pump 200 shot gstb')         # banks A and B, with one pad renamed as a user might
-shots(0, f'click 212 32 pump 600 click 212 32 pump 600 click 212 32 pump 600 click 212 32 pump 600 click 80 567 pump 200 click 70 473 pump 1500 {QUICK} {AWAY} shot gcin')  # the last kit but three in the menu, its bank B
-shots(0, f'click 212 32 pump 600 click 212 32 pump 600 click 212 32 pump 600 click 165 567 pump 200 click 185 473 pump 1500 {QUICK} {AWAY} shot gsyn')  # the last kit but two, its bank D
-shots(0, f'click 212 32 pump 600 click 212 32 pump 600 click 122 567 pump 200 click 70 473 pump 1500 {QUICK} {AWAY} shot gfan')  # the last kit but one, its bank C
-shots(0, f'click 212 32 pump 600 click 80 567 pump 200 click 70 357 pump 1500 {QUICK} {AWAY} shot ghyb')  # the last kit, its bank B
+shots(0, f'{back(6)} click 80 567 pump 200 click 70 473 pump 1500 {QUICK} {AWAY} shot gcin')                                       # Cinematic Acoustic, its bank B
+shots(0, f'{back(5)} click 165 567 pump 200 click 185 473 pump 1500 {QUICK} {AWAY} shot gsyn')                                     # Cinematic Synthetic, its bank D
+shots(0, f'{back(4)} click 122 567 pump 200 click 70 473 pump 1500 {QUICK} {AWAY} shot gfan')                                      # Cinematic Fantasy, its bank C
+shots(0, f'{back(3)} click 80 567 pump 200 click 70 357 pump 1500 {QUICK} {AWAY} shot ghyb')                                       # Cinematic Hybrid, its bank B
+shots(0, f'{back(2)} click 122 567 pump 200 click 70 473 pump 1500 {QUICK} {AWAY} shot gcyb')                                      # Cyberpunk Voices, its bank C, a pad with a stutter
+shots(0, f'{back(1)} click 122 567 pump 200 click 70 241 pump 1500 {QUICK} {AWAY} shot gtri')                                      # Tribal Voices, its bank C, the choir
 shots(0, f'kit 27 click 122 567 pump 200 click 70 357 pump 1500 {QUICK} click 530 440 {AWAY} shot gchip')                      # Chiptune, its bank of game sounds
 
 # 1. The whole window, its four areas numbered in the margins.
@@ -79,3 +82,9 @@ save(shot('gchip'), '11-chiptune')
 
 # 12. The hybrid one, its bank with the clock and the sonar.
 save(shot('ghyb'), '12-hybrid')
+
+# 13. Cyberpunk Voices, its bank with the voices.
+save(shot('gcyb'), '13-cyberpunk')
+
+# 14. Tribal Voices, its bank with the breaths and the choir.
+save(shot('gtri'), '14-tribal')

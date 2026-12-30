@@ -8,33 +8,34 @@
 # brushes only in the Jazz kit's brush grooves, and the percussion kits never louder than the drums (1.0.13); every example that does not show a setting
 # switching is a dry final mix (Mix, mastered by master.h); Room, Big and AGGRO are heard only in the examples at the end that show them off (1.0.13);
 # a crash only after a fill or where a part starts, at most one in an electronic example; no pad named after its echo, no cowbell all the way, no vinyl crackle (1.0.14).
-# The upright short video's examples, by their number in this list, under a minute with its three seconds of end card (dev/video.sh). For 1.5.0 a fast one, the new kit, the videogame one, AGGRO:
-# short: 2, 11, 12, 25
-> NiilBongo {V} groove reel ({LEN}). Every groove is a factory groove, played and mixed by NiilBongo {V} itself, then mastered like a finished track (bus compression and a limiter). Every sound is synthesized; there are no recordings in it.
-> New: Cinematic Hybrid, an orchestra's drums fused with a machine's, a clock, a sonar, swells and stops, plays The Last Minute. The electronic kits are completely dry.
-> Reverb is heard only in the four cinematic kits, which play in their hall, and at the end, where two examples switch their settings as they play: the FX setting goes Dry, Mix, Room, Big, and AGGRO rises from 0 (mellow) to 100 (max AGGRO).
-0:15:2:4:516@3 | House Paradise Loft | (House; 118 BPM)
-23:54:2:8:772@4 | DnB Neuro | (Tech DnB; 174 BPM)
-5:94:2:4:518 | Hip-Hop Queens Night | (Hip-Hop; 94 BPM)
-2:38:2:4:516@4 | Trance Tech | (Trance; 136 BPM)
-4:64:2:4:772@2 | Jungle Amen | (Jungle; 165 BPM)
-10:167:2:4:518 | Lo-fi Tape | (Lo-fi Chill; 86 BPM)
-6:103:2:4:518 | Trap Hard | (Trap; 150 BPM)
-3:60:2:8:516@2 | DnB Inner Soul | (DnB; 170 BPM)
-8:131:2:4:516@1 | Electro Breaker | (Electro; 132 BPM)
-9:157:2:4:518 | Breakbeat Funky Sixteen | (Breakbeat; 101 BPM)
-28:463:3:8:518 | The Last Minute | (Cinematic Hybrid, a new kit, in its hall; 126 BPM)
-27:433:2:4:518 | First Level | (Chiptune; 140 BPM)
-24:397:3:4:514 | Log Drive | (Cinematic Acoustic, in its hall; 108 BPM)
-11:187:2:4:1030 | Rock Tom Groove | (Pop Rock; 110 BPM)
-21:348:2:8:1030 | Jazz Mambo | (Jazz; 190 BPM)
-25:411:3:4:514 | Power Grid | (Cinematic Synthetic, in its hall; 100 BPM)
-20:329:2:4:1030 | GM Latin Rock | (GM Acoustic; 108 BPM)
-22:359:2:8:6 | Metal D-Beat | (Metal; 160 BPM)
-26:425:3:4:514 | Night Hunt | (Cinematic Fantasy, in its hall; 132 BPM)
-1:19:2:4:518:13:218:2 | Techno Broken + Soukous | (Techno and Afro kits together; 132 BPM)
-9:150:2:4:518:14:226:2 | Breakbeat Funky Drummer + Saidi | (Breakbeat and Middle Eastern kits together; 100 BPM)
-12:197:2:4:518 | Latin Cha Cha | (Latin; 116 BPM)
-15:251:2:4:518 | Damru Pulse | (Indian; 100 BPM)
-7:112:0:8:526 | Synthwave Main, the FX settings | (118 BPM, AGGRO at 50) | Dry;Mix;Room;Big
-1:25:2:8:534 | Techno Peak, AGGRO | (138 BPM, in Mix) | AGGRO 0;AGGRO 25;AGGRO 50;AGGRO 75, rising to 100
+# The upright short video's examples, by their number in this list, under a minute with its three seconds of end card (dev/video.sh). For 1.6.0:
+# short: 2, 11, 20, 26
+> NiilBongo {V} groove reel ({LEN}). Every groove is a factory groove, played and mixed by NiilBongo {V} itself, then mastered like a finished track (bus compression and a limiter). Every sound is synthesized, the voices too; there are no recordings in it.
+> New: two kits with voices. Cyberpunk Voices plays Roll Call, in which a machine calls and a horde answers, and Tribal Voices plays The Hill Answers, with a low choir. The electronic kits are completely dry.
+> Reverb is heard only in the six cinematic kits, which play in their hall, and at the end, where two examples switch their settings as they play: the FX setting goes Dry, Mix, Room, Big, and AGGRO rises from 0 (mellow) to 100 (max AGGRO).
+0:13:2:4:516@3 | House Jack Track | (House; 122 BPM)
+23:57:2:4:772@4 | DnB Dancefloor | (Tech DnB; 175 BPM)
+5:87:2:4:518 | Hip-Hop East Coast | (Hip-Hop; 92 BPM)
+2:37:2:4:516@4 | Trance Psy | (Trance; 142 BPM)
+4:76:2:4:772@2 | Jungle Soul Pride | (Jungle; 165 BPM)
+10:163:2:4:518 | Lo-fi Rainy | (Lo-fi Chill; 80 BPM)
+6:102:2:4:518 | Trap Melodic | (Trap; 136 BPM)
+3:56:2:8:516@2 | DnB Steppy | (DnB; 174 BPM)
+8:136:2:4:516@1 | Electro Freestyle | (Electro; 118 BPM)
+9:154:2:4:518 | Breakbeat Bouncy | (Breakbeat; 124 BPM)
+29:478:3:4:514 | Roll Call | (Cyberpunk Voices, a new kit, in its hall; 84 BPM)
+27:443:2:4:518 | Arcade Floor | (Chiptune; 126 BPM)
+24:388:3:4:514 | War March | (Cinematic Acoustic, in its hall; 88 BPM)
+11:177:2:4:1030 | Rock Driving | (Pop Rock; 132 BPM)
+21:351:2:4:1030 | Jazz Second Line | (Jazz; 104 BPM)
+25:413:3:4:514 | Short Circuit | (Cinematic Synthetic, in its hall; 120 BPM)
+20:331:2:4:1030 | GM Country Train | (GM Acoustic; 150 BPM)
+22:357:2:4:6 | Metal Gallop | (Metal; 150 BPM)
+26:428:3:4:514 | Host at Dawn | (Cinematic Fantasy, in its hall; 88 BPM)
+30:495:3:4:514 | The Hill Answers | (Tribal Voices, a new kit, in its hall; 116 BPM)
+0:3:2:4:518:13:211:2 | House Tribal + Afro Highlife | (House and Afro kits together; 124 BPM)
+28:457:3:4:514 | Hammer and Hide | (Cinematic Hybrid, in its hall; 100 BPM)
+14:228:2:4:518 | Malfuf | (Middle Eastern; 120 BPM)
+13:210:2:4:518 | Afrobeat | (Afro; 104 BPM)
+7:120:0:8:526 | Synthwave Pop, the FX settings | (116 BPM, AGGRO at 50) | Dry;Mix;Room;Big
+1:22:2:8:534 | Techno Industrial, AGGRO | (136 BPM, in Mix) | AGGRO 0;AGGRO 25;AGGRO 50;AGGRO 75, rising to 100

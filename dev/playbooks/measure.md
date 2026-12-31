@@ -19,7 +19,7 @@ Each ends with a line "... 0 differ" and prints what differs. On two busy cores 
 
 | Tool | Looks at | Not at |
 | --- | --- | --- |
-| `old.sh` | Six projects of each kit 0 to 22: as made, FX and AGGRO, master, pads, layers and host knobs turned at random; pads at 48 and some at 96 kHz; a long session; the project's groove | The kits 23 to 30, Flair, Stutter, Players and the curves, notes' pan |
+| `old.sh` | Six projects of each kit 0 to 22: as made, FX and AGGRO, master, pads, layers and host knobs turned at random; pads at 48 and some at 96 kHz; a long session; the project's groove | The kits 23 to 30, Flair, Stutter, Players and the curves, turned Character and Tuning groups, notes' pan |
 | `same.sh` | Factory kits 0 to 22 as both versions make them, 48 kHz | The kits 23 to 30, today's drummers' hands |
 | `duel.sh` | About one second of each main groove of every kit that has some, FX and AGGRO mixed | Pads no groove plays early, Tech DnB (no grooves of its own) |
 | All three | The engine | The wrappers, the window, FL's bits after `NOT1` |
@@ -40,6 +40,20 @@ A difference in the last digits only: the order of operations in a loop has chan
 ## When a sound shall change
 
 It is switched by a mark that old projects lack ([ARCHITECTURE](../ARCHITECTURE.md#saved-state)). Then `old.sh` says 0, and `same.sh` and `duel.sh` show exactly the sounds you meant. A fault that every ear would call one may be cured for everyone: say so in the release notes, and list what moves.
+
+## Benches that judge, not compare
+
+No pass or fail: numbers to read, before and after. The head of each file has its command.
+
+| Question | In `niilbongo/tools/audit/` |
+| --- | --- |
+| Everything at once, 40 minutes | `bash niilbongo/dev/audit.sh <folder>` runs the grooves, kits, mix and layering ones |
+| Do grooves play like drummers of the style? | `groovedump.cpp` with `grooveaudit.py`; `genrerules.py`; `balance.cpp` for left and right |
+| Is a kit even, do pads mask each other? | `kitaudit.cpp` with `kitaudit.py`; `note.py` for note against noise |
+| How does it sit in a mix, how wet is it? | `mixaudit.cpp` with `mixreport.py`; `space.cpp`, `tilt.cpp`, `layering.cpp` |
+| Cymbals, brushes | `cymbals.cpp`, `splash.py`, `crashweight.cpp`; `brushes.cpp` |
+
+A hit against a recording: `niilbongo/dev/measure.py`. Which pad is on which track of a multitrack kit: `niilbongo/tools/tracks.cpp`.
 
 ## Load
 

@@ -2,7 +2,7 @@
 
 Read this to add a kit, change a pad's sound, or set levels. For new models, cymbals or hits read [sound.md](sound.md) first; for grooves [grooves.md](grooves.md). Commands from the repository's root.
 
-**The owner hears it first.** Sounds, then grooves, go to the owner as files, one family or bank at a time, and nothing goes into a kit before the yes. One pad as a WAV, without the kit's effects: `g++ -std=c++17 -O2 -w niilbongo/tools/hit.cpp -lpthread -o /tmp/hit && /tmp/hit <kit> <pad> out.wav [velocity]` (both count from 0). A sound that is in no kit: `niilbongo/tools/try.cpp`, its head says how.
+**The owner hears it first.** Sounds, then grooves, go to the owner as files, one family or bank at a time, and nothing goes into a kit before the yes. One pad as a WAV, without reverb, echo and limiter: `g++ -std=c++17 -O2 -w niilbongo/tools/hit.cpp -lpthread -o /tmp/hit && /tmp/hit <kit> <pad> out.wav [velocity]` (both count from 0). A sound that is in no kit: `niilbongo/tools/try.cpp`, its head says how.
 
 ## What is where
 
@@ -39,7 +39,9 @@ Then, for a drum or percussion kit, in this order. Each is a file you write only
 | `fxlevel.py` | The four FX states equally loud | Adds to `fxtrims.txt`, all kits; twice is enough |
 | `aggrotrim.py --kit "<name>"` | As loud at every AGGRO setting as at 50 | With `--write` it sets this kit's lines. Without `--kit` it measures and rewrites all kits |
 
-Their commands stand at the head of each file. After each one run `kits.py`, and look at `git diff`: lines of kits you did not touch go back.
+Their commands stand at the head of each file, for `fxlevel.py` in `fxlevel.cpp`. After each one run `kits.py`, and look at `git diff`: lines of kits you did not touch go back.
+
+**FX states** of a kit are tables in `kits.py`: `BIG`, `MIX_ROOM`, `MIX_BUS`, `SPACE` by kit, `ROOM_SEND`, `BIG_SEND`, `MIX_SEND` by role, `CINEMA` for the cinematic ones. A project holds them as values. After a change: `fxlevel.py`, then `aggrotrim.py`.
 
 ## Add a kit
 

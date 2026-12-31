@@ -1,22 +1,8 @@
 NiilBongo @V@ for Windows 10 and 11 and for macOS 10.15 or later, on Intel and Apple Silicon Macs.
 
-**New since 1.5.0**
-- **Cyberpunk Voices, a new kit:** 64 sounds of people inside machines, from pistons and mech steps to robotic voices, and 16 grooves.
-- **Tribal Voices, a new kit:** 64 sounds of a tribe around its drums, with hides, horns, shouts, battle cries, bellows and a low choir, and 16 grooves.
-- **Stutter,** a new knob for the sounds of both kits, chops a sound up in time with your song.
-- Every sound in them is synthesized. The first time you pick one of the two, it takes a moment to work its sounds out.
-- **Every stroke sounds:** in 18 grooves of 13 drum kits, tambourine strokes of a certain strength were silent. In an older project, pick the kit again to hear them.
-- **Layers meet:** Split velocity evenly leaves no gap between two layers, and Vel range goes by whole numbers.
-- **Whole sounds:** Export every pad as a WAV file no longer cuts the longest risers and bells.
-- **Bars of three and five:** a groove dragged out as MIDI says how many beats its bars have.
-- **Ten Heartbeats** in Cinematic Fantasy has lost the click on its second beat.
-- **Clearer words** at the bottom of the window, such as what an FX setting does in the kit you play and why a knob does nothing.
-- **Typing:** the box for a name or a value has the window's own colors.
-- **FL Studio in other languages:** its entries in a knob's right-click menu read right.
-- **4K screens:** the window opens a quarter larger the first time.
-- The groove reel is a video now, too.
-
-Your projects sound as they did, except for that click.
+**New since 1.6.0**
+@NEWS@
+- Two grooves of GM Acoustic have new names: GM Sixties Soul and GM Clavi Funk. They play as before.
 
 The user's guide lists every change under New in @V@.
 

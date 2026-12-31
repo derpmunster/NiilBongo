@@ -16,7 +16,7 @@ STYLE = {"House": "dance", "DnB": "funk", "Jungle": "funk", "Hip-Hop": "hiphop",
 MACHINE = {"Techno", "Trance", "Trap", "Synthwave", "Electro"}
 PERC = {"Middle Eastern", "Indian", "Orchestral", "Foley", "Metal and Bells", "Synthetic"}  # no drummer to measure against: flow and limbs only
 WORDS = [("Funk", "funk"), ("Swing", "jazz"), ("Jazz", "jazz"), ("Bossa", "latin"), ("Samba", "latin"), ("Songo", "afrocuban"),
-         ("Soul", "soul"), ("Motown", "soul"), ("Pop", "pop"), ("Hip", "hiphop"), ("Afro", "afrobeat")]
+         ("Soul", "soul"), ("Pop", "pop"), ("Hip", "hiphop"), ("Afro", "afrobeat")]
 def style_of(kit, name):
     k = KITS[kit]
     if k in MACHINE: return "machine"

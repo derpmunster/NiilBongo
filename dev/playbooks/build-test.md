@@ -7,7 +7,7 @@ Read this to build, to choose the tests for a change, or to read GitHub's build.
 | Command | What | Good |
 | --- | --- | --- |
 | The first one in `CLAUDE.md` | The start of the engine test: every pad sounds, kits save and load, tracks, the hash of each released kit's grooves | "0 failed"; under a minute on a free core |
-| `g++ -std=c++17 -O2 -w niilbongo/tests/EngineTest.cpp -lpthread -o /tmp/nbet && /tmp/nbet` | All of it | "0 failed", exit code 0. 7 minutes on GitHub's Windows, 11 on its Mac, 23 on two busy cores |
+| `g++ -std=c++17 -O2 -w niilbongo/tests/EngineTest.cpp -lpthread -o /tmp/nbet && /tmp/nbet` | All of it | "0 failed", exit code 0. 510 checks. 7 minutes on GitHub's Windows, 11 on its Mac, 19 to 23 on two busy cores |
 | `g++ -std=c++17 -O2 -w niilbongo/tests/StickerTest.cpp -o /tmp/nbst && /tmp/nbst` | Every factory pad's name whole on its sticker | "PASS stickers: every factory name whole", seconds |
 | `bash niilbongo/dev/habits.sh` | A hand on every knob, button and text of the window | "0 failed", 2 minutes |
 | `bash niilbongo/dev/soak.sh 3000 1 8` | The engine used at random: steps, first seed, runs. A fourth word `checked` adds the compiler's memory checks and is 15 times slower. `soak.sh every`: each groove, pad and knob once | Each seed "0 faults", exit code 0. One run of 200 steps: a minute with compiling |

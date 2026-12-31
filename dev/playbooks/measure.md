@@ -11,7 +11,7 @@ bash niilbongo/dev/same.sh niilbongo-v1.6.0          # every pad of the kits 0 t
 bash niilbongo/dev/old.sh niilbongo-v1.6.0           # projects written by that version, opened and played by both
 ```
 
-Each ends with a line "... 0 differ" and prints what differs. All build into a temporary folder and change nothing. Compare with `HEAD` too while you work: `duel.sh` without a tag does that.
+Each ends with a line "... 0 differ" and prints what differs. On two busy cores `duel.sh`, `same.sh` and `old.sh` took one, one and three and a half minutes (2026-12-31: 426 grooves, 1,785 and 11,322 sounds, 0 differ from 1.6.0). All build into a temporary folder and change nothing. Compare with `HEAD` too while you work: `duel.sh` without a tag does that.
 
 `old.sh` should say 0 against any published version; for one up to 1.0.13 it leaves the grooves out. `same.sh` compares the factory's kits, so against older versions it also shows what was changed in the kits on purpose (against 1.0.15 the kits 11, 20, 21 and 22).
 
@@ -44,7 +44,7 @@ It is switched by a mark that old projects lack ([ARCHITECTURE](../ARCHITECTURE.
 ## Load
 
 - `duel.sh` ends with the share of a core for both versions, from one run. Compare only such pairs, on a quiet machine; a longer look: `duel.sh <tag> 4` (seconds a groove), then sample rate and block.
-- A kit's grooves took 0.8 to 2.2 % of a core at 1.0.15. What crackles is the dearest single block: two cymbals at one moment, or the first beat of a groove of big hits, 80 % of a block of 64 samples at worst (1.6.0).
+- A kit's grooves took 0.8 to 2.2 % of a core at 1.0.15; the kits with voices take about 3 %. What crackles is the dearest single block: two cymbals at one moment, or the first beat of a groove of big hits, 80 % of a block of 64 samples at worst (1.6.0).
 - What made it light, for whoever changes a loop: what a knob comes to is worked out only when it moves; reverb, echo and pads rest once they are silent; values go four at a time (`F4`).
 - `FlushDenormals` stands at the top of `render()`: fading tails had made some kits three times slower.
 

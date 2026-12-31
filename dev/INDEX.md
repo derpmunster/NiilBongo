@@ -51,4 +51,4 @@
 
 Other notes: `niilbongo/dev/CYMBALS.md` has the numbers of every cymbal of 1.0.14. `niilbongo/dev/KIT-BRIEFS.md` is what each kit was meant to be in 1.0.13; its "Now" values are out of date.
 
-"Eetu" in old notes is the owner. "The branch" is `main` since the move of 2026-12-31. Run numbers from before that belong to TapparSAW's repository: `dev/ci.sh` and `dev/logpics.py` ask this one and find nothing. Paths under `/mnt/project-files` are gone or private.
+The first name in old notes is the owner's. "The branch" is `main` since the move of 2026-12-31. Run numbers from before that belong to TapparSAW's repository: `dev/ci.sh` and `dev/logpics.py` ask this one and find nothing. Paths under `/mnt/project-files` are gone or private.

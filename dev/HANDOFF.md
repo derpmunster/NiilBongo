@@ -5,6 +5,7 @@
 - What the notes below call "the branch" or `claude/project-thread-ecg3ys` is `main` of this repository since the split. The old branch in TapparSAW's repository stays as it was at 121ff21.
 - TapparSAW's own notes from before the split (1.4 to 1.6 of that synth) are not here: see this file at commit 121ff21, or TapparSAW's repository.
 - Paths under `/mnt/project-files` were in the workspace of the time and may be gone.
+- **The tags of the releases up to 1.6.0** are in TapparSAW's repository only, and so is what `dev/old.sh`, `same.sh` and `duel.sh` compare with. Bring them into a clone with `git fetch https://github.com/derpmunster/TapparSAW 'refs/tags/niilbongo-*:refs/tags/niilbongo-*'`. The commits themselves are in the history here: 1.0.9 e3a4325, 1.0.10 0960e80, 1.0.11 6f2d24c, 1.0.14 8b65d3a, 1.0.15 9004225, 1.1.0 5ce5e48, 1.4.0 4e1fc16, 1.5.0 271d44d, 1.6.0 79696a7.
 - **Until the first release from here**, `installer/last.sh` takes 1.6.0 from TapparSAW's repository, so that the installers are tried over it. Once there is one, that line can go.
 
 ## Building and testing on Linux

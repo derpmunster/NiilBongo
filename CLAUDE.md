@@ -31,5 +31,5 @@ This repository was split from TapparSAW's on 2026-12-31, after 1.6.0, with its 
 g++ -std=c++17 -O2 -w niilbongo/tests/EngineTest.cpp -lpthread -o /tmp/nbet && /tmp/nbet | grep -c FAIL     # the engine, from the repository root
 bash niilbongo/dev-build.sh fl vst app            # Windows builds on Linux, into /tmp/b (tools: see the handoff)
 bash niilbongo/dev-test.sh "0 1 2" all            # everything that can be tested on Linux
-bash niilbongo/dev/old.sh niilbongo-v1.6.0        # do older projects still sound the same?
+bash niilbongo/dev/old.sh niilbongo-v1.6.0        # do older projects still sound the same? (needs the old tags: see the handoff)
 ```

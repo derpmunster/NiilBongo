@@ -31,6 +31,8 @@ git fetch https://github.com/derpmunster/TapparSAW 'refs/tags/niilbongo-*:refs/t
 
 ## Rules that must hold
 
+**When a request goes against one of these rules,** the owner's too, change nothing yet. Say what would be lost, offer the nearest safe way, and go on only after a second yes. (Owner, 2026-12-31.)
+
 People's songs depend on 1 to 6. "No test" means that only you can catch the mistake.
 
 1. **Append only.** Kits, pads, grooves, sound models, noises, cymbals, hits, made sounds, the fields of a layer and a pad, and host parameters are saved by number or position: never insert, remove or reorder. Guard in EngineTest: a hash of each released kit's grooves, by the kit's number; length, loudness and brightness of each made sound. For models, noises, cymbals, hits, fields and host parameters no test compares with a release.

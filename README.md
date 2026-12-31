@@ -12,9 +12,9 @@ cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-This needs CMake 3.20 and Visual Studio on Windows or Xcode on a Mac. The FL Studio and VST3 SDKs are fetched and are not part of this repository. The finished files are in `build/out-niilbongo`.
+This needs CMake 3.20 and Visual Studio on Windows or Xcode on a Mac. The FL Studio and VST3 SDKs are fetched and are not part of this repository. The finished files are in `build/out-niilbongo`. On Linux the plugins are cross-compiled another way: [dev/playbooks/build-test.md](dev/playbooks/build-test.md).
 
-[CLAUDE.md](CLAUDE.md) says where everything is. NiilBongo was built in [TapparSAW](https://github.com/derpmunster/TapparSAW)'s repository until version 1.6.0.
+[CLAUDE.md](CLAUDE.md) says where everything is, for people and for AI agents. NiilBongo was built in [TapparSAW](https://github.com/derpmunster/TapparSAW)'s repository until version 1.6.0.
 
 ## License
 

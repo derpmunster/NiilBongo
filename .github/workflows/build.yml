@@ -1,5 +1,5 @@
 name: build
-# This branch is NiilBongo's. Builds and tests on Windows and macOS on every push, and by hand (Actions > build > Run workflow).
+# Builds and tests on Windows and macOS on every push, and by hand (Actions > build > Run workflow).
 # The repository is public, so GitHub's standard runners cost nothing.
 #   windows, mac                build and test the plugins and the app
 #   mac-open, mac-silicon       open the finished files on other Macs than the one that built them
@@ -73,7 +73,6 @@ jobs:
       - uses: actions/checkout@v4
       - run: cmake -S . -B build -A x64
       - run: cmake --build build --config Release --parallel
-      # TapparSAW's tests run on its own branch (here its timing tests fail now and then on the runners)
       - run: ctest --test-dir build -C Release --output-on-failure -R niilbongo
       - run: sed -n '/Testing. niilbongo_window/,/end time/p' build/Testing/Temporary/LastTest.log # what the window test saw: messages, Explorer, sounds dragged out
         shell: bash
@@ -148,7 +147,7 @@ jobs:
     strategy: { fail-fast: false, matrix: { os: [macos-15, macos-26] } }
     runs-on: ${{ matrix.os }}
     steps: *open
-  hosts-windows: # the finished VST3 in a real host at its strictest level, as on TapparSAW's branch
+  hosts-windows: # the finished VST3 in a real host at its strictest level
     needs: windows
     runs-on: windows-latest
     timeout-minutes: 15

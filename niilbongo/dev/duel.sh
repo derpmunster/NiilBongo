@@ -4,7 +4,7 @@
 #   bash niilbongo/dev/duel.sh [commit] arm     only whether the samples are the same, on the kind of processor that newer Macs have (needs zig and qemu-aarch64-static, a minute)
 # There a compiler joins a product and a sum into one step with one rounding, so a loop that is written in another way can give other last digits: see plus() and less() in engine/Dsp.h
 cd "$(dirname "$0")/../.." || exit; here=$PWD; commit=${1:-HEAD}; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; mkdir "$T/tree"; cores=$(nproc)
-git archive "$commit" niilbongo/engine engine third_party/minimp3 | tar -x -C "$T/tree" || exit
+git archive "$commit" niilbongo/engine engine | tar -x -C "$T/tree" || exit
 if [ "$2" = arm ]; then # with full paths: two builds with the same words would get one and the same program from zig's store
     arm() { python3 -m ziglang c++ -target aarch64-linux-musl -std=c++17 -O2 -w -DPRINT "-I$2" "$here/niilbongo/dev/duel.cpp" -o "$T/$1"; }
     arm old "$T/tree" & arm new "$here" & wait; [ -s "$T/old" ] && [ -s "$T/new" ] || { echo "a build failed"; exit 1; }

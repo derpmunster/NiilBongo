@@ -1,4 +1,4 @@
-# NiilBongo, the drum and percussion companion: built with TapparSAW's settings, SDKs and platform layer.
+# NiilBongo, the drum and percussion synth. The platform layer in ui/ began as TapparSAW's.
 # Included from the repository's CMakeLists.txt; paths here are relative to this folder.
 set(NOUT ${CMAKE_BINARY_DIR}/out-niilbongo)
 set(R ${CMAKE_SOURCE_DIR})

@@ -1,4 +1,4 @@
-# Names that Windows' own headers have taken (rpcndr.h: "#define small char"): Microsoft's compiler stops at them, the one here doesn't. dev/buildfl.sh asks before it builds.
+# Names that Windows' own headers have taken (rpcndr.h: "#define small char"): Microsoft's compiler stops at them, the one here doesn't. niilbongo/dev-build.sh asks before it builds.
 import re, sys
 for f in sys.argv[1:]:
     s = open(f, encoding="utf-8").read()

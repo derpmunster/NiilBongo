@@ -1,58 +1,21 @@
-# TapparSAW
+# NiilBongo
 
-A retro super saw synth for Windows and macOS, as a VST3 and as a native FL Studio plugin, and on Windows also as a standalone app.
+A free drum and percussion synth for Windows and macOS: a native FL Studio plugin, a VST3 and a standalone Windows app. Every sound is synthesized while you play, with no recordings.
 
-- Super saw stacks on all three oscillators, sub and noise
-- Four tabs: Synth, Sequencer, Morph and FX
-- New sound, Vary and Polish: a finished, levelled sound in one click, and eight Shape knobs
-- Drawable waveforms with a harmonics editor, saved and loaded as WAV
-- Fifteen filters in four characters, four filter drive types, key tracking, velocity and a choice of LFO
-- Morph: one slider from the synth to 46 built-in instruments, or to your own WAV, MP3 or recording
-- Three oscillators with stereo separation and unison: 1 to 16 voices, four spacings, chord stacks, phase lock, voice drift
-- Seven effects in any order: eighteen distortions, phaser, chorus types, delay with filters, reverb, an EQ with a live spectrum and a three-band compressor
-- Sequencer with patterns of 1 to 16 steps, an arpeggiator and chords in mono patterns
-- 661 presets in six categories with a browser (role, style, sounds like, search, favourites), your own categories, and sharing as one file or a short text
-- A keyboard under the window for the mouse, with pitch and mod wheels; the mod wheel opens the filter or adds vibrato
-- Undo for everything
-- Mono, legato and poly modes, three LFOs, envelopes up to 60 seconds, per-note expression in VST3
-- MIDI controllers found automatically, mapped per project when you choose, with a page that shows and teaches every knob
-- Classic, Dark and Light looks
-- Voices spread over several processor cores
+Downloads, the user's guide and a video are on its page: **[eetusalin.fi/projects/niilbongo](https://eetusalin.fi/projects/niilbongo/)**
 
-The FL Studio version adds slide notes, and per-note pitch, pan, Mod X and Mod Y from the piano roll.
+## Building
 
-The standalone app (`TapparSAW.exe`, Windows) plays without a DAW: from any MIDI keyboard or the computer keyboard, through Windows audio, with a tempo box and Tap button or a MIDI clock. It opens with the sound you played last.
+```
+cmake -S . -B build
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
+```
 
-The user's guide for Windows and Mac is `docs/TapparSAW Users Guide.pdf`.
+This needs CMake 3.20 and Visual Studio on Windows or Xcode on a Mac. The FL Studio and VST3 SDKs are fetched and are not part of this repository. The finished files are in `build/out-niilbongo`.
 
-## Layout
+[CLAUDE.md](CLAUDE.md) says where everything is. NiilBongo was built in [TapparSAW](https://github.com/derpmunster/TapparSAW)'s repository until version 1.6.0.
 
-| Folder | What |
-| --- | --- |
-| `engine/` | All sound code. No plugin-format types |
-| `ui/` | The window: shared code plus a thin layer for each system |
-| `fl/`, `vst3/` | Thin wrappers for each format |
-| `app/` | The standalone app for Windows: audio, MIDI and the computer keyboard around the same window |
-| `tests/` | Engine measurements and small test hosts |
-| `tools/` | The scripts that made the presets and Morph instruments |
-| `dev/`, `docs/` | Working notes and build scripts, and the user's guide |
+## License
 
-## Build
-
-Every push to GitHub builds both systems (`.github/workflows/build.yml`). Download the results from the run's page.
-
-Windows needs Visual Studio 2022 (C++ tools), CMake and git:
-
-    cmake -S . -B build -A x64
-    cmake --build build --config Release
-    ctest --test-dir build -C Release
-
-macOS needs Xcode and CMake:
-
-    cmake -S . -B build "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"
-    cmake --build build
-    ctest --test-dir build
-
-The plugins and the app land in `build/out`. The FL Studio and VST3 SDKs are downloaded on the first run.
-
-MIT licensed, see `LICENSE` and `CREDITS.md`. This project is not affiliated with or endorsed by Tappara, Image-Line or Steinberg.
+MIT, see [LICENSE](LICENSE). Credits: [niilbongo/CREDITS.md](niilbongo/CREDITS.md).

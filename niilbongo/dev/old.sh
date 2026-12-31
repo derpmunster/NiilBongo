@@ -4,7 +4,7 @@
 # niilbongo-v1.0.11 is the last version that was published before 1.0.14. It prints the lines that differ, then how many.
 cd "$(dirname "$0")/../.." || exit; [ -n "$1" ] || { sed -n 2p "$0"; exit 1; }
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; mkdir "$T/old" "$T/projects"
-git archive "$1" niilbongo/engine engine third_party/minimp3 | tar -x -C "$T/old" || exit
+git archive "$1" niilbongo/engine engine | tar -x -C "$T/old" || exit
 B="g++ -std=c++17 -O2 -w"
 case $1 in *v1.0.15) N=-DLAST_NOISE=6;; esac # the noise types its window offered
 (cd "$T/old" && $B $N -I. "$OLDPWD/niilbongo/dev/old.cpp" -lpthread -o "$T/a") & ($B -I. niilbongo/dev/old.cpp -lpthread -o "$T/b") & wait

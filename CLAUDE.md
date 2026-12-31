@@ -84,4 +84,4 @@ Then run `python3 dev/check_docs.py`, a second.
 Code is shared by copy, and fixes are carried by hand, both ways (owner, 2026-12-31). Name a fix to shared code in your report, with the products it may concern.
 
 - **TapparSAW:** `ui/Platform*`, `ui/MacGdi.h`, the typeface, `installer/`, `fetch_sdk.cmake`. A change to these is a commit of its own.
-- **Jousimies:** the choir in `niilbongo/engine/choir/` is a copy of its 1.2.0. **Vaskikas:** its cymbals began as `Bronze.h`. **ÄfÄX:** its stacks follow the track names in `Tracks.h`.
+- **Jousimies:** the choir in `niilbongo/engine/choir/` is a copy of its 1.2.0. **Vaskikas:** its cymbals are a copy of `Bronze.h`. **ÄfÄX:** its stacks follow the track names in `Tracks.h`.

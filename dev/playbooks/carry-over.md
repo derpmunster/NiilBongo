@@ -12,8 +12,9 @@ Read this when you mended something another product also has, or bring in a fix 
 | Others | What is shared |
 | --- | --- |
 | Jousimies | `niilbongo/engine/choir/` is thirteen files of its 1.2.0, unchanged but for `swingsNow` in `VoicesChoir.h` (GCC could not read the original). Mend them there, copy them here; released choir words (made sounds 117 to 123) may change |
-| Vaskikas | Its `Bronze.h` began here and is rewritten. Tell it about a fix, don't copy |
+| Vaskikas | Its `Bronze.h` is ours with the parts of `Dsp.h` it needs: the same code, statement for statement, in another namespace, with `Four` for `F4` and three of our cymbals (Clash pair, Endless air, Soft roll; compared 2026-12-31). A fix fits there nearly as it is. Cymbals are released in both: a change of sound needs a switch or the owner's yes there too. The figures of timpani and bass drum behind its hits come from here |
 | ÄfÄX | Its stacks are named after the tracks in `niilbongo/engine/Tracks.h`, so numbers and names stay. Its reel tool compiles this engine and still says that it is in TapparSAW's repository |
+| TapparSAW | The drums under its reels are loops rendered from our 1.5.0 and kept there as files, so no change here reaches them |
 
 ## Steps
 

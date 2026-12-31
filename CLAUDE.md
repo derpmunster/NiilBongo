@@ -1,35 +1,87 @@
 # NiilBongo
 
-A free drum and percussion synth: a native FL Studio plugin and a VST3 for Windows and macOS, and a standalone Windows app. C++17, no JUCE. The owner (GitHub `derpmunster`, timezone Europe/Helsinki) uses FL Studio on Windows with the native FL version.
+A free drum and percussion synth: a native FL Studio plugin and a VST3 for Windows and macOS, and a standalone Windows app. C++17, no JUCE, MIT license. Every sound is synthesized.
 
-**Read the first sections of `dev/HANDOFF.md` before you start**: how to build, test and release here, what the coming version has so far, and what is open. Work goes on in `main`.
+The owner is GitHub `derpmunster` (timezone Europe/Helsinki) and plays the native FL version on Windows. Work goes on in `main`. What is released and open: [dev/STATUS.md](dev/STATUS.md).
 
-This repository was split from TapparSAW's on 2026-12-31, after 1.6.0, with its whole history: commit numbers in the notes are valid here. Releases up to 1.6.0 are in TapparSAW's repository, as is the old branch `claude/project-thread-ecg3ys`. Nothing new goes there.
+It shared TapparSAW's repository until 2026-12-31. The commits are all here; **releases and tags up to 1.6.0 are only in `derpmunster/TapparSAW`**. The tools that compare versions need the tags:
 
-## Where things are
-- `niilbongo/` the synth: `engine/` (namespace `nb`, no plugin types), `ui/` its window, `fl/`, `vst3/` and `app/` thin wrappers, `tests/`, `dev/` build scripts and benches, `tools/` what makes the kits, grooves and reel, `installer/` its name, IDs and pictures.
-- `ui/` the platform layer under the window (`Platform*`, `MacGdi.h`) and the typeface. `installer/` the installer scripts. `fetch_sdk.cmake`. All three began as TapparSAW's.
-- `engine/` nine headers of TapparSAW's: `Effects.h`, the reverb of kits from before 1.0.13, and what it includes. Older projects need it: never change how it sounds.
-- `dev/` the handoff and the tools for building and testing on Linux.
-- `docs/NiilBongo Users Guide.pdf` is exported from the online guide, see the handoff.
+```sh
+git fetch https://github.com/derpmunster/TapparSAW 'refs/tags/niilbongo-*:refs/tags/niilbongo-*'
+```
+
+## Read this for that task
+
+| Task | Read |
+| --- | --- |
+| Find your way: parts, signal path, threads, saved state, generated files | [dev/ARCHITECTURE.md](dev/ARCHITECTURE.md) |
+| Add or change a kit, a pad's sound, levels, FX states, mixer tracks | [dev/playbooks/kits.md](dev/playbooks/kits.md) |
+| Add, change or rename a groove; Flair, fills, rolls | [dev/playbooks/grooves.md](dev/playbooks/grooves.md) |
+| Sound models, cymbals, cinematic hits, made sounds; any code in `niilbongo/engine/` | [dev/playbooks/sound.md](dev/playbooks/sound.md) |
+| Host parameters, a new field of a layer or pad, saved state | [dev/playbooks/parameters.md](dev/playbooks/parameters.md) |
+| FL Studio, VST3, the app, notes, automation, MIDI | [dev/playbooks/hosts.md](dev/playbooks/hosts.md) |
+| The window: controls, drawing, texts, menus, files | [dev/playbooks/window.md](dev/playbooks/window.md) |
+| Build, choose tests; read or change GitHub's build | [dev/playbooks/build-test.md](dev/playbooks/build-test.md) |
+| Prove that sounds are unchanged; load; benches that judge kits, grooves and mixes | [dev/playbooks/measure.md](dev/playbooks/measure.md) |
+| Release; reel, videos, user's guide, installers | [dev/playbooks/release.md](dev/playbooks/release.md) |
+| Carry a fix to or from another product | [dev/playbooks/carry-over.md](dev/playbooks/carry-over.md) |
+| Something is wrong | [dev/TRAPS.md](dev/TRAPS.md), by symptom |
+| Why is it like this? Before you undo a choice | [dev/DECISIONS.md](dev/DECISIONS.md) |
+| How a number was found; the owner's exact words | [dev/INDEX.md](dev/INDEX.md), the history by topic. Never read it whole |
 
 ## Rules that must hold
-- Its IDs never change: the VST3 ID `0xFDD78CC9,0xD999436C,0xAACBF327,0x4BAAEF2D`, and the installers' IDs, by which Windows and macOS know an installed version: Windows `{06D01360-4432-4D6D-90C4-E30E733BA475}`, Mac `com.niilbongo.pkg`.
-- Kit, groove and pad numbers, models, the fields of a layer and a pad, and host parameters are only ever appended to, and an existing model or groove keeps its sound: old projects must play as they did.
-- It ships no recordings: every sound is synthesized. No brand or drum machine names anywhere in it. Code that ships must have a free license.
-- **Fixes to shared code are carried over by hand.** `ui/Platform*`, `ui/MacGdi.h`, `ui/Fonts.h`, `installer/` and `fetch_sdk.cmake` have counterparts in TapparSAW. Keep a change there in a commit of its own, and tell the owner that the other repository may need it too. The paths are the same, so `git format-patch` and `git am -3` carry it over. `TAPPARSAW_VIEW` keeps its name for that reason.
-- `third_party/flsdk/` and `third_party/vst3sdk/` are fetched and stay out of the repository.
-- Every new feature goes into the user's guide, for both Windows and Mac. Text for users is in US English.
-- **The website is where people go** (the owner's rule since 2026-12-29): the guide, release notes, readmes in the zips, installers, the window and the reels send people to https://eetusalin.fi/projects/niilbongo/, not to GitHub. Links that download a file straight away are fine.
-- Simple beats clever: professional, easy to use, no bloat. Keep CPU and memory low.
-- The repository is public: keep secrets and personal details out of it.
-- A release is eight files made by GitHub: the installers `NiilBongo-<version>-Windows-Setup.exe` and `NiilBongo-<version>-Mac.pkg`, `NiilBongo-<version>-Windows.zip` and `-Mac.zip` with the same files, the version's groove reel with its timings, and the reel as a video with an upright short of it. The build makes a draft with the tag `niilbongo-v<version>`; the owner publishes it.
-- Commit as `derpmunster <44649858+derpmunster@users.noreply.github.com>`. Every push builds and tests Windows and Mac; add `[skip ci]` for notes, docs and unfinished work.
 
-## Quick checks
+People's songs depend on 1 to 6. "No test" means that only you can catch the mistake.
+
+1. **Append only.** Kits, pads, grooves, sound models, noises, cymbals, hits, made sounds, the fields of a layer and a pad, and host parameters are saved by number or position: never insert, remove or reorder. Guard in EngineTest: a hash of each released kit's grooves, by the kit's number; length, loudness and brightness of each made sound. For models, noises, cymbals, hits, fields and host parameters no test compares with a release.
+2. **A list behind a host parameter, and the chip's waves and ways, cannot even grow,** because a song's automation, and for the chip the project itself, holds a fraction of the list: FX states, delay times, Key, the VST3's kit list (`kHostKits`, 23 kits for good). A released parameter keeps its range and default too. No test.
+3. **What is released keeps its sound.** Hits, cymbals, made sounds and grooves are saved as numbers, so changing one changes people's songs. A change of the engine's behavior is switched: old projects lack the mark that turns it on. Guard, by hand: [measure](dev/playbooks/measure.md); `old.sh` and `same.sh` look only at kits 0 to 22.
+4. **New saved data goes behind `KEY2`** and before the wrapper's last 8 bytes; chunks are read at fixed places. Guard: EngineTest opens states cut short, as older versions wrote them.
+5. **IDs never change:** VST3 `0xFDD78CC9,0xD999436C,0xAACBF327,0x4BAAEF2D`, Windows installer `{06D01360-4432-4D6D-90C4-E30E733BA475}`, Mac `com.niilbongo.pkg`. Projects and updates find the product by them. No test.
+6. **A released kit, and its eight mixer tracks, keep their names and numbers.** A project knows its kit by name and kind; people's mixers are made for the tracks. No test.
+7. **Generated files are never edited by hand:** `FactoryKits.h`, `Grooves.h`, `FactoryHits.h` and more, [here](dev/ARCHITECTURE.md#generated-files-never-edit-by-hand). `tools/level.cpp`'s output is never copied whole, and `hitlevels.sh` never runs without a name: both move released levels.
+8. **No sound or groove goes into a kit before the owner has heard and approved it** (owner; every kit was made that way). Files to listen to come first, the work behind them waits.
+9. **The audio thread allocates nothing and never waits longer than 0.3 ms.** Guard: EngineTest and `soak.sh` count requests for memory. No host is called while `Drums::edit` is held.
+10. **No recordings, no brand, game, song or drum machine names; free licenses only** (owner). Who made recordings that a voice was measured on goes into `niilbongo/CREDITS.md`. The SDKs in `third_party/flsdk/` and `third_party/vst3sdk/` are fetched and stay out of the repository.
+11. **The root's `engine/`** is TapparSAW's old reverb, for kits from before 1.0.13. Never change its sound, never sync it.
+12. **Users read US English and are sent to https://eetusalin.fi/projects/niilbongo/, not to GitHub** (owner, 2026-12-26 and 12-29). Links that download a file straight away are fine; the README may link to GitHub for building and source code.
+13. **Every new feature goes into the user's guide,** for Windows and Mac.
+14. **The repository is public:** no secrets, private links or personal details.
+15. **Nothing is released without the owner's yes, and only the owner publishes.** Agents make the reel, the owner approves it (2026-12-31). Nothing is installed or run on the owner's PC.
+
+Simple beats clever: professional, easy to use, no bloat, low CPU and memory.
+
+## Build and test (Linux, from the repository root)
+
+```sh
+# grooves, kits, saved kits: the start of the engine test, under a minute on a free core. Last line "0 failed"
+(cd niilbongo/tests && { sed -n '1,/every released groove is the one it was/p' EngineTest.cpp; echo '} std::printf("%d failed\n", failed); return failed != 0; }'; } | g++ -x c++ - -std=c++17 -O2 -w -lpthread -o /tmp/nbq) && /tmp/nbq | grep -v PASS
+# the whole engine test: 7 minutes on GitHub's Windows, over 20 on two busy cores. Last line "0 failed"
+g++ -std=c++17 -O2 -w niilbongo/tests/EngineTest.cpp -lpthread -o /tmp/nbet && /tmp/nbet | grep -v PASS
+bash niilbongo/dev/same.sh niilbongo-v1.6.0       # do the older kits still give the same samples? "... 0 differ"
+bash niilbongo/dev/habits.sh                      # every knob, button and text of the window, no screen, 2 minutes: "0 failed"
+cmake -S . -B build                               # once in a clone: fetches both SDKs, a few seconds
 ```
-g++ -std=c++17 -O2 -w niilbongo/tests/EngineTest.cpp -lpthread -o /tmp/nbet && /tmp/nbet | grep -c FAIL     # the engine, from the repository root
-bash niilbongo/dev-build.sh fl vst app            # Windows builds on Linux, into /tmp/b (tools: see the handoff)
-bash niilbongo/dev-test.sh "0 1 2" all            # everything that can be tested on Linux
-bash niilbongo/dev/old.sh niilbongo-v1.6.0        # do older projects still sound the same? (needs the old tags: see the handoff)
-```
+
+The plugins are cross-compiled with zig and run under Wine: [build-test](dev/playbooks/build-test.md). Every push builds and tests on GitHub's Windows and Mac, unless its last commit has `[skip ci]`: use that for documentation and unfinished work. Commit as `derpmunster <44649858+derpmunster@users.noreply.github.com>`.
+
+## Update with your change, in the same commit
+
+| Change | Document |
+| --- | --- |
+| Anything a user notices | `niilbongo/dev/release-notes.md`, and the guide's text in `niilbongo/dev/guide-next.md` |
+| A part, a thread, saved state, a generated file | `dev/ARCHITECTURE.md` |
+| Steps that no longer fit | Their playbook |
+| Something decided, by the owner or by measurement | `dev/DECISIONS.md` |
+| A mistake that cost time | `dev/TRAPS.md` |
+| Released, or a question answered | `dev/STATUS.md` |
+| How a mechanism works in detail, what was measured | The coming version's section at the top of `dev/HISTORY.md`, with a line in `dev/INDEX.md` |
+
+Then run `python3 dev/check_docs.py`, a second.
+
+## Relatives
+
+Code is shared by copy, and fixes are carried by hand, both ways (owner, 2026-12-31). Name a fix to shared code in your report, with the products it may concern.
+
+- **TapparSAW:** `ui/Platform*`, `ui/MacGdi.h`, the typeface, `installer/`, `fetch_sdk.cmake`. A change to these is a commit of its own.
+- **Jousimies:** the choir in `niilbongo/engine/choir/` is a copy of its 1.2.0. **Vaskikas:** its cymbals are a copy of `Bronze.h`. **ÄfÄX:** its stacks follow the track names in `Tracks.h`.

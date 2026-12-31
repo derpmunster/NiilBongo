@@ -127,7 +127,8 @@ int main() {
         { // what a kit's grooves are, as numbers. A new kit once took a name of an older one's pad in tools/cinema.py, and a timpani became a stick. A released groove that changes on purpose keeps its old strokes for older projects (tools/grooves.py, BONGO), and its kit gets a new number here
             const uint32_t released[] = {0x1ec909b5u, 0x8d40a721u, 0xc40bc6e9u, 0x015140e3u, 0x331bf802u, 0x71746e81u, 0xd753be7bu, 0xa5b9c607u, 0x1111a9abu, 0x60a2eb37u,
                 0xabb173f0u, 0x50397f3au, 0x0f1aa304u, 0xde73953au, 0x2820c450u, 0x6dbb8a7cu, 0x6e85ca02u, 0x2c6c41b5u, 0x6c9fb8cfu, 0xdf65bb8eu,
-                0x1106803cu, 0xc0b48c44u, 0x598f8030u, 0x811c9dc5u, 0xc2c0e7a6u, 0xb37ab14bu, 0x9d16b3e6u, 0xe6e5b3e6u, 0x5578be41u}; // 1.5.0's 29 kits (23 plays 3's)
+                0x2a10224du, 0xc0b48c44u, 0x598f8030u, 0x811c9dc5u, 0xc2c0e7a6u, 0xb37ab14bu, 0x9d16b3e6u, 0xe6e5b3e6u, 0x5578be41u,
+                0x0d937820u, 0x53c15d57u}; // 1.6.0's 31 kits (23 plays 3's); GM Acoustic's was 0x1106803c until two of its grooves got new names, and only names, after 1.6.0
             uint32_t now[kNumFactoryKits]; std::fill(std::begin(now), std::end(now), 2166136261u); int changed = 0;
             for (const FactoryGroove& g : kFactoryGrooves) { char head[200]; std::snprintf(head, sizeof head, "%d %d %s %s %g %g %g %d %d ", g.number, g.family, g.name, g.label, g.bpm, g.swing, g.feel, g.steps, g.lilt); for (const char* t : {(const char*)head, g.hits}) for (; *t; ++t) now[g.kit] = (now[g.kit] ^ (uint8_t)*t) * 16777619u; }
             for (size_t k = 0; k < std::size(released); ++k) if (now[k] != released[k]) { ++changed; std::printf("      the grooves of %s are others: 0x%08xu\n", kFactoryKits[k].name, now[k]); }

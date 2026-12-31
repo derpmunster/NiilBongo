@@ -4,8 +4,8 @@ Read this when you mended something another product also has, or bring in a fix 
 
 | Shared with TapparSAW, same paths | On 2026-12-31 |
 | --- | --- |
-| `ui/Fonts.h`, `ui/FontData.h`, `fetch_sdk.cmake`, `installer/windows/`, `installer/mac/`, `dev/buildval.sh` | The same |
-| `ui/Platform.h`, `ui/MacGdi.h`, `installer/last.sh`, `installer/README.md`, `dev/w.sh`, `dev/names.py` | Small differences |
+| `ui/Fonts.h`, `ui/FontData.h`, `fetch_sdk.cmake`, `installer/windows/`, `installer/mac/`, `dev/buildval.sh`, `tools/font_113.py` | The same |
+| `ui/Platform.h`, `ui/MacGdi.h`, `installer/last.sh`, `installer/README.md`, `dev/w.sh`, `dev/names.py`, `dev/buildvst.sh`, `dev/ci.sh`, `dev/logpics.py` | Small differences |
 | `ui/PlatformWin.cpp`, `ui/PlatformMac.mm` | Really diverged, 88 and 117 lines. There `PanelGone` and lines for its Browser; here dropping files out of the window |
 | Root `engine/`, nine headers | An old copy, kept on purpose for kits from before 1.0.13. **Never sync it** |
 

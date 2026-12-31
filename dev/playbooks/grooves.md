@@ -43,7 +43,7 @@ What the owner wants of them: a real player's flow for live kits, the grid for m
 
 The name is not saved, so it may change, with care:
 
-- **Words in the name are read:** "Funk", "Shuffle", "Swing", "Laid Back", "Dusty", "Golden", "Bossa", "One Drop", "Ballad" add feel; "Fill", "Roll", "Waltz" mean no variations. The diff must show names only.
+- **Words in the name are read:** "Funk", "Shuffle", "Swing", "Laid Back", "Dusty", "Golden", "Bossa", "One Drop", "Ballad" add feel; "Fill", "Roll", "Waltz" mean no variations; "Drill" changes a trap roll; "Samba", "Bossa", "Amapiano", "Highlife", "Soukous" choose a hand drum's lilt. The diff must show names only.
 - `LIFT` in `cinema.py`, `niilbongo/tools/reel/reel.txt` and the lists in `niilbongo/tools/audit/` name grooves too.
 - No two grooves of a kit with the same name and tempo: they would be one MIDI file, and `zips.sh` stops.
 - The kit's new hash in EngineTest. As in `665743a` and `121ff21`.

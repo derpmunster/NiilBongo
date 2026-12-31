@@ -37,8 +37,8 @@ So a changed pad in `kits.py` is heard only when the kit is picked again; a chan
 
 1. The wrapper calls `tapNote()`, the window `tap()`: into a queue of 256 without a lock, played at the start of the next `render()`.
 2. The groove's clock adds its strokes, led by the song or by its own Play button.
-3. `trigger()` picks the layers by velocity (`inRange()`) and starts up to 32 voices. When all are taken the quietest gives way; a cinematic hit counts as loud until it has been heard (`Voice::owed()`, on pads with `rules` 2, and always for made hits).
-4. In blocks of up to 64 samples: voices of a pad, the pad's chain (filter, grit, punch, EQ), level and pan, then its output pair, and its sends to reverb and echo.
+3. `trigger()` picks the layers by velocity (`inRange()`) and starts up to 32 voices. When all are taken the quietest gives way; a cinematic hit counts as loud until it has been heard (`Voice::owed`, on pads with `rules` 2, and always for made hits).
+4. In blocks of up to 64 samples: voices of a pad, the pad's chain (punch, grit, filter, EQ), level and pan, then its output pair, and its sends to reverb and echo.
 5. The main pair gets reverb and echo, then `Strip` (compressor, glue, tape, AGGRO) and the limiter. The 16 other pairs get dry pads, delayed as long as the limiter takes, so all stay in time.
 6. A setting that changes under a sound goes over within 5 ms: `Way` for a pad, the same for the master.
 
@@ -64,6 +64,8 @@ By position: 16 of the master, 6 for each of 64 pads, Aggro (400), FX (401), six
 ## Saved state
 
 `saveState()` writes: the kit ("NBGO", each list with its count, so lists may grow at the end); then at fixed places `GRV1` groove, `AGR1` AGGRO, `GRC1` speed, swing and feel, `FLR1` Flair, `FXS1`, `TCH1`, `TUN1`, `AGT1`, `RVB1` room, `PLC1`, `END1`, `KEY2`. The wrapper adds its own last 8 bytes: `NOT1` in FL, `LST1` in VST3. A kit file holds the kit, `FXS1` to `RVB1` and `KEY2`.
+
+The user's files are in `Documents/NiilBongo`: `Kits/*.niilbongo`; `Sounds/*.niilpad`, a kit whose first pad is the sound; `Shared/*.niilkits`, a category in one file. As text a kit begins with `NIILBONGO:`, a pad with `NIILPAD:`. Look, size and the app's choices are settings of the system (`platform::setting()`).
 
 Marks by which an old project plays as it did:
 

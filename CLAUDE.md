@@ -15,14 +15,14 @@ git fetch https://github.com/derpmunster/TapparSAW 'refs/tags/niilbongo-*:refs/t
 | Task | Read |
 | --- | --- |
 | Find your way: parts, signal path, threads, saved state, generated files | [dev/ARCHITECTURE.md](dev/ARCHITECTURE.md) |
-| Add or change a kit, a pad's sound, levels, mixer tracks | [dev/playbooks/kits.md](dev/playbooks/kits.md) |
+| Add or change a kit, a pad's sound, levels, FX states, mixer tracks | [dev/playbooks/kits.md](dev/playbooks/kits.md) |
 | Add, change or rename a groove; Flair, fills, rolls | [dev/playbooks/grooves.md](dev/playbooks/grooves.md) |
 | Sound models, cymbals, cinematic hits, made sounds; any code in `niilbongo/engine/` | [dev/playbooks/sound.md](dev/playbooks/sound.md) |
 | Host parameters, a new field of a layer or pad, saved state | [dev/playbooks/parameters.md](dev/playbooks/parameters.md) |
 | FL Studio, VST3, the app, notes, automation, MIDI | [dev/playbooks/hosts.md](dev/playbooks/hosts.md) |
 | The window: controls, drawing, texts, menus, files | [dev/playbooks/window.md](dev/playbooks/window.md) |
-| Build, choose tests, read GitHub's build | [dev/playbooks/build-test.md](dev/playbooks/build-test.md) |
-| Prove that sounds are unchanged; load | [dev/playbooks/measure.md](dev/playbooks/measure.md) |
+| Build, choose tests; read or change GitHub's build | [dev/playbooks/build-test.md](dev/playbooks/build-test.md) |
+| Prove that sounds are unchanged; load; benches that judge kits, grooves and mixes | [dev/playbooks/measure.md](dev/playbooks/measure.md) |
 | Release; reel, videos, user's guide, installers | [dev/playbooks/release.md](dev/playbooks/release.md) |
 | Carry a fix to or from another product | [dev/playbooks/carry-over.md](dev/playbooks/carry-over.md) |
 | Something is wrong | [dev/TRAPS.md](dev/TRAPS.md), by symptom |
@@ -33,9 +33,9 @@ git fetch https://github.com/derpmunster/TapparSAW 'refs/tags/niilbongo-*:refs/t
 
 People's songs depend on 1 to 6. "No test" means that only you can catch the mistake.
 
-1. **Append only.** Kits, pads, grooves, sound models, noises, cymbals, hits, made sounds, the fields of a layer and a pad, and host parameters are saved by number or position: never insert, remove or reorder. Guard: a hash of each released kit's grooves in EngineTest; made sounds are held to their length and loudness; for the other lists no test compares with a release.
-2. **A list behind a host parameter, and the chip's waves and ways, cannot even grow,** because the saved value is a fraction of the list: FX states, delay times, Key, the VST3's kit list (`kHostKits`, 23 kits for good). A released parameter keeps its range and default too. No test.
-3. **What is released keeps its sound.** Hits, cymbals, made sounds and grooves are saved as numbers, so changing one changes people's songs. A change of the engine's behavior is switched: old projects lack the mark that turns it on. Guard, by hand: [measure](dev/playbooks/measure.md). `old.sh` and `same.sh` look only at kits 0 to 22.
+1. **Append only.** Kits, pads, grooves, sound models, noises, cymbals, hits, made sounds, the fields of a layer and a pad, and host parameters are saved by number or position: never insert, remove or reorder. Guard in EngineTest: a hash of each released kit's grooves, by the kit's number; length, loudness and brightness of each made sound. For models, noises, cymbals, hits, fields and host parameters no test compares with a release.
+2. **A list behind a host parameter, and the chip's waves and ways, cannot even grow,** because a song's automation, and for the chip the project itself, holds a fraction of the list: FX states, delay times, Key, the VST3's kit list (`kHostKits`, 23 kits for good). A released parameter keeps its range and default too. No test.
+3. **What is released keeps its sound.** Hits, cymbals, made sounds and grooves are saved as numbers, so changing one changes people's songs. A change of the engine's behavior is switched: old projects lack the mark that turns it on. Guard, by hand: [measure](dev/playbooks/measure.md); `old.sh` and `same.sh` look only at kits 0 to 22.
 4. **New saved data goes behind `KEY2`** and before the wrapper's last 8 bytes; chunks are read at fixed places. Guard: EngineTest opens states cut short, as older versions wrote them.
 5. **IDs never change:** VST3 `0xFDD78CC9,0xD999436C,0xAACBF327,0x4BAAEF2D`, Windows installer `{06D01360-4432-4D6D-90C4-E30E733BA475}`, Mac `com.niilbongo.pkg`. Projects and updates find the product by them. No test.
 6. **A released kit, and its eight mixer tracks, keep their names and numbers.** A project knows its kit by name and kind; people's mixers are made for the tracks. No test.

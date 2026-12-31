@@ -5,7 +5,7 @@ Read this to prepare a version, or to update the guide or the reel. **A version 
 ## Steps
 
 1. **Settle what is in it:** `git log 79696a7..HEAD --oneline` (or the last tag), and [STATUS](../STATUS.md).
-2. **The version number**, by hand, in ten lines. `niilbongo/vst3/Info.plist.in` (two) is the master copy; then `niilbongo/vst3/NiilBongo_VST3.cpp` (`DEF_CLASS2`), `niilbongo/app/NiilBongo.rc` (four, two with commas), `niilbongo/ui/DrumPanel.cpp` (the main menu), `niilbongo/app/NiilBongo.manifest` (forgotten since 1.0.15), and `FOR` in `niilbongo/dev/reel.sh` with the reel. `python3 dev/check_docs.py` compares all but the manifest; `zips.sh` stops at the window, the VST3 and one line of the `.rc` only.
+2. **The version number**, by hand, in ten lines. `niilbongo/vst3/Info.plist.in` (two) is the master copy; then `niilbongo/vst3/NiilBongo_VST3.cpp` (`DEF_CLASS2`), `niilbongo/app/NiilBongo.rc` (four, two with commas), `niilbongo/ui/DrumPanel.cpp` (the main menu), `niilbongo/app/NiilBongo.manifest` (forgotten since 1.0.15), and `FOR` in `niilbongo/dev/reel.sh` with the reel. `python3 dev/check_docs.py` compares all but the manifest and the two lines with commas; `zips.sh` stops at the window, the VST3 and one line of the `.rc` only.
 3. **The reel**, new for every version, [below](#the-reel-and-its-videos).
 4. **Texts:** `niilbongo/dev/release-notes.md`: news in place of the line `@NEWS@`, and the version after "New since" (`@V@` becomes the new one). Both `READ ME` files in `niilbongo/dist/` (their count of kits is wrong since 1.1.0). `CREDITS.md`. The [guide](#the-users-guide) and its PDF.
 5. **Test here**, all of [build-test.md](build-test.md), reading the whole log, and push once without `[skip ci]`. Old projects: [measure.md](measure.md).
@@ -43,7 +43,7 @@ Agents make it by script, the owner approves it (owner, 2026-12-31).
 
 ```sh
 STARTS=$PWD/starts.txt bash niilbongo/dev/reel.sh reel
-bash niilbongo/dev/video.sh reel starts.txt video         # Wine, Xvfb, zig, Pillow. Or a push with [video] in its message
+bash niilbongo/dev/video.sh reel starts.txt video         # Wine, Xvfb, ffmpeg, zig, numpy, Pillow. Or a push with [video] in its message
 ```
 
 Owner's rules: no Orchestral; dry final mixes; Room, Big and AGGRO only at the end where they are shown; the FX states and AGGRO apart; percussion never louder than drums; one groove from each cinematic kit; at most one crash in an electronic example; nothing that another example resembles.

@@ -5,11 +5,11 @@ Read this before you add or change anything a project saves or a host automates.
 | | Kept as | May grow |
 | --- | --- | --- |
 | Fields of a layer (`Sound`), a pad (`PadFx`), the master | Real values, in lists with their count | Layer and pad: at the end. Master: never, the host's numbers follow it |
-| Host parameters | By position, as a fraction of their range | At the very end |
+| Host parameters | By position; automation as a fraction of their range | At the very end |
 | Lists inside a field (model, noise, cymbal, hit) | The number itself | At the end |
 | Lists behind a host parameter; Char and Spread of a Chip | A fraction of the list | **Never.** Not by one |
 
-**A released parameter keeps its range, kind and default.** Projects and automation hold the fraction; `kits.py` writes only what differs from the default. No test guards this. `kNumMaster`, `kPads`, `kPadParams` and `kTouch` can never change: everything behind them would move.
+**A released parameter keeps its range, kind and default.** Automation holds the fraction, so another range moves it. Defaults fill what is left out: in the factory kits (`kits.py` writes only what differs from its own lists, which must agree with `Kit.h`) and in kits saved before a field existed. No test guards this. `kNumMaster`, `kPads`, `kPadParams` and `kTouch` can never change: everything behind them would move.
 
 ## Add a field to a layer
 

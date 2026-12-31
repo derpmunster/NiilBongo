@@ -30,13 +30,13 @@ bash dev/buildval.sh                   # Steinberg's validator and what the VST3
 | --- | --- |
 | `bash niilbongo/dev-build.sh fl vst app` | Builds into `/tmp/b`; any of the three words, or none for all. It prints errors and warnings only: silence is good. **An old plugin stays when a build fails**, so look at the files' times |
 | `bash niilbongo/dev-test.sh "0 1 2"` | The FL stand-in host in the three looks; pictures `/tmp/b/nb<look>_*.png` |
-| `bash niilbongo/dev-test.sh "0 1 2" all` | The same, then stickers, the engine natively and under Wine, the VST3 host, the validator, the app and its devices, what the window opens beside itself, the Mac's window |
+| `bash niilbongo/dev-test.sh "0 1 2" all` | The same, then stickers, the engine natively and under Wine, the VST3 host, the validator, the app and its devices, what the window opens beside itself, the Mac's window. The native engine test runs twice, so allow twice its time |
 | `bash niilbongo/dev/paint.sh` | The window drawn in parts against drawn whole. `SIDES=win` or `SIDES=mac` for one side, `every` for each place once |
 | `bash niilbongo/dev/monkey.sh 3000 1 8 flmonkey` | The window (`monkey`), the FL plugin (`flmonkey`) or the VST3 (`vstmonkey`) used at random, with memory checks. A fifth word `two`: notes from another thread. Needs the SDKs, but no Wine |
 | `bash niilbongo/dev/realhosts.sh` | The VST3 in Carla and pluginval; fetches both once |
-| `bash niilbongo/dev/unrun.sh` | Which code no test ran |
+| `bash niilbongo/dev/unrun.sh` | Which code neither the engine test nor the random runs reached; needs clang |
 
-**Read all of `dev-test.sh`'s output.** Its exit code is 0 even when tests failed. Each section must end with its "0 failed", the validator with its result: `dev/w.sh` stops a program after 200 seconds, and then the line is just missing. A slow machine may lose the engine under Wine that way.
+**Read all of `dev-test.sh`'s output.** Its exit code is 0 even when tests failed. Each section must end with its "0 failed", the validator with its result. `dev/w.sh` stops a program after 200 seconds, and then the line is just missing: expect that of the engine under Wine, which needs minutes. GitHub's Windows runs it whole.
 
 The app's tests and Steinberg's validator run **only here**, not on GitHub.
 
@@ -62,11 +62,12 @@ gh api -X POST repos/derpmunster/NiilBongo/actions/runs/<run id>/rerun-failed-jo
 python3 dev/logpics.py <job id> <folder>      # pictures out of a job's log
 ```
 
-- **A look** runs one check in place of everything else, in minutes, and never counts as failed, so read its log: `windows` and `mac` the window test; `walls` and `mac-walls` a wall behind every piece of memory; `read` Microsoft's reading of the code; `hosts` and `mac-hosts` the last published version in pluginval, ten seeds.
+- **A look** runs one check in place of everything else, in minutes. What it finds never counts as failed, so read its log: `windows` and `mac` the window test; `walls` and `mac-walls` a wall behind every piece of memory; `read` Microsoft's reading of the code; `hosts` and `mac-hosts` the last published version in pluginval, ten seeds.
 - Its tests: engine, stickers, the files open, the FL plugin in a stand-in host, the window; on Windows the VST3 in one too.
 - A new push to a branch **cancels** the check build of the one before.
 - `mac-silicon` and `setup-mac-silicon` may find no free machine. The run then reads "failure" though no test failed. Start the failed jobs again.
-- A cloud workspace cannot download artifacts: pictures come through the log, or through the draft "NiilBongo window pictures" that `[pictures]` makes. Never publish that one.
+- A cloud workspace cannot download artifacts: the installers' pages come through the log, the window's pictures through the draft "NiilBongo window pictures" that `[pictures]` makes. Never publish that one.
+- **To change the build:** the head of `.github/workflows/build.yml` says what each job does. A new test needs `add_test` in `niilbongo/CMakeLists.txt` with a name that contains `niilbongo`, or GitHub passes it over (`ctest -R niilbongo`), and a line in `dev-test.sh`. A new `.cpp` of the window or a wrapper goes into that CMake file, `dev-build.sh` and the scripts that compile the window themselves (`grep -rl "ui/DrumPanel" niilbongo`).
 
 **Nothing is installed or tested on the owner's PC.** The installers' tests install and remove for real: they run on GitHub's machines only.
 

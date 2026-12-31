@@ -30,7 +30,7 @@ What went wrong before, or would, by how it shows. Search for your symptom. "Tri
 
 **T12. A new kit plays strange fills, or garbage.** `kCinemaFills[]` has no row for it and is read past its end (tried, the compiler's checks show it, no test). A new drum or percussion kit is taken for a cinematic one, because `ofCinema()` says so of every kit from 24 on but Chiptune; and code asks `kit < 12 || kit >= 20` for "drum kit". [kits](playbooks/kits.md#add-a-kit)
 
-**T13. All is well, but nothing was tested.** `dev-test.sh` ends with exit code 0 whatever failed; `dev/w.sh` stops a program after 200 seconds, and its line is missing then; `dev-build.sh` leaves the old plugin when a build fails. Every section must end with "0 failed".
+**T13. All is well, but nothing was tested.** `dev-test.sh` ends with exit code 0 whatever failed; `dev/w.sh` stops a program after 200 seconds, and its line is missing then (the engine test under Wine needs longer); `dev-build.sh` leaves the old plugin when a build fails. Every section must end with "0 failed".
 
 **T14. Pads are silent in a bench or a test, no error.** A kit was put in by hand: call `Drums::makeReady()`. `switchKit()` and `loadState()` do.
 

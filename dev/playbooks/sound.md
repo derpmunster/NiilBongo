@@ -20,7 +20,7 @@ Read this before you touch `niilbongo/engine/`, or add a kind of sound. Pads and
 | Loops keep the order of their operations | Other last digits, and `old.sh` finds them | by hand |
 | Text to number by `readNumber()`, never `strtof` or `atof` | A Mac's host may have a decimal comma | EngineTest, with such a language where there is one |
 
-Names `near`, `far`, `small` belong to Windows (`dev/names.py`, run by `dev-build.sh`), `wide` and `Pattern` to the Mac.
+Names like `near`, `far`, `small` belong to Windows (`dev/names.py`, run by `dev-build.sh`), `wide` and `Pattern` to the Mac.
 
 ## Add a sound model or a noise
 
@@ -71,6 +71,7 @@ For what is too much work while playing: a voice, a machine. `MadeSounds::make()
 ## A complete answer or change also covers
 
 - Released sounds that share the code: named, and proven the same.
+- After work on AGGRO, the master section or a reverb: `aggrotrim.py --check` and `fxlevel.py` ([kits](kits.md#levels)) still find each setting equally loud.
 - 44.1, 96 and 192 kHz; Tune, Decay, Tone and every knob from end to end; soft and hard; Character; AGGRO.
 - A kit opened in an older version; a kit file and a pad file with the new sound.
 - Load: the share of a core and the dearest block; time to make made sounds.

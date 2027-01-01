@@ -1,6 +1,6 @@
 # Decisions
 
-What was decided, why, and what was rejected. Read the entry before you undo something that looks odd. Dates are of December 2026. **Owner** marks the owner's own word; the others were made while building.
+What was decided, why, and what was rejected. Read the entry before you undo something that looks odd. Dates are of December 2026 unless they say otherwise. **Owner** marks the owner's own word; the others were made while building.
 
 A new decision gets the next number at the end and a line in the index. A replaced one stays, with "Superseded by" in its status, here and in the index.
 
@@ -36,6 +36,8 @@ A new decision gets the next number at the end and a line in the index. A replac
 | D28 | No brand names in grooves | Holds |
 | D29 | Looked into and left alone | Holds |
 | D30 | Kits from before 1.0.13 keep TapparSAW's reverb | Holds |
+| D31 | The 17 drum kits are made anew in 1.7.0, old songs or not | Holds |
+| D32 | Trance: what the owner picked | Holds |
 
 ### D1. A native FL Studio version beside VST3, without JUCE
 From the start, as in TapparSAW. FL gives a native plugin its own notes, tracks and piano roll. Thin wrappers keep the engine free of plugin types.
@@ -155,4 +157,13 @@ Status: holds.
 
 ### D30. Kits from before 1.0.13 keep TapparSAW's reverb
 22 December (`b5bd192`). The owner wanted more air in the reverb; TapparSAW's loses its highs in a third of the time the middle rings, at any Tone. NiilBongo got its own (`Reverb.h`), and older projects keep the old one by `Kit::room` 0, so that they play as they did. That is why the root's `engine/` stays.
+Status: holds.
+
+### D31. The 17 drum kits are made anew in 1.7.0, old songs or not
+**Owner**, 2027-01-01. Each drum kit shall be iconic for its genre and ready for a song as it opens, in Dry. For that, old songs need not sound the same in these 17 kits (numbers 0 to 11, 20 to 23 and 27): pads, cymbals and grooves may be replaced, pads moved. The owner heard what is lost. What still holds: projects of older versions open without errors; plugin IDs, host parameters, numbers and names of kits stay; the percussion and cinematic kits sound exactly as before, so what they share with a drum kit gets a new one beside it. Nothing goes in before the owner approves it. A project holds its pads, so an older song keeps its old sounds until the kit is picked again; its grooves are read by number, so a changed groove plays anew at once. Rejected: a mark that keeps the old strokes, as `kBefore14`; the owner does not need it here.
+The owner's marks: redo House, Trance, Pop Rock, Electro, Jazz, DnB; improve Synthwave, GM Acoustic, Metal, Trap, Techno, Breakbeat, Jungle, Lo-fi, Hip-Hop; keep Chiptune and Tech DnB, which gets one more snare with a longer decay.
+Status: holds until 1.7.0 is out; then these kits are frozen like everything else.
+
+### D32. Trance: what the owner picked
+**Owner**, 2027-01-01, by ear, from pages with two to four versions each. Kick: near the new one, with a very subtle part (40 %) of the old one's punch. Snare: of middle length, tuned lower than the old one, its hiss held flat and then stopping like a gate; a short, snappy one on Snare 2, which was a second clap. Clap: the bright one, two semitones up. Hats: an even mix of the old and the airy ones, with no ringing metal in them. Six grooves play the snare now: Main, Uplifting, Anthem, Half Break and Desert Storm with the clap, Psy the short one. Rejected: a snare as long as the clap's tail, harder and tighter kicks, hats of the metal model.
 Status: holds.

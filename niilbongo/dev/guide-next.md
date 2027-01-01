@@ -19,3 +19,8 @@ Everything here is the same on Windows and on the Mac.
 ## Decided, and true of 1.6.0
 
 - Every promise of 1.5.0's guide was tried or counted on 2026-12-30, on all kits, pads and grooves; what wasn't true was put right in the guide of 1.6.0.
+
+## New in 1.7.0
+
+- **The Trance kit is new.** Its kick, snare, clap and hats are made anew. Snare 2 is a short, snappy snare (it was a second clap). A project from before keeps the sounds it was saved with: pick the kit again to get the new ones.
+- **Six of Trance's grooves play the snare** now, in older songs too: Main, Uplifting, Anthem, Psy, Half Break and Desert Storm.

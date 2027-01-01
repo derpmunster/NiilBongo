@@ -5,7 +5,8 @@
 cd "$(dirname "$0")/../.." || exit; [ -n "$1" ] || { sed -n 2p "$0"; exit 1; }
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; mkdir "$T/old" "$T/projects"
 git archive "$1" niilbongo/engine engine | tar -x -C "$T/old" || exit
-B="g++ -std=c++17 -O2 -w"
+K=$(awk '/kFactoryKits\[\] = /{on=1} on && /^    \{"/{n++} on && /^};/{exit} END{print n+0}' "$T/old/niilbongo/engine/FactoryKits.h"); [ "$K" -gt 23 ] || K=23 # the kits that the older version has
+B="g++ -std=c++17 -O2 -w -DKITS=$K"
 case $1 in *v1.0.15) N=-DLAST_NOISE=6;; esac # the noise types its window offered
 (cd "$T/old" && $B $N -I. "$OLDPWD/niilbongo/dev/old.cpp" -lpthread -o "$T/a") & ($B -I. niilbongo/dev/old.cpp -lpthread -o "$T/b") & wait
 case $1 in *v1.0.[0-9]|*v1.0.1[0-3]) G=no-grooves;; esac # up to 1.0.13 the grooves themselves were written anew from version to version

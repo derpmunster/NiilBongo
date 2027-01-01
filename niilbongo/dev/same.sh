@@ -4,7 +4,9 @@
 cd "$(dirname "$0")/../.." || exit; [ -n "$1" ] || { sed -n 2p "$0"; exit 1; }
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; mkdir "$T/old"
 git archive "$1" niilbongo/engine engine | tar -x -C "$T/old" || exit
-B="g++ -std=c++17 -O2 -w"
+K=$(awk '/kFactoryKits\[\] = /{on=1} on && /^    \{"/{n++} on && /^};/{exit} END{print n+0}' "$T/old/niilbongo/engine/FactoryKits.h"); [ "$K" -gt 23 ] || K=23 # the kits that the older version has
+B="g++ -std=c++17 -O2 -w -DKITS=$K"
 (cd "$T/old" && $B -I. "$OLDPWD/niilbongo/dev/same.cpp" -lpthread -o "$T/a" && "$T/a" > "$T/a.txt") & ($B -I. niilbongo/dev/same.cpp -lpthread -o "$T/b" && "$T/b" > "$T/b.txt") & wait
 [ -s "$T/a.txt" ] && [ -s "$T/b.txt" ] || { echo "a build failed"; exit 1; }
+D=$(diff "$T/a.txt" "$T/b.txt" | grep "^>"); [ -z "$D" ] || echo "$D" | awk "{print \$2, \$3}" | sort | uniq -c | sed "s/$/ differs in so many/"
 diff "$T/a.txt" "$T/b.txt" | grep '^[<>]' | head -20; echo "$(wc -l < "$T/a.txt") sounds, $(diff "$T/a.txt" "$T/b.txt" | grep -c '^>') differ from $1"

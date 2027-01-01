@@ -66,7 +66,7 @@ For what is too much work while playing: a voice, a machine. `MadeSounds::make()
 
 `RobotNumbers.h` and `TribeNumbers.h` cannot be made again: the pictures they were packed from are not in the repository. The choir's files are Jousimies': mend them there first, then copy; that may change the sounds 117 to 123, which are released.
 
-**Check:** the engine test, all of it; [measure.md](measure.md), with the kits 23 to 30; `soak.sh` with `checked`; the owner's ears.
+**Check:** the engine test, all of it; [measure.md](measure.md); `soak.sh` with `checked`; the owner's ears.
 
 ## A complete answer or change also covers
 

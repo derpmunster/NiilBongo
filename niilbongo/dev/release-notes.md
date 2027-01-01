@@ -2,6 +2,8 @@ NiilBongo @V@ for Windows 10 and 11 and for macOS 10.15 or later, on Intel and A
 
 **New since 1.6.0**
 @NEWS@
+- **Trance is a new kit:** a deeper kick with a soft punch, a full snare that stops like a gate, a short snappy one on Snare 2, a brighter clap and airy hats. In an older project, pick the kit again to hear it: until then it keeps the sounds it was saved with.
+- Six of Trance's grooves play the new snare: Main, Uplifting, Anthem, Psy, Half Break and Desert Storm. They change in older songs too.
 - Two grooves of GM Acoustic have new names: GM Sixties Soul and GM Clavi Funk. They play as before.
 
 The user's guide lists every change under New in @V@.

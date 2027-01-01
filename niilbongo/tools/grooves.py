@@ -52,8 +52,8 @@ G(1, 2, "Techno Hypnotic", 128, 0, {KICK: "X--- X--- X--- X---", B(12): "--x- -x
 G(1, 3, "Techno Broken", 132, 0, {KICK: "X--- --X- ---- X---", B(1): "---- ---- --x- ----", CLAP: "---- x--- ---- x---", CHAT: "x-x- x-x- x-x- x-x-", OHAT: "---- ---- ---- --x-", B(3): "---x ---- -x-- ---x"})
 G(1, 4, "Techno Fill", 130, 0, {KICK: "X--- X--- X-X- XXXX", CLAP: "---- x--- ---- x-x-", B(5): "---- ---- x--x --x-", CHAT: "--x- --x- ---- ----"})
 # 2 Trance
-G(2, 0, "Trance Main", 138, 0, {KICK: "X--- X--- X--- X---", OHAT: "--x- --x- --x- --x-", CHAT: "x--- x--- x--- x---", CLAP: "---- x--- ---- x---", B(2): "o.o. o.o. o.o. o.o."})
-G(2, 1, "Trance Uplifting", 140, 0, {KICK: "X--- X--- X--- X---", OHAT: "--x- --x- --x- --x-", B(0): "---- X--- ---- X---", CHAT: "xxox xxox xxox xxox", RIDE: "x-x- x-x- x-x- x-x-", B(5): "--.- --.- --.- --.-"})
+G(2, 0, "Trance Main", 138, 0, {KICK: "X--- X--- X--- X---", OHAT: "--x- --x- --x- --x-", CHAT: "x--- x--- x--- x---", CLAP: "---- 7--- ---- 7---", SNARE: "---- X--- ---- X---", B(2): "o.o. o.o. o.o. o.o."})
+G(2, 1, "Trance Uplifting", 140, 0, {KICK: "X--- X--- X--- X---", OHAT: "--x- --x- --x- --x-", B(0): "---- 8--- ---- 8---", SNARE: "---- X--- ---- X---", CHAT: "xxox xxox xxox xxox", RIDE: "x-x- x-x- x-x- x-x-", B(5): "--.- --.- --.- --.-"})
 G(2, 2, "Trance Progressive", 132, 0, {KICK: "X--- X--- X--- X---", CHAT: "--o- --o- --o- --ox", CLAP: "---- x--- ---- x---", B(2): "x.x. x.x. x.x. x.x.", B(12): "---x ---- --x- ---- ---x ---- -x-- --x-", STICK: "---- ---- ---- ---x"})
 G(2, 3, "Trance Breakdown", 138, 0, {KICK: "X--- ---- ---- ---- X--- ---- ---- ----", B(2): "o.o. o.o. o.o. o.o.", B(13): "---- ---- --x- ----", RIDE: "x--- x--- x--- x---", CLAP: "---- ---- ---- ---- ---- ---- ---- x---"})
 G(2, 4, "Trance Snare Roll", 138, 0, {KICK: "X--- X--- X--- X---", B(1): "x-x- x-x- xxxx XXXX", OHAT: "--x- --x- ---- ----"})
@@ -386,13 +386,13 @@ G(1, 9, "Techno Peak", 138, 0, {KICK: "X--- X--- X--- X---", B(1): "X--- X--- X-
 G(1, 10, "Techno Hard Groove", 140, 0, {KICK: "X--- X--- X--- X---", CHAT: "xxxx xxxx xxxx xxxx", B(12): "--x- -x-- --x- x--x", B(3): "---x ---- -x-- ----", CLAP: "---- x--- ---- x---", B(4): "x.x. x.x. x.x. x.x."})
 G(1, 11, "Techno Stripped", 128, 0, {KICK: "X--- X--- X--- X---", CHAT: "--x- --x- --x- --x-", B(10): "---- ---- ---x ----", B(5): "---- ---- ---- ---- ---- ---- ---- --x-"})
 # 2 Trance
-G(2, 5, "Trance Psy", 142, 0, {KICK: "X--- X--- X--- X---", OHAT: "--x- --x- --x- --x-", CHAT: "-x-x -x-x -x-x -x-x", CLAP: "---- x--- ---- x---", B(11): "---- ---- ---- ---x"})
+G(2, 5, "Trance Psy", 142, 0, {KICK: "X--- X--- X--- X---", OHAT: "--x- --x- --x- --x-", CHAT: "-x-x -x-x -x-x -x-x", SNARE2: "---- x--- ---- x---", B(11): "---- ---- ---- ---x"})
 G(2, 6, "Trance Tech", 136, 0, {KICK: "X--- X--- X--- X---", OHAT: "--x- --x- --x- --x-", CHAT: "x.x. x.x. x.x. x.x.", CLAP: "---- x--- ---- x---", B(12): "---x ---- --x- ---- -x-- ---x ---- --x-", B(13): "---- ---- ---- -x--"})
-G(2, 7, "Trance Anthem", 138, 0, {KICK: "X--- X--- X--- X---", B(0): "---- X--- ---- X---", OHAT: "--x- --x- --x- --x-", RIDE: "x-x- x-x- x-x- x-x-", B(5): "x.x. x.x. x.x. x.x.", CRASH: "X--- ---- ---- ---- ---- ---- ---- ----"})
+G(2, 7, "Trance Anthem", 138, 0, {KICK: "X--- X--- X--- X---", B(0): "---- 8--- ---- 8---", SNARE: "---- X--- ---- X---", OHAT: "--x- --x- --x- --x-", RIDE: "x-x- x-x- x-x- x-x-", B(5): "x.x. x.x. x.x. x.x.", CRASH: "X--- ---- ---- ---- ---- ---- ---- ----"})
 G(2, 8, "Trance Build", 138, 0, {KICK: "X--- X--- X--- X--- X--- X--- X-X- XXXX", B(1): "x--- x--- x--- x--- x-x- x-x- xxxx XXXX", OHAT: "--x- --x- --x- --x-"})
 G(2, 9, "Trance Offbeat", 134, 0, {KICK: "X--- X--- X--- X---", OHAT: "--X- --X- --X- --X-", CLAP: "---- x--- ---- x---", B(2): "..o. ..o. ..o. ..o.", B(14): "---- ---- ---- ----"})
 G(2, 10, "Trance Classic", 136, 0, {KICK: "X--- X--- X--- X---", OHAT: "--x- --x- --x- --x-", CHAT: "x-xx x-xx x-xx x-xx", SNARE: "---- x--- ---- x---", B(9): "---- ---- ---- ---- ---- ---- ---x ----"})
-G(2, 11, "Trance Half Break", 138, 0, {KICK: "X--- ---- ---- ---- ---- ---- ---- ----", B(0): "---- ---- X--- ----", OHAT: "--o- --o- --o- --o-", B(2): ".... .... .... ...."})
+G(2, 11, "Trance Half Break", 138, 0, {KICK: "X--- ---- ---- ---- ---- ---- ---- ----", B(0): "---- ---- 8--- ----", SNARE: "---- ---- X--- ----", OHAT: "--o- --o- --o- --o-", B(2): ".... .... .... ...."})
 # 3 Drum and Bass
 G(3, 5, "DnB Jump Up", 174, 0, {KICK: "X--- ---- --X- ---- X-X- ---- ---- ----", SNARE: "---- X--- ---- X---", B(13): "---- X--- ---- X---", CHAT: "x-x- x-x- x-x- x-x-", B(10): "---- ---- ---- ---x ---- ---- ---- ----"})
 G(3, 6, "DnB Neuro", 174, 0, {KICK: "X--- ---- --X- ---- X--- ---- --X- -X--", SNARE: "---- X--- ---- X---", B(1): "---- ---- ---x ---- ---- ---- ---- ---x", CHAT: "x-xx x-x- x-xx x-x-", B(11): "---- ---- ---- ---- ---- --x- ---- ----"})
@@ -540,7 +540,7 @@ G(1, 13, "Techno Snare Storm", 128, 0, {KICK: "X--- X--- X--- X---", STICK: "x-x
 G(1, 14, "Techno Motor City", 126, 0, {KICK: "X--- X--- X--- X---", CLAP: "---- X--- ---- X---", OHAT: "--x- --x- --x- --x-", CHAT: "xxxx xxxx xxxx xxxx", B(11): "x--x --x- x--- --x-", B(12): "---- --x- ---- -x--"})
 G(1, 15, "Techno Warehouse Loop", 134, 0, {KICK: "X--- X--- X--- X---", B(0): "--o- --o- --o- --o-", RIDE: "--x- --x- --x- --x-", CHAT: "x.xx x.xx x.xx x.xx", B(8): "---- X--- ---- ----", B(2): "---- ---- ---- --x-"})
 # 2 Trance
-G(2, 12, "Trance Desert Storm", 136, 0, {KICK: "X--- X--- X--- X---", OHAT: "--x- --x- --x- --x-", CLAP: "---- X--- ---- X---", B(1): "---- ---- ---- ---- ---- ---- x-x- xxxx", CHAT: "x-xx x-xx x-xx x-xx"})
+G(2, 12, "Trance Desert Storm", 136, 0, {KICK: "X--- X--- X--- X---", OHAT: "--x- --x- --x- --x-", CLAP: "---- 7--- ---- 7---", SNARE: "---- X--- ---- X---", B(1): "---- ---- ---- ---- ---- ---- x-x- xxxx", CHAT: "x-xx x-xx x-xx x-xx"})
 G(2, 13, "Trance Dream Piano", 137, 0, {KICK: "X--- X--- X--- X---", OHAT: "--x- --x- --x- --x-", CLAP: "---- x--- ---- x---", B(2): "x.x. x.x. x.x. x.x.", RIDE: "x--- x--- x--- x---"})
 G(2, 14, "Trance Ibiza Sunrise", 132, 0, {KICK: "X--- X--- X--- X---", OHAT: "--x- --x- --x- --x-", B(0): "---- X--- ---- X---", B(5): "..o. ..o. ..o. ..o.", B(12): "x--x --x- --x- x---"})
 G(2, 15, "Trance Goa Moon", 145, 0, {KICK: "X--- X--- X--- X---", CHAT: "-xxx -xxx -xxx -xxx", OHAT: "--x- --x- --x- --x-", SNARE: "---- X--- ---- X---", B(11): "---- ---- ---x ----"})

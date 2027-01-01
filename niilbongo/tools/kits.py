@@ -406,13 +406,56 @@ drumKit("Techno", dict(comp=.35, compPunch=.6, glue=.3, tape=.25, revSize=.45, r
          P("Sub Drop", "kick", subDrop(40)), P("Crash Reverse", "cym", cym("Chip backwards", velTone=.3))])
 
 # 3 Trance: punchy kick, long claps, open hats that ride the offbeat
-# 1.0.7 (Eetu: more air and a light feeling to the hats): higher, less stick, a breath of air on top
+# 1.7.0 (the owner, heard sound by sound and in six grooves, 2027-01-01): every one made anew. The snare follows two references of the owner: a body that falls from
+# 250 Hz and settles low ("tuned too high" before, 234 Hz), and hiss that holds and then stops, as behind a gate (Decay curve to the right). Kick and clap
+# follow what free trance recordings have in common: a click at 2 to 8 kHz, palms at 1 to 3 kHz. The kick then got "a bit of that classic punch back", 40 %
+# of the way to the old one. Hats: "mix of today and airy, lose the tonality of airy", so the old cymbal under soft noise, no ringing metal.
+TRANCE = dict(
+    kick=[S(tune=49, decay=.432, snap=.354, drive=.25, pitch=35.2, pitchTime=.0257, chr=.331, velLevel=.6, vary=.1, level=.615, decayCurve=.41, velTone=.5),
+         S(tune=368, decay=.0216, snap=.2, drive=.0746, pitch=24.8, pitchTime=.00777, chr=.489, velLevel=.8, vary=.1, level=.634, velTone=.7),
+         S(tone=.681, snap=0, body=0, noise=1, noiseDecay=.0173, noiseRes=.398, velLevel=.9, vary=.1, level=1.31, velTone=.7),
+         S(tone=.812, snap=0, body=0, noise=1, noiseDecay=.0136, noiseMode=HIGH, noiseRes=0, velLevel=.9, vary=.1, level=.287, velTone=.7)],
+    snare=[S(tune=131, decay=.186, snap=.33, drive=.446, pitch=20, pitchTime=.0229, chr=.156, velLevel=.6, vary=.1, level=.32, velTone=.5),
+         S(tone=.764, snap=0, body=0, noise=1, noiseDecay=.028, noiseRes=.212, velLevel=.8, vary=.1, level=1.44, velTone=.6),
+         S(tone=.767, snap=0, body=0, noise=1, noiseDecay=.34, noiseRes=.206, attack=.0257, vary=.1, level=.506, decayCurve=.88, velTone=.5),
+         S(tone=.86, snap=0, body=0, noise=1, noiseDecay=.284, noiseMode=HIGH, attack=.0377, vary=.1, level=.152, decayCurve=.388, velTone=.5)],
+    clap=[S(tone=.475, snap=0, body=0, noise=1, noiseDecay=.152, noiseMode=CLAP, noiseRes=.483, vary=.1, level=1.49, decayCurve=-.232, velTone=.5),
+         S(tone=.766, snap=0, body=0, noise=1, noiseDecay=.179, noiseMode=CLAP, noiseRes=.28, vary=.1, level=.29, decayCurve=-.193, velTone=.5),
+         S(tone=.477, snap=0, body=0, noise=1, noiseDecay=.799, noiseRes=.226, attack=.00894, vary=.1, level=.462, decayCurve=-.193, velTone=.5)],
+    snareShort=[S(tune=175, decay=.1, snap=.33, drive=.446, pitch=14, pitchTime=.014, chr=.156, velLevel=.6, vary=.1, level=.32, velTone=.5),
+         S(tone=.764, snap=0, body=0, noise=1, noiseDecay=.028, noiseRes=.212, velLevel=.8, vary=.1, level=1.66, velTone=.6),
+         S(tone=.767, snap=0, body=0, noise=1, noiseDecay=.115, noiseRes=.206, attack=.004, vary=.1, level=.506, decayCurve=.55, velTone=.5),
+         S(tone=.86, snap=0, body=0, noise=1, noiseDecay=.1, noiseMode=HIGH, attack=.002, vary=.1, level=.152, decayCurve=.4, velTone=.5)],
+    hat=[S("cymbal", tune=7290, decay=.13, tone=.95, snap=.45, noise=.3, pitch=0, chr=.064, spread=.9, noiseDecay=.039, noiseMode=HIGH, vary=.4, level=.8, velTone=.6),
+         S(tone=1, snap=0, body=0, noise=1, noiseDecay=.075, noiseMode=HIGH, noiseRes=.1, vary=.3, level=.55, velTone=.6),
+         S(tone=.72, snap=0, body=0, noise=1, noiseDecay=.05, noiseRes=.1, vary=.3, level=.3, velTone=.6),
+         S(tone=.45, snap=0, body=0, noise=1, noiseDecay=.03, noiseRes=.1, vary=.3, level=.12, velTone=.6)],
+    pedal=[S("cymbal", tune=7290, decay=.078, tone=.95, snap=.45, noise=.3, pitch=0, chr=.064, spread=.9, noiseDecay=.0234, noiseMode=HIGH, vary=.4, level=.8, velTone=.6),
+         S(tone=1, snap=0, body=0, noise=1, noiseDecay=.045, noiseMode=HIGH, noiseRes=.1, vary=.3, level=.55, velTone=.6),
+         S(tone=.72, snap=0, body=0, noise=1, noiseDecay=.03, noiseRes=.1, vary=.3, level=.3, velTone=.6),
+         S(tone=.45, snap=0, body=0, noise=1, noiseDecay=.018, noiseRes=.1, vary=.3, level=.12, velTone=.6)],
+    openHat=[S("cymbal", tune=8000, decay=.75, tone=.92, snap=.45, noise=.3, pitch=0, chr=.138, spread=.9, noiseDecay=.225, noiseMode=HIGH, vary=.4, level=.7, velTone=.6),
+         S(tone=1, snap=0, body=0, noise=1, noiseDecay=.3, noiseMode=HIGH, noiseRes=.1, vary=.3, decayCurve=.2, velTone=.6),
+         S(tone=.74, snap=0, body=0, noise=1, noiseDecay=.3, noiseRes=.1, vary=.3, level=.32, decayCurve=.4, velTone=.6),
+         S(snap=0, body=0, noise=1, noiseDecay=.16, noiseRes=.1, vary=.3, level=.08, velTone=.6)],
+    clapBig=[S(tone=.475, snap=0, body=0, noise=1, noiseDecay=.274, noiseMode=CLAP, noiseRes=.483, vary=.1, level=1.49, decayCurve=-.232, velTone=.5),
+         S(tone=.766, snap=0, body=0, noise=1, noiseDecay=.323, noiseMode=CLAP, noiseRes=.28, vary=.1, level=.29, decayCurve=-.193, velTone=.5),
+         S(tone=.477, snap=0, body=0, noise=1, noiseDecay=1.44, noiseRes=.226, attack=.00894, vary=.1, level=.462, decayCurve=-.193, velTone=.5)],
+    snareRoll=[S(tune=175, decay=.08, snap=.33, drive=.446, pitch=14, pitchTime=.014, chr=.156, velLevel=.6, vary=.1, level=.32, velTone=.5),
+         S(tone=.764, snap=0, body=0, noise=1, noiseDecay=.028, noiseRes=.212, velLevel=.8, vary=.1, level=1.66, velTone=.6),
+         S(tone=.767, snap=0, body=0, noise=1, noiseDecay=.08, noiseRes=.206, attack=.004, vary=.1, level=.506, decayCurve=.55, velTone=.5),
+         S(tone=.86, snap=0, body=0, noise=1, noiseDecay=.07, noiseMode=HIGH, attack=.002, vary=.1, level=.152, decayCurve=.4, velTone=.5)],
+    openHatLong=[S("cymbal", tune=8000, decay=1.35, tone=.92, snap=.45, noise=.3, pitch=0, chr=.138, spread=.9, noiseDecay=.225, noiseMode=HIGH, vary=.4, level=.7, velTone=.6),
+         S(tone=1, snap=0, body=0, noise=1, noiseDecay=.54, noiseMode=HIGH, noiseRes=.1, vary=.3, decayCurve=.2, velTone=.6),
+         S(tone=.74, snap=0, body=0, noise=1, noiseDecay=.54, noiseRes=.1, vary=.3, level=.32, decayCurve=.4, velTone=.6),
+         S(snap=0, body=0, noise=1, noiseDecay=.16, noiseRes=.1, vary=.3, level=.08, velTone=.6)],
+)
+TRANCE_LEVEL = {"Kick": -3.6, "Snare": -6.9, "Clap": 4.3, "Snare 2": -4, "Closed Hat": -6.2, "Pedal Hat": -4.5, "Open Hat": -10.7, "Clap Big": 1, "Snare Roll": -7.2, "Open Hat 2": -5.3} # as he heard them, see HEARD
 drumKit("Trance", dict(comp=.25, compPunch=.65, glue=.3, revSize=.75, revDecay=3.2, revTone=.6, dlyTime=3, dlyFeed=.4),
-        kick909(51, .42, pitch=34, drive=.35, snap=.55), snare909(234, tone=.8), # 1.0.13: tuned up to B3 (was alike House's snare)
-         clap(.6, .42), clap(.66, .22, drive=.2),
-        nine("Trance"), hatReal(.034, 450, tone=.95, snap=.45, noise=.3, level=.8) + air(.045, .6), hatReal(.02, 450, snap=.4, noise=.3, level=.8) + air(.03, .5), openHi(hatReal(.22, 450, tone=1, snap=.5, noise=.4, level=.7) + air(.26, .85, tone=1)), crash("Long air"), ride("High ride"), stickTick(1800), # 1.0.8 (Eetu): the open hat brighter and higher; the side stick without a note
-        [P("Clap Big", "clap", clap(.6, .8), reverb=.6), P("Snare Roll", "snare", snare909(234, tone=.85, noiseDecay=.09, decay=.08)), P("Shaker", "hat", shakerAir(.07), eqMid=-4, eqMidHz=3500),
-         P("Open Hat 2", "ohat", hatReal(.45, 410, tone=.9, snap=.7), choke=HATS), P("Crash Long", "cym", cym("Endless air")), P("Noise Riser", "fx", noiseSweep(3, 3)),
+        TRANCE["kick"], TRANCE["snare"], TRANCE["clap"], TRANCE["snareShort"], # Snare 2, a second clap until 1.6.0: "a short, snappy version of the snare"
+        nine("Trance"), TRANCE["hat"], TRANCE["pedal"], TRANCE["openHat"], crash("Long air"), ride("High ride"), stickTick(1800), # 1.0.8 (Eetu): the side stick without a note
+        [P("Clap Big", "clap", TRANCE["clapBig"], reverb=.6), P("Snare Roll", "snare", TRANCE["snareRoll"]), P("Shaker", "hat", shakerAir(.07), eqMid=-4, eqMidHz=3500),
+         P("Open Hat 2", "ohat", TRANCE["openHatLong"], choke=HATS), P("Crash Long", "cym", cym("Endless air")), P("Noise Riser", "fx", noiseSweep(3, 3)),
          P("Downlifter", "fx", [S(tune=600, decay=2.5, pitch=36, pitchTime=.8, snap=0, chr=.2, noise=.5, noiseMode=BAND, tone=.7, noiseDecay=2)], reverb=.4), P("Impact", "kick", subDrop(38, noise=.6, noiseMode=LOW, tone=.3, noiseDecay=.8), reverb=.5),
          P("Tom Hi", "tom", tomAnalog(220), delay=.3), P("Ride Bell", "cym", rideBell("High ride", 2350, 1.5, step=1.19)), P("Kick Tail", "kick", kick909(49, .8, drive=.3)), P("Zap", "fx", zap(260, decay=.18)),
          P("Perc Pluck", "perc", pluckAtonal(330), delay=.35), P("Snap", "clap", snap()), P("Tambourine", "hat", tambMachine(.18)),
@@ -1209,6 +1252,8 @@ def rimShot():
             S("bar", tune=1250, decay=.14, chr=.55, spread=.3, pitch=0, snap=.85, tone=.8, level=.32, velLevel=.9, velTone=.5, vary=.3), breath(tone=.59, noiseDecay=.044, level=.32, velLevel=1, velTone=.8, noiseRes=.09, attack=.002)]
 CLOSER = {"Pop Rock": (["Snare", "Snare 2", "Snare Room", "Snare Rimshot"], "Pedal Hat", {}), "GM Acoustic": (["Snare", "Snare 2"], "Pedal Hat", {}),
           "Jazz": (["Snare"], "Foot Hat", dict(low=.55, tone=.17, air=.36, ring=.27)), "Metal": (["Snare", "Snare 2", "Snare Crack"], "Pedal Hat", dict(low=.75, bright=.7, ring=.25))}
+# 1.7.0: a pad's level as Eetu heard and approved it, in the kit and in a mix; levels.txt and the role's target don't touch it
+HEARD = {"Trance": TRANCE_LEVEL}
 FOOT_LEVEL = {"Pop Rock": -8, "GM Acoustic": -7.7, "Jazz": -7.7, "Metal": -7.5} # by ear, not by the loudest 10 ms: the clap is softer and longer than the tick was
 def closerToRecorded():
     for name, _, _, pads in KITS:
@@ -1321,6 +1366,7 @@ def main():
                 if pname in CYM_LOUD.get(name, {}): fx["level"] = round(min(CYM_LOUD[name][pname] - ear, -1 - peak) + SOUNDCHECK.get((name, pname), 0), 1)
                 else: fx["level"] = round(max(-30, min(12, min(ROLE_TARGET[role] - loud, -1 - peak) + fx.get("level", 0))) + trimOf(name, pname, role, layers) + HEADROOM.get(name, 0) - more, 1)
             if name in CLOSER and pname == CLOSER[name][1]: fx["level"] = FOOT_LEVEL[name]
+            if pname in HEARD.get(name, {}): fx["level"] = HEARD[name][pname]
             if characterOf(name, pname): fx["character"] = characterOf(name, pname)
             if name == "Jazz" and i in NEW_BRUSHES: fx.update(zip(("level", "pan", "choke"), NEW_BRUSHES[i][1:]), character=0)
             if pname in KEYED.get(name, "").split(", "): fx["group"] = 1 # follows Key, besides its own tuning knob (Factory.h)

@@ -2,7 +2,7 @@
 
 Read this to add a kit, change a pad's sound, or set levels. For new models, cymbals or hits read [sound.md](sound.md) first; for grooves [grooves.md](grooves.md). Commands from the repository's root.
 
-**The owner hears it first.** Sounds, then grooves, go to the owner as files, a family or bank at a time. One pad as a WAV, without reverb, echo and limiter: `g++ -std=c++17 -O2 -w niilbongo/tools/hit.cpp -lpthread -o /tmp/hit && /tmp/hit <kit> <pad> out.wav [velocity]` (both count from 0). A sound that is in no kit: `niilbongo/tools/try.cpp`, its head says how.
+**The owner hears it first:** sounds, then grooves, as files, a family or bank at a time. One pad as a WAV, without reverb, echo and limiter: `g++ -std=c++17 -O2 -w niilbongo/tools/hit.cpp -lpthread -o /tmp/hit && /tmp/hit <kit> <pad> out.wav [velocity]` (both count from 0). A sound that is in no kit: `niilbongo/tools/try.cpp`, its head says how.
 
 ## What is where
 
@@ -14,6 +14,8 @@ Read this to add a kit, change a pad's sound, or set levels. For new models, cym
 ## Change a released pad
 
 Needs the owner's yes. Projects keep their own pads: only newly picked kits change ([why](../ARCHITECTURE.md#what-a-project-holds-and-what-it-only-names)); the release notes say "pick the kit again to hear it". Never change a pad's place. Its name matters too: grooves (`cinema.py`), tracks (`Tracks.h`), stickers and old projects' tuning groups go by it. After the change: the levels, below.
+
+For 1.7.0: [iconic.md](iconic.md).
 
 ## Levels
 

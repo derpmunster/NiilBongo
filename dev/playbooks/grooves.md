@@ -52,6 +52,8 @@ The name is not saved, so it may change, with care:
 
 ## Change a released groove
 
+**In the 17 drum kits, until 1.7.0 is out,** a groove may simply change once the owner has heard it: edit `grooves.py`, look at `git diff niilbongo/engine/Grooves.h` (only that kit's lines, no number gone), set the kit's hash, and say in the release notes that older songs play it anew ([D31](../DECISIONS.md)). Everywhere else:
+
 Only with the owner's yes, and **old projects keep the old strokes.** The pattern is `kBefore14` (1.4.0, DnB Brown Paper). It cannot be used again: projects saved since 1.4.0 carry the mark that says "as they are now".
 
 1. A new table beside `kBefore14[]`, written by `grooves.py`, with number and old strokes.

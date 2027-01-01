@@ -1,11 +1,11 @@
 # Status
 
-What is released, open and waiting for the owner. As of 2026-12-31.
+What is released, open and waiting for the owner. As of 2027-01-01.
 
 ## Where things stand
 
 - **Latest release:** `gh api repos/derpmunster/NiilBongo/releases --jq '[.[] | select(.draft == false)][0].tag_name'`. Until the first release from here that is empty, and the latest is **1.6.0 in TapparSAW's repository** (`niilbongo-v1.6.0`, commit 79696a7, published 2026-12-31).
-- **Version in the code:** `niilbongo/vst3/Info.plist.in`. No release is being prepared. The next needs a new number; the release job refuses one that is published, here or in TapparSAW's repository.
+- **Version in the code:** `niilbongo/vst3/Info.plist.in`. The next release is **1.7.0**, iconic drum kits ([D31](DECISIONS.md)); it is under work in the branch `claude/project-thread-9gubjm`: Trance is approved and in, Pop Rock is next, then the other kits a family at a time. It needs a new number; the release job refuses one that is published, here or in TapparSAW's repository.
 - **Not released yet:** `git log --oneline 79696a7..HEAD`. At this writing: new names for grooves 324 and 335, the move here, the release safeguard, documentation.
 - **Work goes on in `main`.** The old branch `claude/project-thread-ecg3ys` in TapparSAW's repository rests at 121ff21.
 - **GitHub's first build here** (run 52874777697) says "failure". No test failed: one Apple Silicon job (`mac-silicon`) got no machine.
@@ -17,7 +17,6 @@ What is released, open and waiting for the owner. As of 2026-12-31.
 
 | | Question | Recommendation | Blocks |
 | --- | --- | --- | --- |
-| Q1 | What does the next version bring, and what is its number? None is planned | Ask before you begin one; the hand test below first | New features |
 | Q2 | Shall ÄfÄX get stacks for the kits 25 to 30? | Decide it in ÄfÄX's planning | Nothing here |
 | Q3 | `LICENSE` names "the TapparSAW author" | "the NiilBongo author" | One line |
 | Q4 | The two `READ ME` files in the released zips say 23 kits (15 and 8); there are 31 (17, 8, 6) | Correct them with the next version | The next release |
@@ -40,7 +39,6 @@ What the guide leaves out until somebody has seen it: `niilbongo/dev/guide-next.
 - Since 1.4.0 Frame Ritual and Distant Bells (Cinematic Acoustic) play struck steel, not the tubular bells intended: `TB` names two pads ([T11](TRAPS.md#tools)). Mending changes newer songs: the owner decides.
 - `niilbongo/app/NiilBongo.manifest` still says version 1.0.15.0, and nothing checks it.
 - `bash niilbongo/dev/hitlevels.sh <name>` forgets the levels of a hit that is new ([T8](TRAPS.md#tools)).
-- `old.sh` and `same.sh` do not look at the kits 23 to 30.
 - `dev-test.sh` ends with exit code 0 when tests failed; `dev/w.sh` and `dev-test.sh` have `HOME=/root` in them.
 - The guide and the `READ ME` files do not name the website.
 - Nothing compares the VST3 ID and the installers' IDs with their fixed values.

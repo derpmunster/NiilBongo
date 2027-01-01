@@ -25,7 +25,10 @@ using namespace nb;
 #define LAST_NOISE 99
 #endif
 static constexpr int kLastNoise = LAST_NOISE;
-static constexpr int kKits = 23, kKinds = 6; // the kits of 1.0.2 to 1.0.14
+#ifndef KITS
+#define KITS 23
+#endif
+static constexpr int kKits = KITS, kKinds = 6; // old.sh says how many the older version has: since 1.7.0 every kit that both know is looked at, until then only the 23 of 1.0.14
 static std::string project(const std::string& folder, int kit, int kind) { return folder + "/" + std::to_string(kit) + "-" + std::to_string(kind); }
 struct Rolls { std::mt19937 rng; int pick(int n) { return (int)(rng() % (unsigned)n); } float knob() { return (float)pick(10001) / 10000; } };
 

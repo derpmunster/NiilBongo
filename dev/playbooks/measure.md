@@ -7,7 +7,7 @@ Read this after a change to `niilbongo/engine/`, or to answer "is it heavier", "
 ```sh
 bash niilbongo/dev/duel.sh niilbongo-v1.6.0          # every kit's main grooves on both engines, and the load of each
 bash niilbongo/dev/duel.sh niilbongo-v1.6.0 arm      # the same samples on newer Macs' processors? Needs zig and qemu-aarch64-static
-bash niilbongo/dev/same.sh niilbongo-v1.6.0          # every pad of the kits 0 to 22, three grooves each, FX states
+bash niilbongo/dev/same.sh niilbongo-v1.6.0          # every pad of every kit the older version has, three grooves each, FX states
 bash niilbongo/dev/old.sh niilbongo-v1.6.0           # projects written by that version, opened and played by both
 ```
 
@@ -19,19 +19,14 @@ Each ends with a line "... 0 differ" and prints what differs. On two busy cores 
 
 | Tool | Looks at | Not at |
 | --- | --- | --- |
-| `old.sh` | Six projects of each kit 0 to 22: as made, FX and AGGRO, master, pads, layers and host knobs turned at random; pads at 48 and some at 96 kHz; a long session; the project's groove | The kits 23 to 30, Flair, Stutter, Players and the curves, turned Character and Tuning groups, notes' pan |
-| `same.sh` | Factory kits 0 to 22 as both versions make them, 48 kHz | The kits 23 to 30, today's drummers' hands |
+| `old.sh` | Six projects of each kit: as made, FX and AGGRO, master, pads, layers and host knobs turned at random; pads at 48 and some at 96 kHz; a long session; the project's groove | Flair, Stutter, Players and the curves, turned Character and Tuning groups, notes' pan |
+| `same.sh` | The factory's kits as both versions make them, 48 kHz | Today's drummers' hands |
 | `duel.sh` | About one second of each main groove of every kit that has some, FX and AGGRO mixed | Pads no groove plays early, Tech DnB (no grooves of its own) |
 | All three | The engine | The wrappers, the window, FL's bits after `NOT1` |
 
-So for a cinematic kit, Chiptune, Tech DnB or a made sound, let `old.sh` look at them too, in a copy that you throw away:
+Both take as many kits as the older version has (since 2027-01-01): against 1.6.0 all 31, Chiptune and the cinematic kits too, 2,821 and 18,166 sounds, one and four minutes.
 
-```sh
-git worktree add /tmp/nball HEAD && cd /tmp/nball       # with your change committed
-sed -i 's/kKits = 23, kKinds/kKits = kNumFactoryKits, kKinds/' niilbongo/dev/old.cpp
-bash niilbongo/dev/old.sh niilbongo-v1.6.0              # a tag that has all of today's kits
-cd - && git worktree remove --force /tmp/nball
-```
+**While 1.7.0 makes the drum kits anew** ([D31](../DECISIONS.md)) both show differences, and each must belong to a kit that was changed on purpose: `same.sh` counts them by kit, `old.sh` may name only grooves that were changed.
 
 And listen to the engine test: it holds the length, loudness and brightness of every made sound, and the level of every hit.
 
@@ -65,6 +60,6 @@ A hit against a recording: `niilbongo/dev/measure.py`. Which pad is on which tra
 ## A complete answer or change also covers
 
 - What was compared: tag, kits, machine; and what that cannot show.
-- Every difference by name, with a reason; the kits 23 to 30.
+- Every difference by name, with a reason.
 - Load as an average and as the worst block; silence too.
 - Newer Macs (`duel.sh ... arm`) after work on loops; 44.1, 96 and 192 kHz after work on noise, filters or decays (`Voice::fit()`).

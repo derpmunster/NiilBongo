@@ -14,7 +14,7 @@ What went wrong before, or would, by how it shows. Search for your symptom. "Tri
 
 **T5. A changed groove or hit changes people's songs.** They are saved by number. A changed pad in `kits.py` does not: a project holds its pads as values. [ARCHITECTURE](ARCHITECTURE.md#what-a-project-holds-and-what-it-only-names)
 
-**T6. "0 differ", and a cinematic kit sounds different all the same.** `old.sh` and `same.sh` look at the kits 0 to 22 only. [measure](playbooks/measure.md#what-they-cannot-see)
+**T6. `old.sh` or `same.sh` says that only some kits were compared.** They look at as many kits as the older version has: 23 up to 1.2.0, all 31 against 1.6.0. Until 2027-01-01 they never looked past kit 22. [measure](playbooks/measure.md#what-they-cannot-see)
 
 ## Tools
 

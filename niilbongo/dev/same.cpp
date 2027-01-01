@@ -11,7 +11,10 @@
 #include "niilbongo/engine/KitFile.h"
 using namespace nb;
 
-static constexpr int kKits = 23; // the kits of 1.0.14: new ones have nothing to be compared with
+#ifndef KITS
+#define KITS 23
+#endif
+static constexpr int kKits = KITS; // same.sh says how many the older version has: since 1.7.0 every kit that both know is looked at, until then only the 23 of 1.0.14
 
 // the kits' sounds are compared, so the grooves go without the hand that 1.1.0 keeps the time with; a version from before has no such mark
 template <class D> auto plain(D& d, int) -> decltype(d.leans = false, void()) { d.leans = false; }

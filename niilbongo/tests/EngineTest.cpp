@@ -49,7 +49,7 @@ int main() {
         auto d = std::make_unique<Drums>(); d->setSampleRate(sr); bool finite = true, sounds = true, ends = true, under = true; int pads = 0;
         for (int k = 0; k < kNumFactoryKits; ++k) {
             { std::lock_guard<std::mutex> g(d->edit); d->kit = factoryKit(k); } d->flush(); d->makeReady();
-            for (int i = 0; i < kPads; ++i) { if (d->kit.pad[i].empty()) continue; ++pads; d->tap(i, 1); const float pk = run(*d, sr / 2, &finite); sounds &= pk > .003f; under &= pk <= .8915f; }
+            for (int i = 0; i < kPads; ++i) { if (d->kit.pad[i].empty()) continue; ++pads; d->tap(i, 1); const float pk = run(*d, d->kit.pad[i].layer[0].attack > 1 ? sr : sr / 2, &finite); /* a riser begins with next to nothing */ sounds &= pk > .003f; under &= pk <= .8915f; }
             run(*d, sr * 14, &finite); ends &= d->activeVoices() == 0;
         }
         check(kNumFactoryKits == 31 && pads > 600, "31 factory kits with their pads"); check(sounds, "every pad sounds"); check(finite, "every sample finite"); check(under, "the limiter keeps the output under -1 dB"); check(ends, "every voice ends");
@@ -125,10 +125,10 @@ int main() {
     { // grooves
         check(kNumFactoryGrooves >= 80, "the groove library is there");
         { // what a kit's grooves are, as numbers. A new kit once took a name of an older one's pad in tools/cinema.py, and a timpani became a stick. A released groove that changes on purpose keeps its old strokes for older projects (tools/grooves.py, BONGO), and its kit gets a new number here
-            const uint32_t released[] = {0x1ec909b5u, 0x8d40a721u, 0xc40bc6e9u, 0x015140e3u, 0x331bf802u, 0x71746e81u, 0xd753be7bu, 0xa5b9c607u, 0x1111a9abu, 0x60a2eb37u,
+            const uint32_t released[] = {0x1ec909b5u, 0x8d40a721u, 0xdecf00f4u, 0x015140e3u, 0x331bf802u, 0x71746e81u, 0xd753be7bu, 0xa5b9c607u, 0x1111a9abu, 0x60a2eb37u,
                 0xabb173f0u, 0x50397f3au, 0x0f1aa304u, 0xde73953au, 0x2820c450u, 0x6dbb8a7cu, 0x6e85ca02u, 0x2c6c41b5u, 0x6c9fb8cfu, 0xdf65bb8eu,
                 0x2a10224du, 0xc0b48c44u, 0x598f8030u, 0x811c9dc5u, 0xc2c0e7a6u, 0xb37ab14bu, 0x9d16b3e6u, 0xe6e5b3e6u, 0x5578be41u,
-                0x0d937820u, 0x53c15d57u}; // 1.6.0's 31 kits (23 plays 3's); GM Acoustic's was 0x1106803c until two of its grooves got new names, and only names, after 1.6.0
+                0x0d937820u, 0x53c15d57u}; // 1.6.0's 31 kits (23 plays 3's), but for the drum kits made anew for 1.7.0 (so far Trance, 2); GM Acoustic's was 0x1106803c until two of its grooves got new names, and only names, after 1.6.0
             uint32_t now[kNumFactoryKits]; std::fill(std::begin(now), std::end(now), 2166136261u); int changed = 0;
             for (const FactoryGroove& g : kFactoryGrooves) { char head[200]; std::snprintf(head, sizeof head, "%d %d %s %s %g %g %g %d %d ", g.number, g.family, g.name, g.label, g.bpm, g.swing, g.feel, g.steps, g.lilt); for (const char* t : {(const char*)head, g.hits}) for (; *t; ++t) now[g.kit] = (now[g.kit] ^ (uint8_t)*t) * 16777619u; }
             for (size_t k = 0; k < std::size(released); ++k) if (now[k] != released[k]) { ++changed; std::printf("      the grooves of %s are others: 0x%08xu\n", kFactoryKits[k].name, now[k]); }
@@ -1329,12 +1329,12 @@ int main() {
     { // 1.0.15, Flair: what a project from before has dealt stays as it was (Flair::on is 1), and what is dealt from now on (2) knows the kit's kicks, snares and drums, a pause's four steps and a waltz's bars
         char say[300]; const auto deals = [](int on, double& vel, double& at) { // a third of all grooves, each with a deal of its own, as one number whatever the order of the notes
             uint64_t x = 0; vel = at = 0; uint32_t dice = 7; const auto r = [&](int n) { dice = dice * 1664525u + 1013904223u; return (int)((dice >> 8) % n); };
-            std::vector<int> older; for (const auto& g : kFactoryGrooves) if (g.number < kNewVariations && g.kit < kFirstCinema) older.push_back(g.number); // the ones it could have
+            std::vector<int> older; for (const auto& g : kFactoryGrooves) if (g.number < kNewVariations && g.kit < kFirstCinema && g.kit != 2) older.push_back(g.number); // the ones it could have, without the drum kits that 1.7.0 makes anew (Trance)
             for (int i = 0; i < (int)older.size(); i += 3) { Flair f; f.on = on; f.seed = 1 + r(1000); for (auto& q : f.part) { static const int every[] = {0, 1, 2, 4}, len[] = {2, 4, 8, 16}; q.every = every[r(4)]; q.len = len[r(4)]; q.pos = r(3); q.amount = .25f * (1 + r(4)); }
                 Pattern p; readGroove(older[i], p, 1, kAsWritten, kAsWritten, &f, i % 2 ? ~0ull : 0xFFFFFFFFFFFFull, 1, 1, false, on == 1); // 1.4.0: such a project reads its grooves as they were then
                 for (int h = 0; h < p.count; ++h) { uint64_t y = (uint64_t)(i * 65536 + p.hit[h].step * 64 + p.hit[h].pad + 1) * 0x9E3779B97F4A7C15ull; x += y ^ y >> 29; vel += p.hit[h].vel; at += p.hit[h].at; } }
             return x; };
-        double vel, at; const uint64_t before = deals(1, vel, at); check(before == 0xe0c467cd45f2c560ull && std::fabs(vel - 122064.6) < 1 && std::fabs(at - 11963956) < 10, "a project from before keeps what Flair dealt it, to the note"); // 1.0.14 gives these three numbers
+        double vel, at; const uint64_t before = deals(1, vel, at); check(before == 0xf2e3373faac0ea08ull && std::fabs(vel - 114595.4) < 1 && std::fabs(at - 11271906) < 10, "a project from before keeps what Flair dealt it, to the note"); // 1.6.0 gives these three numbers for the same kits; with Trance it gave 1.0.14's: 0xe0c467cd45f2c560, 122064.6, 11963956. When another drum kit is made anew: leave it out above, and take the numbers from an engine without the change
 
         std::vector<Kit> kits; uint64_t mask[kNumFactoryKits] = {}; bool tables = true;
         for (int k = 0; k < kNumFactoryKits; ++k) { kits.push_back(factoryKit(k)); uint64_t kicks = 0, snares = 0, drums = 0;

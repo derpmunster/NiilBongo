@@ -42,13 +42,19 @@ constexpr int kNewParam = kTuneParam + kTunes, kNumParams = kNewParam + 1;
 6. `DrumPanel.cpp`: a control. The Touch page counts from `kTouchParam` (`OfTouch`), and its text comes from `kTouchHints` or `kTuneHints`, which holds the last one for all beyond.
 7. Tests that know the end of the list: EngineTest "they are host parameters, after the Touch knobs", Vst3Host "the five tuning knobs (1.0.13) come after them" (it asks that Key's ID is `kNumParams`), FakeHost's loop from `kTuneParam`.
 
+## How a setting of the master reaches the sound
+
+1. `Bus` in `Drums.h` is what reverb, echo and master read of the kit: a member there, filled in `busOf()`. Reverb and echo take it from there.
+2. Compressor, glue, tape, AGGRO and volume go on through `Desk`: a float at its end, and its value at the end of `want` in the render. When anything in `want` changes, the old and new settings cross over in 5 ms.
+3. `Strip::process()` uses it. Pads on their own outputs never come here: they stay dry.
+
 ## Add saved data
 
 `loadState()` reads chunks at fixed distances. So a new one goes **behind `KEY2`**, and the wrapper's last 8 bytes stay the last. Never change, resize or move an older one.
 
 1. `Kit.h`: `put...()` and `get...()` with a tag of four letters, as `putKey()`. `get...()` checks size, tag and range, and leaves the default when there is none: old projects have none.
 2. `Drums.h`: write it at the end of `saveState()`; in `loadState()` read it at `KEY2`'s place plus `kKeyChunk`.
-3. If it belongs to a kit: also `saveKitAll()` and `loadKitAll()` in `KitFile.h`.
+3. If it belongs to a kit: also `saveKitAll()` and `loadKitAll()` in `KitFile.h`, and `image()` in `DrumPanel.cpp`. **Undo sees only what `image()` collects:** without it a change of your value is no step.
 4. **`Older.h`, `Desk.h` (`parts`) and the lines of EngineTest and FakeHost that cut a state** count from its end by `kKeyChunk`: they must cut your chunk too. Until then `as1014()`, `as1015()` and `as130()` make projects with today's marks (tried).
 5. A mark rather than a value ("this project plays the new way") is cheaper as a bit in `PLC1`: 16 is free. Older versions pass over it.
 

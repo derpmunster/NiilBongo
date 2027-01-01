@@ -36,22 +36,22 @@ git fetch https://github.com/derpmunster/TapparSAW 'refs/tags/niilbongo-*:refs/t
 People's songs depend on 1 to 6. "No test" means that only you can catch the mistake.
 
 1. **Append only.** Kits, pads, grooves, sound models, noises, cymbals, hits, made sounds, the fields of a layer and a pad, and host parameters are saved by number or position: never insert, remove or reorder. Guard in EngineTest: a hash of each released kit's grooves, by the kit's number; length, loudness and brightness of each made sound. For models, noises, cymbals, hits, fields and host parameters no test compares with a release.
-2. **A list behind a host parameter, and the chip's waves and ways, cannot even grow,** because a song's automation, and for the chip the project itself, holds a fraction of the list: FX states, delay times, Key, the VST3's kit list (`kHostKits`, 23 kits for good). A released parameter keeps its range and default too. No test.
+2. **A list behind a host parameter, and the chip's waves and ways, cannot even grow,** because a song's automation, and for the chip the project itself, holds a fraction of the list: FX states, delay times, Key, the VST3's kit list (`kHostKits`, 23 kits for good). A released parameter keeps its range and default too. Guard: EngineTest and Vst3Host, for the VST3's list only.
 3. **What is released keeps its sound.** Hits, cymbals, made sounds and grooves are saved as numbers, so changing one changes people's songs. A change of the engine's behavior is switched: old projects lack the mark that turns it on. Guard, by hand: [measure](dev/playbooks/measure.md); `old.sh` and `same.sh` look only at kits 0 to 22.
 4. **New saved data goes behind `KEY2`** and before the wrapper's last 8 bytes; chunks are read at fixed places. Guard: EngineTest opens states cut short, as older versions wrote them.
 5. **IDs never change:** VST3 `0xFDD78CC9,0xD999436C,0xAACBF327,0x4BAAEF2D`, Windows installer `{06D01360-4432-4D6D-90C4-E30E733BA475}`, Mac `com.niilbongo.pkg`. Projects and updates find the product by them. No test.
-6. **A released kit, and its eight mixer tracks, keep their names and numbers.** A project knows its kit by name and kind; people's mixers are made for the tracks. No test.
+6. **A released kit, and its eight mixer tracks, keep their names and numbers.** A project knows its kit by name and kind; people's mixers are made for the tracks. Guard: EngineTest, for some pads' tracks only.
 7. **Generated files are never edited by hand:** `FactoryKits.h`, `Grooves.h`, `FactoryHits.h` and more, [here](dev/ARCHITECTURE.md#generated-files-never-edit-by-hand). `tools/level.cpp`'s output is never copied whole, and `hitlevels.sh` never runs without a name: both move released levels.
-8. **No sound or groove goes into a kit before the owner has heard and approved it** (owner; every kit was made that way). Files to listen to come first, the work behind them waits.
+8. **No sound or groove goes into a kit before the owner has heard and approved it** (owner; every kit was made that way). Files to listen to come first.
 9. **The audio thread allocates nothing and never waits longer than 0.3 ms.** Guard: EngineTest and `soak.sh` count requests for memory. No host is called while `Drums::edit` is held.
-10. **No recordings, no brand, game, song or drum machine names; free licenses only** (owner). Who made recordings that a voice was measured on goes into `niilbongo/CREDITS.md`. The SDKs in `third_party/flsdk/` and `third_party/vst3sdk/` are fetched and stay out of the repository.
-11. **The root's `engine/`** is TapparSAW's old reverb, for kits from before 1.0.13. Never change its sound, never sync it.
+10. **No recordings, no brand, game, song or drum machine names; free licenses only** (owner). Makers of recordings a voice was measured on go into `niilbongo/CREDITS.md`. The SDKs in `third_party/flsdk/` and `third_party/vst3sdk/` are fetched and stay out of the repository.
+11. **The root's `engine/`** is a copy of TapparSAW's: the reverb of kits from before 1.0.13, and math under today's sound. Never change or sync it.
 12. **Users read US English and are sent to https://eetusalin.fi/projects/niilbongo/, not to GitHub** (owner, 2026-12-26 and 12-29). Links that download a file straight away are fine; the README may link to GitHub for building and source code.
 13. **Every new feature goes into the user's guide,** for Windows and Mac.
 14. **The repository is public:** no secrets, private links or personal details.
 15. **Nothing is released without the owner's yes, and only the owner publishes.** Agents make the reel, the owner approves it (2026-12-31). Nothing is installed or run on the owner's PC.
 
-Simple beats clever: professional, easy to use, no bloat, low CPU and memory.
+Simple beats clever: easy to use, no bloat, low CPU and memory.
 
 ## Build and test (Linux, from the repository root)
 
@@ -65,7 +65,7 @@ bash niilbongo/dev/habits.sh                      # every knob, button and text 
 cmake -S . -B build                               # once in a clone: fetches both SDKs, a few seconds
 ```
 
-The plugins are cross-compiled with zig and run under Wine: [build-test](dev/playbooks/build-test.md). Every push builds and tests on GitHub's Windows and Mac, unless its last commit has `[skip ci]`: use that for documentation and unfinished work. Commit as `derpmunster <44649858+derpmunster@users.noreply.github.com>`.
+The plugins are built with zig and run under Wine: [build-test](dev/playbooks/build-test.md). Every push builds and tests on GitHub's Windows and Mac, unless its last commit has `[skip ci]`: use that for documentation and unfinished work. Commit as `derpmunster <44649858+derpmunster@users.noreply.github.com>`.
 
 ## Update with your change, in the same commit
 

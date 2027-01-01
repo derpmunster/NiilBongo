@@ -13,7 +13,7 @@ bash niilbongo/dev/old.sh niilbongo-v1.6.0           # projects written by that 
 
 Each ends with a line "... 0 differ" and prints what differs. On two busy cores `duel.sh`, `same.sh` and `old.sh` took one, one and three and a half minutes (2026-12-31: 426 grooves, 1,785 and 11,322 sounds, 0 differ from 1.6.0). All build into a temporary folder and change nothing. Compare with `HEAD` too while you work: `duel.sh` without a tag does that.
 
-`old.sh` should say 0 against any published version; for one up to 1.0.13 it leaves the grooves out. `same.sh` compares the factory's kits, so against older versions it also shows what was changed in the kits on purpose (against 1.0.15 the kits 11, 20, 21 and 22).
+`old.sh` should say 0 against any published version; for one up to 1.0.13 it leaves the grooves out. **Only a tag from before 1.0.13, as `niilbongo-v1.0.11`, tests the old reverb:** later versions write projects with today's. `same.sh` compares the factory's kits, so against older versions it also shows what was changed in the kits on purpose (against 1.0.15 the kits 11, 20, 21 and 22).
 
 ### What they cannot see
 

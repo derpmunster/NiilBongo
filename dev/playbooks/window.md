@@ -18,8 +18,15 @@ The owner's choice (2026-12-22). A new control follows these rules, or they chan
 2. What it turns: `Target`. A host parameter goes out by `beginEdit()`, `edit()`, `endEdit()`; anything else ends with `host.stateChanged()`, after the change.
 3. Its words for the line at the bottom: `kSoundHints`, `kPadHints`, `kMasterHints`, `kTouchHints`, `kTuneHints` or the list in the hint's function; US English, two lines at most, and what it does when it does nothing here.
 4. A model may give knobs names of their own (`kChipKnobs`, `kHitOwnKnobs`, `kMadeKnobs`).
-5. Undo needs no call: the window makes a step of every change to the kit once it has stood still. It names it in `between()`.
+5. Undo needs no call: the window makes a step of every change to the kit once it has stood still, but none while a knob is held or a typing box is open. It sees only what `image()` collects, so new saved data of a kit goes in there. `between()` names the step.
 6. What a reopened window should know belongs into `Left`.
+
+## Typing a value
+
+- Ctrl and a click, or "Type a value" in the right-click menu: `typeValue()`, `startTyping()`, `endTyping()`. Switches and fields with steps (`field(c).steps`: models, Key, lists) refuse it.
+- The box is the system's and has the keys until it closes; then the host gets them back (`giveBack()`; FakeHost checks it). Enter or a click in the window takes the text, Escape or the loss of the keys drops it.
+- `readTyped()` reads what `valueText()` writes: a new unit needs both. What it cannot read beeps.
+- `typeCtl` is a place in `ctls`, which `layout()` fills anew and not in the order seen: velocity and curves come last. Find a control by `of` and `field`.
 
 ## Rules, each from a fault
 

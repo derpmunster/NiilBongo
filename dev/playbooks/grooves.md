@@ -15,6 +15,8 @@ Read this to add, change or rename a groove, or to touch `Groove.h`. Commands fr
 | 28672 + groove * 8 + place | Snare rolls (`rolls.py`) |
 | 32768 + family * 16 + place | The jazz brushes (`brushes.py`) |
 
+**Kit 31, the next one, is the last whose variations fit.** From kit 32 on, `16384 + groove * 16` runs into 24576, and the ranges from 24576 and 28672 into the next. A later drum or percussion kit first needs new ranges, in `grooves.py`, `mainOf()` and the constants beside `kNewVariations` in `Groove.h`. A cinematic kit has main grooves only, and there is room for those.
+
 A number never moves, and none goes away: a groove that leaves the menu gets `hidden`. Guards: `groove_numbers.txt` holds the numbers of 1.0.11, and the hash of each released kit in EngineTest holds number, names, tempo and strokes of all of them.
 
 **The variations are made from the main groove.** Change one stroke in a main groove and up to a dozen others change with it.
@@ -28,7 +30,7 @@ A number never moves, and none goes away: a groove that leaves the menu gets `hi
 | Chiptune | `chipgrooves.py` |
 | Jazz with brushes | `brushes.py` |
 
-In `cinema.py` each kit gives its pads short names, and all share one file: **a name that another kit has already moves that kit's grooves.**
+In `cinema.py` each kit gives its pads short names, and all share one file: **a name that another kit has already moves that kit's grooves** ([T11](../TRAPS.md#tools)).
 
 What the owner wants of them: a real player's flow for live kits, the grid for machines; one or two snare rolls in four bars at most; voices rare and low; no crash where the groove or Flair brings one; no brand, song or game names. Swells and run-ups are written where their blow lands; the engine starts them earlier.
 

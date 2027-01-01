@@ -13,7 +13,7 @@ The parts, how a hit becomes sound, and what the parts promise each other. Read 
 | `niilbongo/engine/Made.h` | Sounds worked out once when their kit comes in. Made by `Machines.h`, `Robots.h`, `Tribe.h`, `Hides.h`, `Throat.h`, `Choir.h`, `Making.h`, `choir/` |
 | `niilbongo/engine/Groove.h`, `BrushPlay.h` | Reads a groove from its text; Flair, drummers' hands, rolls; the brushes |
 | `niilbongo/engine/Factory.h`, `KitSwitch.h`, `Tracks.h`, `KitFile.h` | Reads a factory kit; brings a kit in, and the two orders of kits; eight mixer tracks; the user's files |
-| `niilbongo/engine/Reverb.h`, `Hall.h`, root `engine/Effects.h` | `Kit::room` 1, 2 and 0: today's room, the cinematic kits' hall, the reverb up to 1.0.12 |
+| `niilbongo/engine/Reverb.h`, `Hall.h`, root `engine/Effects.h` | `Kit::room` 1, 2 and 0: today's room, the cinematic kits' hall, the reverb up to 1.0.12. Today's sound needs the root's `engine/` too: `Reverb.h` its `Effects.h`, `Dsp.h` and `Hit.h` its `Simd.h` |
 | `niilbongo/ui/DrumPanel.cpp` | The whole window. `Stickers.h` the pads' shapes and type sizes |
 | Root `ui/` | The window system: `PlatformWin.cpp` (GDI+), `PlatformMac.mm` with `MacGdi.h` (AppKit under the same calls), the typeface. Shared with TapparSAW |
 | `niilbongo/fl/`, `vst3/`, `app/` | Thin wrappers: FL's SDK, Steinberg's SDK, the Windows app |

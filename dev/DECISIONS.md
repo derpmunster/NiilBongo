@@ -35,6 +35,7 @@ A new decision gets the next number at the end and a line in the index. A replac
 | D27 | Shared code is carried over by hand | Holds |
 | D28 | No brand names in grooves | Holds |
 | D29 | Looked into and left alone | Holds |
+| D30 | Kits from before 1.0.13 keep TapparSAW's reverb | Holds |
 
 ### D1. A native FL Studio version beside VST3, without JUCE
 From the start, as in TapparSAW. FL gives a native plugin its own notes, tracks and piano roll. Thin wrappers keep the engine free of plugin types.
@@ -53,7 +54,7 @@ Status: holds.
 Status: holds.
 
 ### D5. AGGRO changes the sound, not the loudness
-**Owner,** 22 December. Each kit has its own trims (`aggrotrim.py`); one curve for all moved single kits by up to 9 dB. A match that listens to what plays was tried and turned down: it bends the first hit after a silence, and two renders of one song differ.
+**Owner,** 22 December. Each kit has its own trims (`aggrotrim.py`); one curve for all moved single kits by up to 9 dB. They lie on top of a common curve in `Drums.h`, and are saved with the kit (`AGT1`), in projects and kit files. A kit without them has zeros and plays by the common curve alone; one from before 1.0.13 (`Kit::room` 0) also keeps the older curve, `before`. A match that listens to what plays was tried and turned down: it bends the first hit after a silence, and two renders of one song differ.
 Status: holds.
 
 ### D6. Live kits vary on every stroke, machine kits stay on the grid
@@ -89,7 +90,7 @@ Status: holds.
 Status: holds.
 
 ### D14. The VST3's kit list ends at 23
-25 December. A host saves a place in the list as a fraction. Newer kits come by the window, FL's presets and program changes.
+25 December. A host saves a place in the list as a fraction. Newer kits come by the window; in FL also by its presets, and in FL and the app by program changes, not in the VST3. `kHostKits` also sets the order in `hostKitAt()`, by which FL's presets and the program changes count: another number would move them too.
 Status: holds.
 
 ### D15. Voices are garnish
@@ -150,4 +151,8 @@ Status: holds.
 
 ### D29. Looked into and left alone
 24 to 30 December. FL's `FHD_SetThreadSafe`: at 2 to 4 % of a core not needed. A faster `tanh`: other last digits. A shelf of finished cymbals: would help dense cinematic blocks, not needed at usual buffers. Engines kept for the same cymbal: tried, helped only sparse grooves. With AGGRO at full a few deep dives and lasers sound up to 5 dB different at 96 kHz. An exported sound ends after 40 seconds.
+Status: holds.
+
+### D30. Kits from before 1.0.13 keep TapparSAW's reverb
+22 December (`b5bd192`). The owner wanted more air in the reverb; TapparSAW's loses its highs in a third of the time the middle rings, at any Tone. NiilBongo got its own (`Reverb.h`), and older projects keep the old one by `Kit::room` 0, so that they play as they did. That is why the root's `engine/` stays.
 Status: holds.

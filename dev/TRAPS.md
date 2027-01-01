@@ -26,9 +26,9 @@ What went wrong before, or would, by how it shows. Search for your symptom. "Tri
 
 **T10. A groove got another feel, or lost its variations, when it was renamed.** `grooves.py` reads the name: "Funk", "Swing", "Shuffle", "Bossa" and more add feel; "Fill", "Roll" and "Waltz" mean no variations.
 
-**T11. An older kit's groove changes when a kit is added in `cinema.py`.** Two kits used one short name for a pad, and a timpani became a stick. Guard: "every released groove is the one it was".
+**T11. An older kit's groove changes when a kit is added in `cinema.py`.** Two kits used one short name for a pad. The engine test ("every released groove is the one it was") names the kit; `git diff niilbongo/engine/Grooves.h` shows the strokes that moved to another pad; look for that pad's name among the assignments at the top of `cinema.py` and rename **yours**. The old kit's hash stays as it is. **`TB` stands there twice and must stay so:** the second, Fantasy's Tower Bell, wins, and two released grooves of Cinematic Acoustic play by it since 1.4.0 ([STATUS](STATUS.md#known-faults-not-fixed)). `HO` is twice the same number.
 
-**T12. A new kit plays strange fills, or garbage.** `kCinemaFills[]` has no row for it and is read past its end (tried, the compiler's checks show it, no test). A new drum or percussion kit is taken for a cinematic one, because `ofCinema()` says so of every kit from 24 on but Chiptune; and code asks `kit < 12 || kit >= 20` for "drum kit". [kits](playbooks/kits.md#add-a-kit)
+**T12. A new kit plays strange fills, or garbage.** `kCinemaFills[]` has no row for it and is read past its end (tried, the compiler's checks show it, no test). A new drum or percussion kit is taken for a cinematic one, because `ofCinema()` says so of every kit from 24 on but Chiptune; `drummerFill()` gives a kit beyond 22 Metal's fills; and code asks `kit < 12 || kit >= 20` for "drum kit". [kits](playbooks/kits.md#add-a-kit)
 
 **T13. All is well, but nothing was tested.** `dev-test.sh` ends with exit code 0 whatever failed; `dev/w.sh` stops a program after 200 seconds, and its line is missing then (the engine test under Wine needs longer); `dev-build.sh` leaves the old plugin when a build fails. Every section must end with "0 failed".
 

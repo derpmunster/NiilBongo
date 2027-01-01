@@ -45,19 +45,19 @@ Their commands stand at the head of each file, for `fxlevel.py` in `fxlevel.cpp`
 
 ## Add a kit
 
-As in `40b78b1` and `baa0933` (Cyberpunk Voices, Tribal Voices). Tried with a cinematic, a drum and a percussion kit.
+As in `40b78b1` and `baa0933` (Cyberpunk Voices, Tribal Voices). Tried with copies of released kits.
 
 1. `kits.py`: append to `KITS` at the very end. A cinematic kit (kind 3) also needs its name in `CINEMA`; a drum or percussion kit a row in `BIG`, `MIX_ROOM` and `MIX_BUS` (else a `KeyError`), and `PAN`, `CYM_LOUD`, `LEVEL`, `SPACE` as its sounds ask.
 2. `grooves.py`: a number at the end of `KIT_FEEL`. Its 16 grooves: `GROOVES` in `cinema.py` for a cinematic kit, else as [grooves.md](grooves.md) says; it has the limit after kit 31.
 3. **A cinematic kit:** a row at the end of `kCinemaFills[]` in `Groove.h`, at the kit's number minus 24. Without it Flair reads past the end, unwarned.
 4. **A drum or percussion kit:** leave it out of `ofCinema()` in `Groove.h`, as Chiptune.
    - **Drum kit, or `grooves.py` stops with a `KeyError`:** its nine toms as a branch of `nine()` in `kits.py`; its name in `KIT_NAMES` and its fills in `VOCAB`, both in `fills.py`.
-   - **Drum kit, and nothing warns you:** the sets by kit: `BREAK`, `NO_TOP`, `MACHINE` in `fills.py`; `BAND`, `LAND`, `MAINFILL`, `PLAYER`, `LIMBS_KITS` in `grooves.py`. In `drummerFill()` the tables `topOf`, `accOf` and `voc` end at 22, and later kits get Metal's fills: give yours rows, but Chiptune (27) must keep Metal's. `twoHands()` and `playRolls()` stop at 22 too.
+   - **Drum kit, unwarned:** the sets by kit: `BREAK`, `NO_TOP`, `MACHINE` in `fills.py`; `BAND`, `LAND`, `MAINFILL`, `PLAYER`, `LIMBS_KITS` in `grooves.py`. In `drummerFill()` the tables `topOf`, `accOf` and `voc` end at 22, and later kits get Metal's fills: give yours rows, but Chiptune (27) must keep Metal's. `twoHands()` and `playRolls()` stop at 22 too.
    - **Percussion kit:** leave it out of `kit < 12 || kit >= 20`, which means "drum kit", in `Groove.h`, in EngineTest and on eight lines of `grooves.py`. Then it needs nothing in `fills.py`. Its sets: `SHAKERS`, `ONE_HAND`, `HAND_KITS`, `HANDPLAY`.
 5. `Tracks.h`: a plan for its eight tracks, unless its drum pads sort by name. ÄfÄX's stacks follow it.
 6. If it has voices: `isVoice()` in `Groove.h`, or Flair moves and repeats them.
 7. Levels, above; `aggrotrim.py --kit "<name>" --write` for every kind; `kits.py` last.
-8. `EngineTest.cpp`: "31 factory kits with their pads"; the kit's hash at the end of `released[]`. The test prints it only for a kit in the list: put a 0 there first. A drum or percussion kit moves the places after it in the `kitAt()` check ("a cinematic kit opens in its hall ..."), and a drum kit needs a crash of its own. A block of its own, as "1.5.0: Cinematic Hybrid".
+8. `EngineTest.cpp`: "31 factory kits with their pads" and 1271 pads in "a pad's own Pitch ..."; the kit's hash at the end of `released[]`. The test prints it only for a kit in the list: put a 0 there first. A drum or percussion kit moves the places after it in the `kitAt()` check ("a cinematic kit opens in its hall ..."), and a drum kit needs a crash of its own. A block like "1.5.0: Cinematic Hybrid".
 9. The window finds the kit by itself, and so do FL's presets. The VST3's list stays 23 long.
 10. Pictures, for a cinematic kit only: `niilbongo/dev/guidepics.py` counts back from the first kit (`back()`), and cinematic kits stand last: one more moves every count.
 

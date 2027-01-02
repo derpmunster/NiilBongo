@@ -38,6 +38,7 @@ A new decision gets the next number at the end and a line in the index. A replac
 | D30 | Kits from before 1.0.13 keep TapparSAW's reverb | Holds |
 | D31 | The 17 drum kits are made anew in 1.7.0, old songs or not | Holds |
 | D32 | Trance: what the owner picked | Holds |
+| D33 | Pop Rock: what the owner picked | Holds |
 
 ### D1. A native FL Studio version beside VST3, without JUCE
 From the start, as in TapparSAW. FL gives a native plugin its own notes, tracks and piano roll. Thin wrappers keep the engine free of plugin types.
@@ -166,4 +167,8 @@ Status: holds until 1.7.0 is out; then these kits are frozen like everything els
 
 ### D32. Trance: what the owner picked
 **Owner**, 2027-01-01, by ear, from pages with two to four versions each. Kick: near the new one, with a very subtle part (40 %) of the old one's punch. Snare: of middle length, tuned lower than the old one, its hiss held flat and then stopping like a gate; a short, snappy one on Snare 2, which was a second clap. Clap: the bright one, two semitones up. Hats: an even mix of the old and the airy ones, with no ringing metal in them. Six grooves play the snare now: Main, Uplifting, Anthem, Half Break and Desert Storm with the clap, Psy the short one. Rejected: a snare as long as the clap's tail, harder and tighter kicks, hats of the metal model.
+Status: holds.
+
+### D33. Pop Rock: what the owner picked
+**Owner**, 2027-01-02, by ear, from two pages. Kick: the deep, long one, its beater now heard; the tight one is Kick Tight. Snare: the fat one at 196 Hz; the bright one is Snare 2, the one in a large room Snare Room. Hats: the full ones, with weight below 2 kHz and the stick on the edge. Toms: as before, the stick 9.5 dB louder. Side stick: three times as long, wood and drum. Claps: people's palms, a group and a few. Cymbals, tambourine, shaker, cowbell, stick click and all grooves stay.
 Status: holds.

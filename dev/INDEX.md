@@ -4,7 +4,7 @@
 
 | Topic | Search in `dev/HISTORY.md` for |
 | --- | --- |
-| Trance made anew, 1.7.0 | `**Trance made anew**` |
+| Trance and Pop Rock made anew, 1.7.0 | `**Trance made anew**`, `**Pop Rock made anew**` |
 | Build tools on Linux | `## Building and testing on Linux` |
 | Hand test | `For the owner's hand test` |
 | Eight release files, videos | `A release is eight files` |

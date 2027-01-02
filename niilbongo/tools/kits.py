@@ -351,7 +351,7 @@ def nine(kit):
         # Then (Eetu: "Improvement, dynamics are still a bit off"): a tom answered velocity twice as steeply as the kit's snare (5 dB from 72 to
         # 127 against 3), so a fill that rises from soft jumped out of the groove; velLevel .45 brings them near the snare (real drummers' toms
         # in fills: median velocity .94 of the snare's)
-        return withFx(addLayer(acousticToms(55, "rock", ring=1.35, bendLo=6.4, bendHi=4, pitchTime=(.1, .06), chr=.55, spread=.62, snap=.7, tone=.35, level=.91, velLevel=.45), headLayer(ring=1.5, chr=.7, upper=.75, slap=.45, slapTone=.55, velLevel=.45)))
+        return withFx(addLayer(acousticToms(55, "rock", ring=1.35, bendLo=6.4, bendHi=4, pitchTime=(.1, .06), chr=.55, spread=.62, snap=.7, tone=.35, level=.91, velLevel=.45), headLayer(ring=1.5, chr=.7, upper=.75, slap=1.35, slapTone=.55, velLevel=.45))) # 1.7.0: the stick 9.5 dB up (.45 before), as in 20 recorded toms
     if kit == "GM Acoustic": # the neutral studio reference: the 1.0.11 Tom, extended down
         # 1.0.13 (long run, Stage 2): they were a sine and a click (-60 to -70 dB at 0.7-2 kHz against a recorded tom's -15). A studio tom:
         # the head's modes and the stick (headLayer), a medium ring, a natural bend, stepping with velocity as the kit's snare does;
@@ -554,14 +554,77 @@ drumKit("Lo-fi Chill", dict(comp=.25, compPunch=.3, glue=.45, tape=.6, revSize=.
          P("Ride Dark", "cym", ride("Tape ride", mul=1.25, tone=.4, snap=.4)), P("Sub Kick", "kick", kick808(44, 1)), P("Clap Far", "clap", clap(.45, .4), reverb=.6), P("Tom Soft", "tom", tom(110, .5, snap=.15, tone=.25)), P("Rain Swell", "fx", noiseSweep(1.5, 1, tone=.45))])
 
 # 12 Pop / Rock: a real-sounding kit
+# 1.7.0 (the owner, heard sound by sound and in ten grooves, 2027-01-02): a modern rock kit, by what free recordings of rock and studio drums have in common. The kick is
+# deep with a beater one can hear (it lacked 10 to 13 dB at 2 to 8 kHz), the snare fat at 196 Hz, the hats have their weight and the stick on the edge (nothing was below
+# 2 kHz). Picked: kick "Big" ("Punch" became Kick Tight), snare "Fat" ("Crack" became Snare 2, "Big room" Snare Room), hats "Full". The claps are people's palms.
+ROCK = dict(
+    kick=[S(tune=50, decay=.3955, snap=.5193, drive=.02734, pitch=15.47, pitchTime=.01404, chr=.08114, velLevel=.6, vary=.15, level=.6536, decayCurve=-.2775, velTone=.5),
+         S("membrane", tune=212.8, decay=.1996, snap=.2507, pitch=5.094, pitchTime=.012, chr=.5321, spread=.7999, velLevel=.8, vary=.15, level=.2704, velTone=.7),
+         S(tone=.6112, snap=0, body=0, noise=1, noiseDecay=.03998, noiseRes=.3974, velLevel=.9, vary=.15, level=.8866, velTone=.7),
+         S(tone=.8753, snap=0, body=0, noise=1, noiseDecay=.02336, noiseMode=HIGH, noiseRes=0, velLevel=.9, vary=.15, level=.08508, velTone=.7)],
+    kickTight=[S(tune=54, decay=.3803, snap=.4236, drive=.384, pitch=14.38, pitchTime=.01748, chr=.2156, velLevel=.6, vary=.15, level=.5031, decayCurve=-.297, velTone=.5),
+         S("membrane", tune=296.4, decay=.1489, snap=.4996, pitch=4.764, pitchTime=.012, chr=.4419, spread=.2724, velLevel=.8, vary=.15, level=.1997, velTone=.7),
+         S(tone=.5966, snap=0, body=0, noise=1, noiseDecay=.03993, noiseRes=.3522, velLevel=.9, vary=.15, level=1.504, velTone=.7),
+         S(tone=.9249, snap=0, body=0, noise=1, noiseDecay=.01363, noiseMode=HIGH, noiseRes=0, velLevel=.9, vary=.15, level=.3775, velTone=.7)],
+    kickRoom=[S(tune=50, decay=.3955, snap=.5193, drive=.02734, pitch=15.47, pitchTime=.01404, chr=.08114, velLevel=.6, vary=.15, level=.6536, decayCurve=-.2775, velTone=.5),
+         S("membrane", tune=212.8, decay=.1996, snap=.2507, pitch=5.094, pitchTime=.012, chr=.5321, spread=.7999, velLevel=.8, vary=.15, level=.2704, velTone=.7),
+         S(tone=.6112, snap=0, body=0, noise=1, noiseDecay=.03998, noiseRes=.3974, velLevel=.9, vary=.15, level=.8866, velTone=.7),
+         S(tone=.42, snap=0, body=0, noise=1, noiseDecay=.5, noiseRes=.1, attack=.01, vary=.25, level=.55, decayCurve=-.1, velTone=.5)],
+    snare=[S("membrane", tune=196, decay=.3783, tone=.3101, snap=.1139, pitch=1.32, pitchTime=.0189, chr=.8502, spread=.8975, velLevel=.5, vary=.25, level=1.09, velTone=.6),
+         S(tone=.6623, snap=0, body=0, noise=1, noiseDecay=.01616, noiseRes=.2598, velLevel=.8, vary=.25, level=.5847, velTone=.6),
+         S(tone=.5221, snap=0, body=0, noise=1, noiseDecay=.2792, noiseRes=.1782, attack=.00636, vary=.25, level=.2807, decayCurve=.5035, velTone=.5),
+         S(tone=.9403, snap=0, body=0, noise=1, noiseDecay=.09, noiseMode=HIGH, noiseRes=0, attack=.00311, velLevel=.8, vary=.25, level=.1715, decayCurve=-.01236, velTone=.6)],
+    snareCrack=[S("membrane", tune=220, decay=.2225, tone=.7377, snap=.1525, pitch=2.152, pitchTime=.01613, chr=.9166, spread=.8763, velLevel=.5, vary=.25, level=1.099, velTone=.6),
+         S(tone=.6232, snap=0, body=0, noise=1, noiseDecay=.01754, noiseRes=.1456, velLevel=.8, vary=.25, level=.5499, velTone=.6),
+         S(tone=.5002, snap=0, body=0, noise=1, noiseDecay=.4082, noiseRes=.06123, attack=.005429, vary=.25, level=.4402, decayCurve=.1301, velTone=.5),
+         S(tone=.9631, snap=0, body=0, noise=1, noiseDecay=.1795, noiseMode=HIGH, noiseRes=0, attack=.004796, velLevel=.8, vary=.25, level=.1865, decayCurve=-.3703, velTone=.6)],
+    rimshot=[S("membrane", tune=205, decay=.3783, tone=.3101, snap=.7, pitch=1.32, pitchTime=.0189, chr=.8502, spread=.8975, velLevel=.5, vary=.25, level=1.09, velTone=.6),
+         S(tone=.7, snap=0, body=0, noise=1, noiseDecay=.01616, noiseRes=.2598, velLevel=.8, vary=.25, level=.7601, velTone=.6),
+         S(tone=.5221, snap=0, body=0, noise=1, noiseDecay=.2792, noiseRes=.1782, attack=.00636, vary=.25, level=.2807, decayCurve=.5035, velTone=.5),
+         S("bar", tune=880, decay=.06, tone=.8, snap=.9, pitch=0, spread=.4, velLevel=.8, vary=.25, level=.28, velTone=.6)],
+    ghost=[S("membrane", tune=196, decay=.2648, tone=.3101, snap=.1139, pitch=1.32, pitchTime=.0189, chr=.8502, spread=.8975, velLevel=.5, vary=.25, level=1.09, velTone=.6),
+         S(tone=.6623, snap=0, body=0, noise=1, noiseDecay=.01616, noiseRes=.2598, velLevel=.8, vary=.25, level=.2923, velTone=.6),
+         S(tone=.5221, snap=0, body=0, noise=1, noiseDecay=.2792, noiseRes=.1782, attack=.00636, vary=.25, level=.4211, decayCurve=.5035, velTone=.5),
+         S(tone=.9403, snap=0, body=0, noise=1, noiseDecay=.09, noiseMode=HIGH, noiseRes=0, attack=.00311, velLevel=.8, vary=.25, level=.1372, decayCurve=-.01236, velTone=.6)],
+    snareRoom=[S("membrane", tune=196, decay=.435, tone=.3101, snap=.1139, pitch=1.32, pitchTime=.0189, chr=.8502, spread=.8975, velLevel=.5, vary=.25, level=1.09, velTone=.6),
+         S(tone=.6623, snap=0, body=0, noise=1, noiseDecay=.01616, noiseRes=.2598, velLevel=.8, vary=.25, level=.7016, velTone=.6),
+         S(tone=.56, snap=0, body=0, noise=1, noiseDecay=.62, noiseRes=.1782, attack=.012, vary=.25, level=.4772, decayCurve=-.1, velTone=.5),
+         S(tone=.9403, snap=0, body=0, noise=1, noiseDecay=.09, noiseMode=HIGH, noiseRes=0, attack=.00311, velLevel=.8, vary=.25, level=.1715, decayCurve=-.01236, velTone=.6)],
+    sideStick=[S("bar", tune=1020, decay=.0606, tone=.6364, snap=.663, pitch=0, chr=.8434, spread=.4219, vary=.25, level=.6124, velTone=.5),
+         S("membrane", tune=226.8, decay=.1389, snap=.356, pitch=2, pitchTime=.01, chr=.4135, spread=.3194, velLevel=.8, vary=.25, level=.7311, velTone=.5),
+         S(tone=.6385, snap=0, body=0, noise=1, noiseDecay=.04429, noiseRes=.4584, velLevel=.8, vary=.25, level=1.158, decayCurve=.1449, velTone=.6),
+         S(tone=.4352, snap=0, body=0, noise=1, noiseDecay=.1976, noiseRes=.1524, velLevel=.8, vary=.25, level=.5021, decayCurve=.4117, velTone=.5)],
+    clap=[S(tone=.3551, snap=0, body=0, noise=1, noiseDecay=.1169, noiseMode=CLAP, noiseRes=.4593, vary=.35, level=1.15, decayCurve=.2071, velTone=.5),
+         S(tone=.5205, snap=0, body=0, noise=1, noiseDecay=.2698, noiseMode=CLAP, noiseRes=.5974, vary=.35, level=0.2294, decayCurve=-.004318, velTone=.5),
+         S(tone=.4536, snap=0, body=0, noise=1, noiseDecay=.2655, noiseRes=.589, attack=.005877, vary=.35, level=0.5556, decayCurve=.1928, velTone=.5),
+         S(tone=.7297, snap=0, body=0, noise=1, noiseDecay=.03153, noiseMode=HIGH, noiseRes=0, velLevel=.8, vary=.35, level=0.3705, decayCurve=-.3429, velTone=.5)],
+    handClap=[S(tone=.4216, snap=0, body=0, noise=1, noiseDecay=.08952, noiseMode=CLAP, noiseRes=.4402, vary=.35, level=1.585, decayCurve=-.1969, velTone=.5),
+         S(tone=.6264, snap=0, body=0, noise=1, noiseDecay=.135, noiseMode=CLAP, noiseRes=.5137, vary=.35, level=0.2709, decayCurve=-.01487, velTone=.5),
+         S(tone=.3541, snap=0, body=0, noise=1, noiseDecay=.2997, noiseRes=.2792, attack=.007148, vary=.35, level=0.555, decayCurve=.2229, velTone=.5)],
+    hat=[S("cymbal", tune=3644, decay=.3967, tone=.7432, snap=.2521, pitch=0, chr=.3046, spread=.9888, vary=.35, level=.471, velTone=.6),
+         S(tone=.2945, snap=0, body=0, noise=1, noiseDecay=.09835, noiseRes=.4523, vary=.35, level=.7527, decayCurve=.2929, velTone=.6),
+         S(tone=.9483, snap=0, body=0, noise=1, noiseDecay=.2331, noiseMode=HIGH, noiseRes=0, attack=.001108, vary=.35, level=.399, decayCurve=.5961, velTone=.5)],
+    pedal=[S("cymbal", tune=3644, decay=.1984, tone=.7432, snap=.2521, pitch=0, chr=.3046, spread=.9888, vary=.35, level=.471, velTone=.6),
+         S(tone=.2945, snap=0, body=0, noise=1, noiseDecay=.04917, noiseRes=.4523, vary=.35, level=.7527, decayCurve=.2929, velTone=.6),
+         S(tone=.9483, snap=0, body=0, noise=1, noiseDecay=.1165, noiseMode=HIGH, noiseRes=0, attack=.001108, vary=.35, level=.399, decayCurve=.5961, velTone=.5)],
+    halfOpen=[S("cymbal", tune=5314, decay=.7309, tone=.8091, snap=.2537, pitch=0, chr=.4087, spread=.7612, vary=.3, level=.5665, velTone=.6),
+         S(tone=.7363, snap=0, body=0, noise=1, noiseDecay=.3068, noiseRes=.07068, attack=.003534, vary=.3, level=.3291, decayCurve=.7501, velTone=.6),
+         S(tone=.2554, snap=0, body=0, noise=1, noiseDecay=.2354, noiseRes=.3263, vary=.3, level=.5853, decayCurve=.6327, velTone=.6),
+         S(tone=.924, snap=0, body=0, noise=1, noiseDecay=.09898, noiseMode=HIGH, noiseRes=0, attack=.004244, vary=.3, level=.8236, decayCurve=.3918, velTone=.5)],
+    openHat=[S("cymbal", tune=5314, decay=1.827, tone=.8091, snap=.2537, pitch=0, chr=.4087, spread=.7612, vary=.3, level=.5665, velTone=.6),
+         S(tone=.7363, snap=0, body=0, noise=1, noiseDecay=.7671, noiseRes=.07068, attack=.003534, vary=.3, level=.3291, decayCurve=.7501, velTone=.6),
+         S(tone=.2554, snap=0, body=0, noise=1, noiseDecay=.5886, noiseRes=.3263, vary=.3, level=.5853, decayCurve=.6327, velTone=.6),
+         S(tone=.924, snap=0, body=0, noise=1, noiseDecay=.2475, noiseMode=HIGH, noiseRes=0, attack=.004244, vary=.3, level=.8236, decayCurve=.3918, velTone=.5)],
+)
+ROCK_LEVEL = {"Kick": -0.6, "Kick Tight": -6.0, "Kick Room": -3.4, "Snare": -2.2, "Snare 2": -1.3, "Snare Rimshot": 0.6, "Snare Ghost": -17.0, "Snare Room": -6.3, "Side Stick": -15.1, "Clap": 9.8, "Hand Clap": 10.8, "Closed Hat": -2.2, "Pedal Hat": 3.2, "Hat Half Open": -5.7, "Open Hat": -6.9, "Floor Tom": -20.8} # as the owner heard them
 drumKit("Pop Rock", dict(comp=.35, compPunch=.55, glue=.35, tape=.2, revSize=.5, revDecay=1.3, revTone=.55),
         # 1.0.13 (long run, Stage 2): the snare to G3 with the kick's tail (G); it sat a quarter tone under
-        kickAcoustic(56, .34), snareAcoustic(196, .24, .26), clap(.55, .3), snareAcoustic(215, .2, .22, chr=.5),
-        nine("Pop Rock"), hatAcoustic(.07), hatAcoustic(.035), hatAcoustic(.45), crash("17 inch", st=4, body=.6, spread=.88, velTone=.75), ride("22 inch ride", **LIVE), stick(),
-        [P("Kick Tight", "kick", kickAcoustic(60, .22, snap=.75)), P("Snare Rimshot", "snare", snareAcoustic(205, .25, .24, snap=.95)), P("Snare Ghost", "snare", snareAcoustic(195, .15, .15, snap=.2), level=-10),
+        ROCK["kick"], ROCK["snare"], ROCK["clap"], ROCK["snareCrack"],
+        nine("Pop Rock"), ROCK["hat"], ROCK["pedal"], ROCK["openHat"], crash("17 inch", st=4, body=.6, spread=.88, velTone=.75), ride("22 inch ride", **LIVE), ROCK["sideStick"],
+        [P("Kick Tight", "kick", ROCK["kickTight"]), P("Snare Rimshot", "snare", ROCK["rimshot"]), P("Snare Ghost", "snare", ROCK["ghost"]),
          P("Crash 2", "cym", cym("18 inch", **LIVE)), P("China", "cym", cym("China 18", **LIVE)), P("Splash", "cym", cym("Splash 10", **LIVE)), P("Ride Bell", "cym", rideBell("22 inch ride", 1550, 1.8, 1.2, 1.23, **LIVE)),
-         P("Hat Half Open", "ohat", hatAcoustic(.18), choke=HATS), P("Tambourine", "hat", tamb(.25)), P("Shaker", "hat", shakerAir(.08), eqMid=-4, eqMidHz=3500), P("Cowbell", "perc", cowbellReal(780)),
-         P("Floor Tom", "tom", tom(73.4, .85)), P("Hand Clap", "clap", clap(.5, .35)), P("Kick Room", "kick", kickAcoustic(56, .45), reverb=.3), P("Snare Room", "snare", snareAcoustic(196, .3, .3), reverb=.5), P("Stick Click", "perc", stick(tune=1500))])
+         P("Hat Half Open", "ohat", ROCK["halfOpen"], choke=HATS), P("Tambourine", "hat", tamb(.25)), P("Shaker", "hat", shakerAir(.08), eqMid=-4, eqMidHz=3500), P("Cowbell", "perc", cowbellReal(780)),
+         P("Floor Tom", "tom", nine("Pop Rock")[1][0]), P("Hand Clap", "clap", ROCK["handClap"]), P("Kick Room", "kick", ROCK["kickRoom"], reverb=.3), P("Snare Room", "snare", ROCK["snareRoom"], reverb=.5), P("Stick Click", "perc", stick(tune=1500))])
 
 # ---------------------------------------------------------------- percussion kits
 # 1.0.13 (Eetu on the Breakbeat demo: "improve dynamics a bit"): in Dry the limiter took every backbeat to the same -1 dBFS (16 of 16
@@ -1250,11 +1313,11 @@ def footHat(low=.7, air=.4, tone=.15, bright=.64, ring=.3):
 def rimShot():
     return [S("membrane", tune=235 * 1.15, decay=.7, pitch=3, pitchTime=.012, chr=.9, spread=.8, snap=.9, tone=.48, noise=.3, noiseMode=BAND, noiseDecay=.5, noiseRes=.12, velLevel=.7, velTone=.5, vary=.4, level=.8),
             S("bar", tune=1250, decay=.14, chr=.55, spread=.3, pitch=0, snap=.85, tone=.8, level=.32, velLevel=.9, velTone=.5, vary=.3), breath(tone=.59, noiseDecay=.044, level=.32, velLevel=1, velTone=.8, noiseRes=.09, attack=.002)]
-CLOSER = {"Pop Rock": (["Snare", "Snare 2", "Snare Room", "Snare Rimshot"], "Pedal Hat", {}), "GM Acoustic": (["Snare", "Snare 2"], "Pedal Hat", {}),
+CLOSER = {"GM Acoustic": (["Snare", "Snare 2"], "Pedal Hat", {}),
           "Jazz": (["Snare"], "Foot Hat", dict(low=.55, tone=.17, air=.36, ring=.27)), "Metal": (["Snare", "Snare 2", "Snare Crack"], "Pedal Hat", dict(low=.75, bright=.7, ring=.25))}
-# 1.7.0: a pad's level as Eetu heard and approved it, in the kit and in a mix; levels.txt and the role's target don't touch it
-HEARD = {"Trance": TRANCE_LEVEL}
-FOOT_LEVEL = {"Pop Rock": -8, "GM Acoustic": -7.7, "Jazz": -7.7, "Metal": -7.5} # by ear, not by the loudest 10 ms: the clap is softer and longer than the tick was
+# 1.7.0: a pad's level as the owner heard and approved it, in the kit and in a mix; levels.txt and the role's target don't touch it
+HEARD = {"Trance": TRANCE_LEVEL, "Pop Rock": ROCK_LEVEL}
+FOOT_LEVEL = {"GM Acoustic": -7.7, "Jazz": -7.7, "Metal": -7.5} # by ear, not by the loudest 10 ms: the clap is softer and longer than the tick was
 def closerToRecorded():
     for name, _, _, pads in KITS:
         if name not in CLOSER: continue

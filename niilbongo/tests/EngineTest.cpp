@@ -53,6 +53,9 @@ int main() {
             run(*d, sr * 14, &finite); ends &= d->activeVoices() == 0;
         }
         check(kNumFactoryKits == 31 && pads > 600, "31 factory kits with their pads"); check(sounds, "every pad sounds"); check(finite, "every sample finite"); check(under, "the limiter keeps the output under -1 dB"); check(ends, "every voice ends");
+        { bool inside = true; for (int k = 0; k < kNumFactoryKits; ++k) { const Kit kit = factoryKit(k); for (const Pad& p : kit.pad) { for (int f = 0; f < PadFx::kCount; ++f) inside &= p.fx.f()[f] >= kPadFields[f].lo && p.fx.f()[f] <= kPadFields[f].hi;
+            for (const Sound& s : p.layer) for (int f = 0; f < Sound::kCount; ++f) inside &= s.f()[f] >= kSoundFields[f].lo && s.f()[f] <= mostOf(s, f); } }
+          check(inside, "every value of every kit is one its knob can have, or a saved project would open with another"); } // 1.7.0
     }
     { // a kit survives saving, as a file's bytes and as text; junk is refused
         Kit a = factoryKit(11), b, c; const auto bytes = saveKit(a);
@@ -1240,7 +1243,7 @@ int main() {
         auto d = std::make_unique<Drums>(), kept = std::make_unique<Drums>(); d->setSampleRate(48000); kept->setSampleRate(48000); { std::lock_guard<std::mutex> g(d->edit); d->kit = factoryKit(11); d->kit.room = 2; d->kit.applyFx(3, false); } d->makeReady(); const auto st = saveState(*d), file = saveKitAll(d->kit); Kit back;
         check(loadState(*kept, st.data(), st.size()) && kept->kit.room == 2 && loadKitAll(back, file.data(), file.size()) && back.room == 2 && kitFromText(kitToText(d->kit), back) && back.room == 2 && factoryKit(11).room == 1, "a project, a kit file and a shared kit keep the hall, and a factory kit its own room");
         auto plays = [&](double seconds) { double e = 0; float L[64], R[64]; float* o[2] = {L, R}; for (int at = 0; at < seconds * 48000; at += 64) { d->render(o, 1, 64); for (float x : L) e += x * x; } return e; };
-        d->tap(1, 1); plays(1.2); const double tail = plays(.2); { std::lock_guard<std::mutex> g(d->edit); d->kit.applyFx(0); } plays(1); { std::lock_guard<std::mutex> g(d->edit); d->kit.applyFx(3); } check(tail > 1e-5 && plays(1) < tail * 1e-4, "a pad rings in the hall, and Dry ends it for good");
+        d->tap(1, 1); const double struck = plays(1.2), tail = plays(.2); { std::lock_guard<std::mutex> g(d->edit); d->kit.applyFx(0); } plays(1); { std::lock_guard<std::mutex> g(d->edit); d->kit.applyFx(3); } check(tail > struck * 1e-6 && plays(1) < tail * 1e-4, "a pad rings in the hall, and Dry ends it for good");
     }
     { // 1.0.15: the room and the hall at the low sample rates of a Bluetooth headset. At 8 kHz both were silent: what stands for the air took everything
         engine::FlushDenormals quick; char say[200]; const char* names[2] = {"room", "hall"};
@@ -1280,7 +1283,7 @@ int main() {
         { auto d = made(factoryKit(0)); const int own = kNumMaster + kPadParams + PTune; d->setByHost(own, .7f); const bool rest = d->songMoves(own); d->transport(true, 0); d->setByHost(own, .7f); const bool same = d->songMoves(own); d->setByHost(own, .8f); d->set(MRevLevel, .3f); check(!rest && !same && d->songMoves(own) && !d->songMoves(MRevLevel) && !d->songMoves(-1) && !d->songMoves(kNumParams), "NiilBongo knows which knobs the song moves: not those that a hand turns, or that a host sets while it stands"); }
         { auto named = [&](const Kit& k, const char* name) { int i = 0; while (i < kPads && std::strcmp(k.pad[i].name, name)) ++i; if (i == kPads) return -2.f; const int l = noteLayer(k, i, renderPad(k, i, .9f, kRate, 1), kRate); return l < 0 ? -1.f : layerNote(k, k.pad[i], k.pad[i].layer[l]); };
           Kit gm = factoryKit(20); const float boom = named(gm, "Kick"), pop = named(factoryKit(11), "Kick"); gm.tuning[TuneKick] = 3; const float up = named(gm, "Kick"); gm.tuning[TuneKick] = 0; gm.pad[0].layer[1].on = 0; const float head = named(gm, "Kick"), crash = named(gm, "Crash"), tom = named(gm, "Low Tom");
-          std::printf("      The note named: GM kick %.2f, three up %.2f, its head alone %.2f, Pop Rock's kick %.2f, a tom %.2f, a crash %.0f\n", boom, up, head, pop, tom, crash); check(std::fabs(boom - 31.79f) < .02f && std::fabs(up - boom - 3) < .02f && std::fabs(head - 33.62f) < .02f && std::fabs(pop - 31.49f) < .02f && tom > 0 && crash == -1, "the note that the Pitch knob names is the one that rings: an acoustic kick's boom, not the skin's; a crash has none"); }
+          std::printf("      The note named: GM kick %.2f, three up %.2f, its head alone %.2f, Pop Rock's kick %.2f, a tom %.2f, a crash %.0f\n", boom, up, head, pop, tom, crash); check(std::fabs(boom - 31.79f) < .02f && std::fabs(up - boom - 3) < .02f && std::fabs(head - 33.62f) < .02f && std::fabs(pop - 31.35f) < .02f && tom > 0 && crash == -1, "the note that the Pitch knob names is the one that rings: an acoustic kick's boom, not the skin's; a crash has none"); }
     }
     { // what comes after silence (1.0.15). NiilBongo rests while nothing sounds. It fell asleep before a long echo of a short, dry hit (a quarter note at 60 BPM), and the repeat came out with the next hit instead.
       // And what had changed meanwhile, the room of another kit or the echo's time, only began to move there when the next hit came

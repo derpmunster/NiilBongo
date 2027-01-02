@@ -24,3 +24,4 @@ Everything here is the same on Windows and on the Mac.
 
 - **The Trance kit is new.** Its kick, snare, clap and hats are made anew. Snare 2 is a short, snappy snare (it was a second clap). A project from before keeps the sounds it was saved with: pick the kit again to get the new ones.
 - **Six of Trance's grooves play the snare** now, in older songs too: Main, Uplifting, Anthem, Psy, Half Break and Desert Storm.
+- **The Pop Rock kit is new** in the same way: kicks, snares, side stick, claps and hats made anew, and toms with a harder stick. Snare 2 is a brighter, drier snare, Snare Room a big room, Kick Tight a tighter kick.

@@ -4,6 +4,8 @@ NiilBongo @V@ for Windows 10 and 11 and for macOS 10.15 or later, on Intel and A
 @NEWS@
 - **Trance is a new kit:** a deeper kick with a soft punch, a full snare that stops like a gate, a short snappy one on Snare 2, a brighter clap and airy hats. In an older project, pick the kit again to hear it: until then it keeps the sounds it was saved with.
 - **Pop Rock is a new kit:** a deep kick with a beater that cuts through guitars, a fat snare, fuller hats, toms with a harder stick, a fuller side stick and claps of its own. Pick the kit again in an older project here too.
+- **Jungle is a new kit:** a short kick, a crunchy, natural snare with a drier one on Snare 2, and gritty hats with air. Pick the kit again in an older project.
+- **Breakbeat is a new kit:** a kick with more attack, a natural snare without the electronic snap, fuller hats and real-sounding hand claps. Pick the kit again in an older project.
 - Six of Trance's grooves play the new snare: Main, Uplifting, Anthem, Psy, Half Break and Desert Storm. They change in older songs too.
 - Two grooves of GM Acoustic have new names: GM Sixties Soul and GM Clavi Funk. They play as before.
 

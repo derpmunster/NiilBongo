@@ -39,6 +39,7 @@ A new decision gets the next number at the end and a line in the index. A replac
 | D31 | The 17 drum kits are made anew in 1.7.0, old songs or not | Holds |
 | D32 | Trance: what the owner picked | Holds |
 | D33 | Pop Rock: what the owner picked | Holds |
+| D34 | Jungle and Breakbeat: what the owner picked | Holds |
 
 ### D1. A native FL Studio version beside VST3, without JUCE
 From the start, as in TapparSAW. FL gives a native plugin its own notes, tracks and piano roll. Thin wrappers keep the engine free of plugin types.
@@ -171,4 +172,8 @@ Status: holds.
 
 ### D33. Pop Rock: what the owner picked
 **Owner**, 2027-01-02, by ear, from two pages. Kick: the deep, long one, its beater now heard; the tight one is Kick Tight. Snare: the fat one at 196 Hz; the bright one is Snare 2, the one in a large room Snare Room. Hats: the full ones, with weight below 2 kHz and the stick on the edge. Toms: as before, the stick 9.5 dB louder. Side stick: three times as long, wood and drum. Claps: people's palms, a group and a few. Cymbals, tambourine, shaker, cowbell, stick click and all grooves stay.
+Status: holds.
+
+### D34. Jungle and Breakbeat: what the owner picked
+**Owner**, 2027-01-02, by ear, from two pages. Jungle: the short kick; the snare "crunchy but more natural sounding, like a very dry short jazz snare", its drier, lower sister on Snare 2, tuned up and driven on Snare Crack; hats with "grit but with a bit more air/higher tune", three semitones up; a short, gritty hand clap. Breakbeat: kick "Mix of Today and Tight", snare "Mix of today and piccolo" without "a snap to the snare that is not fitting" (so no layer of short noise in it), hats half old, half new, natural hand claps. Other pads and all grooves stay. Acoustic snares are natural here: the synthetic one is Tech DnB's.
 Status: holds.

@@ -473,12 +473,51 @@ drumKit("DnB", dict(comp=.4, compPunch=.75, glue=.35, tape=.2, revSize=.35, revD
          P("Crash Short", "cym", cym("Tight 14")), P("Clap Layer", "clap", clap(.65, .25)), P("Sub Drop", "kick", subDrop(41)), P("Noise Riser", "fx", noiseSweep(2, 2))])
 
 # 5 Jungle: breakbeat flavoured acoustic sounds, ragga percussion
+# 1.7.0 (the owner, heard sound by sound and in grooves, 2027-01-02): a short kick, hats with "grit but with a bit more air/higher tune", and a snare "crunchy but more
+# natural sounding, like a very dry short jazz snare": a wooden drum at 262 Hz with its wires, driven a little. Its drier sister at 233 Hz is Snare 2.
+JUNGLE = dict(
+    kick=[S(tune=62, decay=.2375, snap=.5939, drive=.2, pitch=20.1, pitchTime=.04306, chr=.06209, velLevel=.6, vary=.1, level=.7068, decayCurve=.3952, velTone=.5),
+         S(tune=280.4, decay=.04412, snap=.2, drive=.2, pitch=29.45, pitchTime=.007559, chr=.4704, velLevel=.8, vary=.1, level=.0929, velTone=.7),
+         S(tone=.6593, snap=0, body=0, noise=1, drive=.2, noiseDecay=.01731, noiseRes=.3777, velLevel=.9, vary=.1, level=1.42, velTone=.7),
+         S(tone=.9059, snap=0, body=0, noise=1, drive=.2, noiseDecay=.005132, noiseMode=HIGH, noiseRes=0, velLevel=.9, vary=.1, level=.1545, velTone=.7)],
+    snare=[S("membrane", tune=262, decay=.1498, tone=.4923, snap=.6412, drive=.25, pitch=2.633, pitchTime=.02855, chr=.9482, spread=.5175, velLevel=.5, vary=.3, level=1.069, velTone=.6),
+         S(tone=.4199, snap=0, body=0, noise=1, noiseDecay=.01577, noiseRes=.1403, attack=.0002258, velLevel=.8, vary=.3, level=.2537, velTone=.6),
+         S(tone=.5, snap=0, body=0, noise=1, drive=.3, noiseDecay=.1997, noiseRes=.0672, attack=.004153, vary=.3, level=.4069, decayCurve=.2867, velTone=.5),
+         S(tone=.8339, snap=0, body=0, noise=1, noiseDecay=.1751, noiseMode=HIGH, noiseRes=0, attack=.004871, velLevel=.8, vary=.3, level=.1612, decayCurve=.1619, velTone=.6)],
+    clap=[S(tone=.3944, snap=0, body=0, noise=1, drive=.3, noiseDecay=.1071, noiseMode=CLAP, noiseRes=.5098, vary=.25, level=.4261, decayCurve=-.3694, velTone=.5),
+         S(tone=.5653, snap=0, body=0, noise=1, drive=.3, noiseDecay=.109, noiseMode=CLAP, noiseRes=.06094, vary=.25, level=.3437, decayCurve=-.4946, velTone=.5),
+         S(tone=.3513, snap=0, body=0, noise=1, drive=.3, noiseDecay=.1068, noiseRes=.3195, attack=.0002819, vary=.25, level=.5918, decayCurve=.4164, velTone=.5),
+         S(tone=.9257, snap=0, body=0, noise=1, drive=.3, noiseDecay=.139, noiseMode=HIGH, noiseRes=0, velLevel=.8, vary=.25, level=.02115, decayCurve=.1662, velTone=.5)],
+    snare2=[S("membrane", tune=233, decay=.09679, tone=.3714, snap=.4029, drive=.25, pitch=.003057, pitchTime=.01982, chr=.3393, spread=.8767, velLevel=.5, vary=.3, level=1.094, velTone=.6),
+         S(tone=.567, snap=0, body=0, noise=1, noiseDecay=.01396, noiseRes=.2334, attack=.0009872, velLevel=.8, vary=.3, level=.2811, velTone=.6),
+         S(tone=.5003, snap=0, body=0, noise=1, drive=.3, noiseDecay=.2044, noiseRes=.2391, attack=.006701, vary=.3, level=.5468, decayCurve=.261, velTone=.5),
+         S(tone=.9562, snap=0, body=0, noise=1, noiseDecay=.1412, noiseMode=HIGH, noiseRes=0, attack=.001247, velLevel=.8, vary=.3, level=.1127, decayCurve=-.1937, velTone=.6)],
+    closedHat=[S("cymbal", tune=6953.81, decay=.1962, tone=.4461, snap=.2111, drive=.45, pitch=0, chr=.242173, spread=.689174, vary=.25, level=.8697, velTone=.6),
+         S(tone=.7058, snap=0, body=0, noise=1, drive=.45, noiseDecay=.1609, noiseRes=.3427, attack=.0002784, vary=.25, level=.3175, decayCurve=.18, velTone=.6),
+         S(tone=.3994, snap=0, body=0, noise=1, drive=.45, noiseDecay=.2249, noiseRes=.06598, vary=.25, level=.1509, decayCurve=-.08402, velTone=.6),
+         S(tone=.98, snap=0, body=0, noise=1, drive=.45, noiseDecay=.07706, noiseMode=HIGH, noiseRes=0, attack=.00216, vary=.25, level=.2763, decayCurve=-.2242, velTone=.5)],
+    pedalHat=[S("cymbal", tune=6953.81, decay=.09808, tone=.4461, snap=.2111, drive=.45, pitch=0, chr=.242173, spread=.689174, vary=.25, level=.8697, velTone=.6),
+         S(tone=.7058, snap=0, body=0, noise=1, drive=.45, noiseDecay=.08045, noiseRes=.3427, attack=.0002784, vary=.25, level=.3175, decayCurve=.18, velTone=.6),
+         S(tone=.3994, snap=0, body=0, noise=1, drive=.45, noiseDecay=.1125, noiseRes=.06598, vary=.25, level=.1509, decayCurve=-.08402, velTone=.6),
+         S(tone=.98, snap=0, body=0, noise=1, drive=.45, noiseDecay=.03853, noiseMode=HIGH, noiseRes=0, attack=.00216, vary=.25, level=.2763, decayCurve=-.2242, velTone=.5)],
+    openHat=[S("cymbal", tune=5930.55, decay=.5792, tone=.6087, snap=.2707, drive=.45, pitch=0, chr=.161271, spread=.633964, level=.8368, velTone=.6),
+         S(tone=.6378, snap=0, body=0, noise=1, drive=.45, noiseDecay=.4052, noiseRes=.02566, attack=.002666, level=.4821, decayCurve=.4655, velTone=.6),
+         S(tone=.2768, snap=0, body=0, noise=1, drive=.45, noiseDecay=.1239, noiseRes=.4417, level=.08573, decayCurve=-.09994, velTone=.6),
+         S(tone=.98, snap=0, body=0, noise=1, drive=.45, noiseDecay=.1943, noiseMode=HIGH, noiseRes=0, attack=.001057, level=.7923, decayCurve=.02191, velTone=.5)],
+    snareCrack=[S("membrane", tune=285, decay=.208, tone=.4923, snap=.6412, drive=.4, pitch=2.633, pitchTime=.02855, chr=.9482, spread=.5175, velLevel=.5, vary=.3, level=1.069, velTone=.6),
+         S(tone=.4199, snap=0, body=0, noise=1, noiseDecay=.0219, noiseRes=.1403, attack=.0002258, velLevel=.8, vary=.3, level=.2537, velTone=.6),
+         S(tone=.5, snap=0, body=0, noise=1, noiseDecay=.2773, noiseRes=.0672, attack=.004153, vary=.3, level=.4069, decayCurve=.2867, velTone=.5),
+         S(tone=.8339, snap=0, body=0, noise=1, noiseDecay=.2432, noiseMode=HIGH, noiseRes=0, attack=.004871, velLevel=.8, vary=.3, level=.1612, decayCurve=.1619, velTone=.6)],
+    snareGhost=[S("membrane", tune=262, decay=.1048, tone=.4923, snap=.3206, drive=.25, pitch=2.633, pitchTime=.02855, chr=.9482, spread=.5175, velLevel=.5, vary=.35, level=1.069, velTone=.6),
+         S(tone=.4199, snap=0, body=0, noise=1, noiseDecay=.01104, noiseRes=.1403, attack=.0002258, velLevel=.8, vary=.35, level=.2537, velTone=.6),
+         S(tone=.5, snap=0, body=0, noise=1, drive=.3, noiseDecay=.1398, noiseRes=.0672, attack=.004153, vary=.35, level=.4069, decayCurve=.2867, velTone=.5),
+         S(tone=.8339, snap=0, body=0, noise=1, noiseDecay=.1226, noiseMode=HIGH, noiseRes=0, attack=.004871, velLevel=.8, vary=.35, level=.1612, decayCurve=.1619, velTone=.6)],
+)
+JUNGLE_LEVEL = {"Kick": -10.0, "Snare": -1.9, "Clap": 3.3, "Snare 2": -3.6, "Closed Hat": -18.1, "Pedal Hat": -16.5, "Open Hat": -18.0, "Snare Crack": -3.0, "Snare Ghost": -14.6} # as the owner heard them
 drumKit("Jungle", dict(comp=.5, compPunch=.55, glue=.4, tape=.45, revSize=.4, revDecay=1.1, revTone=.45),
-        # 1.0.13 (long run, Stage 2): its kick, snare, hats and clap measured as Breakbeat's (the same recipes). A jungle break is a funk
-        # break sped up on a sampler: everything a little higher, shorter and crunchier; the snare cracks and rings at B3, the hats crisp
-        kickAcoustic(61.74, .22, drive=.35, snap=.85), snareAcoustic(247, .23, .25, snap=.85, tone=.66, drive=.3, noise=.48) + [S(tune=196, decay=.15, pitch=6, pitchTime=.012, snap=0, chr=.1, level=.55, vary=.5)], clap(.66, .17, drive=.25), snareAcoustic(262, .12, .15, tone=.75),
-        nine("Jungle"), hatAcoustic(.045, tone=.92, snap=.4), hatAcoustic(.025, tone=.92), hatAcoustic(.32, tone=.88), crash("Old break", st=1, drive=.12), ride("Old break ride", velTone=.8), stick(),
-        [P("Kick 808", "kick", kick808(45, 2.2), level=-2), P("Snare Crack", "snare", snareTight(230, snap=.9, drive=.4)), P("Snare Ghost", "snare", snareAcoustic(205, .12, .12, snap=.3), level=-9),
+        JUNGLE["kick"], JUNGLE["snare"], JUNGLE["clap"], JUNGLE["snare2"],
+        nine("Jungle"), JUNGLE["closedHat"], JUNGLE["pedalHat"], JUNGLE["openHat"], crash("Old break", st=1, drive=.12), ride("Old break ride", velTone=.8), stick(),
+        [P("Kick 808", "kick", kick808(45, 2.2), level=-2), P("Snare Crack", "snare", JUNGLE["snareCrack"]), P("Snare Ghost", "snare", JUNGLE["snareGhost"]),
          P("Ride Ping", "cym", ride("Old break ride", st=2, mul=.6, snap=.8, velTone=.8)), P("Rim Shot", "perc", rim(1300, decay=.08)), P("Timbale", "perc", timbale(480)), P("Cowbell", "perc", cowbellReal(860)),
          P("Air Horn Blip", "fx", [S("fm", tune=440, decay=.6, pitch=2, pitchTime=.1, chr=.35, spread=.25, attack=.01, drive=.4, snap=0)]), P("Gunshot", "fx", [S("membrane", tune=70, decay=.5, chr=.1, noise=1, noiseMode=LOW, tone=.5, noiseDecay=.6, snap=1, drive=.6)], reverb=.4),
          P("Shaker", "hat", shakerAir(.06), eqMid=-4, eqMidHz=3500), P("Tambourine", "hat", tamb(.25)), P("Bongo Hi", "perc", [hand(490, .24, .6, .56, 1, .35, .42)]), P("Bongo Lo", "perc", [hand(345, .32, .5, .45, 1.2, .28, .4)]),
@@ -532,15 +571,59 @@ drumKit("Electro", dict(comp=.3, compPunch=.6, glue=.3, tape=.15, revSize=.4, re
          P("Robot Click", "perc", [S("fm", tune=2200, decay=.03, chr=.7, spread=.75, pitch=0, snap=.5)]), P("Sub Bomb", "kick", subDrop(40)), P("Ride Bell", "cym", rideBell("Spark ride", 2500, .9, step=1.17)), P("Hat Open 2", "ohat", hat(.5, 400), choke=HATS)])
 
 # 10 Breakbeat: funky acoustic kit with room
+# 1.7.0 (the owner, heard sound by sound and in grooves, 2027-01-02): kick "Mix of Today and Tight", half and half. Snare "Mix of today and piccolo", without "a snap to
+# the snare that is not fitting": the old drum tuned to 226 Hz, one layer for soft and one for hard strokes, under the piccolo's wires. Hats half old, half new.
+BREAK = dict(
+    kick=[S(tune=57, decay=.2632, snap=.6529, drive=.3891, pitch=16.2, pitchTime=.01875, chr=.3941, velLevel=.6, level=.7513, decayCurve=-.03195, velTone=.5),
+         S(tune=353.9, decay=.0208, snap=.2, drive=.4229, pitch=23.71, pitchTime=.01568, chr=.3741, velLevel=.8, level=.3055, velTone=.7),
+         S(tone=.6523, snap=0, body=0, noise=1, noiseDecay=.01747, noiseRes=.3044, velLevel=.9, level=1.367, velTone=.7),
+         S("membrane", tune=156, decay=.1, tone=.8, snap=1, noise=.6, pitch=4, pitchTime=.01, chr=.55, noiseDecay=.012, noiseRes=.05, velLevel=1, level=.35, velTone=.8)],
+    snare=[S("membrane", tune=226, decay=.26, tone=.52, snap=.25, noise=.4, drive=.15, pitch=2, pitchTime=.02, chr=.75, spread=.35, noiseDecay=.264, noiseRes=.1, velLevel=.5, vary=.3, velHi=.55, velTone=.7),
+         S("membrane", tune=226, decay=.28, tone=.58, snap=.4, noise=.4, drive=.15, pitch=3, pitchTime=.015, chr=.82, spread=.42, noiseDecay=.3, noiseRes=.12, velLevel=.35, vary=.3, velLo=.5502, velTone=.7),
+         S(tone=.5002, snap=0, body=0, noise=1, noiseDecay=.2486, noiseRes=.05629, attack=.004005, vary=.3, level=.3619, decayCurve=.1396, velTone=.5),
+         S(tone=.9274, snap=0, body=0, noise=1, noiseDecay=.1543, noiseMode=HIGH, noiseRes=0, attack=.004074, velLevel=.8, vary=.3, level=.1442, decayCurve=-.4267, velTone=.6)],
+    clap=[S(tone=.3983, snap=0, body=0, noise=1, noiseDecay=.2926, noiseMode=CLAP, noiseRes=.3587, vary=.25, level=.7996, decayCurve=-.4983, velTone=.5),
+         S(tone=.5151, snap=0, body=0, noise=1, noiseDecay=.09167, noiseMode=CLAP, noiseRes=.4887, vary=.25, level=.5864, decayCurve=-.3338, velTone=.5),
+         S(tone=.4287, snap=0, body=0, noise=1, noiseDecay=.1399, noiseRes=.3855, attack=.007495, vary=.25, level=.2238, decayCurve=.8601, velTone=.5),
+         S(tone=.9292, snap=0, body=0, noise=1, noiseDecay=.1473, noiseMode=HIGH, noiseRes=0, velLevel=.8, vary=.25, level=.01028, decayCurve=-.07408, velTone=.5)],
+    snare2=[S("membrane", tune=250, decay=.26, tone=.52, snap=.25, noise=.4, drive=.15, pitch=2, pitchTime=.02, chr=.75, spread=.35, noiseDecay=.264, noiseRes=.1, velLevel=.5, vary=.3, velHi=.55, velTone=.7),
+         S("membrane", tune=250, decay=.28, tone=.58, snap=.4, noise=.4, drive=.15, pitch=3, pitchTime=.015, chr=.82, spread=.42, noiseDecay=.3, noiseRes=.12, velLevel=.35, vary=.3, velLo=.5502, velTone=.7),
+         S(tone=.5002, snap=0, body=0, noise=1, noiseDecay=.2486, noiseRes=.05629, attack=.004005, vary=.3, level=.3619, decayCurve=.1396, velTone=.5),
+         S(tone=.9274, snap=0, body=0, noise=1, noiseDecay=.1543, noiseMode=HIGH, noiseRes=0, attack=.004074, velLevel=.8, vary=.3, level=.1442, decayCurve=-.4267, velTone=.6)],
+    closedHat=[S("cymbal", tune=5600, decay=.192, tone=.9, snap=.2, noise=.25, pitch=0, chr=.074, spread=.9, noiseDecay=.044, noiseMode=HIGH, velTone=.6),
+         S(tone=.3994, snap=0, body=0, noise=1, noiseDecay=.2249, noiseRes=.06598, level=.2515, decayCurve=-.08402, velTone=.6),
+         S(tone=.8637, snap=0, body=0, noise=1, noiseDecay=.07706, noiseMode=HIGH, noiseRes=0, attack=.00216, level=.06632, decayCurve=-.2242, velTone=.5)],
+    pedalHat=[S("cymbal", tune=5600, decay=.096, tone=.9, snap=.2, noise=.25, pitch=0, chr=.074, spread=.9, noiseDecay=.044, noiseMode=HIGH, velTone=.6),
+         S(tone=.3994, snap=0, body=0, noise=1, noiseDecay=.1125, noiseRes=.06598, level=.2515, decayCurve=-.08402, velTone=.6),
+         S(tone=.8637, snap=0, body=0, noise=1, noiseDecay=.03853, noiseMode=HIGH, noiseRes=0, attack=.00216, level=.06632, decayCurve=-.2242, velTone=.5)],
+    openHat=[S("cymbal", tune=5600, decay=1.216, tone=.8, snap=.2, noise=.1, pitch=0, chr=.202, spread=.9, noiseDecay=.172, noiseMode=HIGH, vary=.15, velTone=.6),
+         S(tone=.2768, snap=0, body=0, noise=1, noiseDecay=.1458, noiseRes=.4417, vary=.15, level=.1429, decayCurve=-.09994, velTone=.6),
+         S(tone=.9718, snap=0, body=0, noise=1, noiseDecay=.2286, noiseMode=HIGH, noiseRes=0, attack=.001057, vary=.15, level=.1901, decayCurve=.02191, velTone=.5)],
+    kickRoom=[S("membrane", tune=56.5, decay=.3, snap=.7, noise=.15, drive=.2, pitch=6, pitchTime=.02, chr=.45, spread=.3, noiseDecay=.04, noiseMode=LOW, velLevel=.6, velTone=.75),
+         S(tune=51, decay=.27, snap=0, pitch=10, pitchTime=.03, chr=0, velLevel=.6, level=.55, velTone=.75),
+         S(tune=353.9, decay=.0208, snap=.2, drive=.4229, pitch=23.71, pitchTime=.01568, chr=.3741, velLevel=.8, level=.1527, velTone=.7),
+         S(tone=.35, snap=0, body=0, noise=1, noiseDecay=.4, noiseRes=.1, attack=.01, level=.35, decayCurve=-.1, velTone=.5)],
+    snareRoom=[S("membrane", tune=226, decay=.26, tone=.52, snap=.25, noise=.4, drive=.15, pitch=2, pitchTime=.02, chr=.75, spread=.35, noiseDecay=.264, noiseRes=.1, velLevel=.5, vary=.3, velHi=.55, velTone=.7),
+         S("membrane", tune=226, decay=.28, tone=.58, snap=.4, noise=.4, drive=.15, pitch=3, pitchTime=.015, chr=.82, spread=.42, noiseDecay=.3, noiseRes=.12, velLevel=.35, vary=.3, velLo=.5502, velTone=.7),
+         S(tone=.5002, snap=0, body=0, noise=1, noiseDecay=.2486, noiseRes=.05629, attack=.004005, vary=.3, level=.3619, decayCurve=.1396, velTone=.5),
+         S(snap=0, body=0, noise=1, noiseDecay=.6, noiseRes=.1, attack=.01, vary=.3, level=.4, decayCurve=-.1, velTone=.5)],
+    snareGhost=[S("membrane", tune=226, decay=.182, tone=.52, snap=.125, noise=.4, drive=.15, pitch=2, pitchTime=.02, chr=.75, spread=.35, noiseDecay=.264, noiseRes=.1, velLevel=.5, vary=.35, velHi=.55, velTone=.7),
+         S("membrane", tune=226, decay=.28, tone=.58, snap=.4, noise=.4, drive=.15, pitch=3, pitchTime=.015, chr=.82, spread=.42, noiseDecay=.21, noiseRes=.12, velLevel=.35, vary=.35, velLo=.5502, velTone=.7),
+         S(tone=.5002, snap=0, body=0, noise=1, noiseDecay=.1741, noiseRes=.05629, attack=.004005, vary=.35, level=.3619, decayCurve=.1396, velTone=.5),
+         S(tone=.9274, snap=0, body=0, noise=1, noiseDecay=.108, noiseMode=HIGH, noiseRes=0, attack=.004074, velLevel=.8, vary=.35, level=.1442, decayCurve=-.4267, velTone=.6)],
+    clapRoom=[S(tone=.3983, snap=0, body=0, noise=1, noiseDecay=.2926, noiseMode=CLAP, noiseRes=.3587, vary=.25, level=.7996, decayCurve=-.4983, velTone=.5),
+         S(tone=.5151, snap=0, body=0, noise=1, noiseDecay=.09167, noiseMode=CLAP, noiseRes=.4887, vary=.25, level=.5864, decayCurve=-.3338, velTone=.5),
+         S(tone=.4287, snap=0, body=0, noise=1, noiseDecay=.1399, noiseRes=.3855, attack=.007495, vary=.25, level=.2238, decayCurve=.8601, velTone=.5),
+         S(tone=.6, snap=0, body=0, noise=1, noiseDecay=.5, noiseRes=.1, attack=.01, vary=.25, level=.5, decayCurve=-.1, velTone=.5)],
+)
+BREAK_LEVEL = {"Kick": -12.2, "Snare": -5.2, "Clap": 6.7, "Snare 2": -5.8, "Closed Hat": -14.5, "Pedal Hat": -13.5, "Open Hat": -14.2, "Kick Room": -6.9, "Snare Room": -8.4, "Snare Ghost": -19.1, "Clap Room": -2.9} # as the owner heard them
 drumKit("Breakbeat", dict(comp=.45, compPunch=.5, glue=.4, tape=.35, revSize=.35, revDecay=.8, revTone=.45),
-        # 1.0.13 (long run, Stage 2): a fatter funk kit than Jungle's: the kick lower (G sharp, the kit's note), the snare at G sharp with
-        # a longer ring, a clap with more room
-        kickAcoustic(52, .3, drive=.2), snareAcoustic(207.65, .24, .24, drive=.15), clap(.52, .32), snareAcoustic(240, .14, .16),
-        nine("Breakbeat"), hatAcoustic(.06), hatAcoustic(.03), hatAcoustic(.38), crash("Funk 16"), ride("Funk ride", velTone=.8), stick(),
-        [P("Kick Room", "kick", kickAcoustic(60, .4), reverb=.35), P("Snare Room", "snare", snareAcoustic(205, .22, .25), reverb=.45), P("Snare Ghost", "snare", snareAcoustic(215, .12, .12, snap=.25), level=-10),
+        BREAK["kick"], BREAK["snare"], BREAK["clap"], BREAK["snare2"],
+        nine("Breakbeat"), BREAK["closedHat"], BREAK["pedalHat"], BREAK["openHat"], crash("Funk 16"), ride("Funk ride", velTone=.8), stick(),
+        [P("Kick Room", "kick", BREAK["kickRoom"], reverb=.35), P("Snare Room", "snare", BREAK["snareRoom"], reverb=.45), P("Snare Ghost", "snare", BREAK["snareGhost"]),
          P("Hat Half Open", "ohat", hatAcoustic(.16), choke=HATS), P("Ride Bell", "cym", rideBell("Funk ride", 1600, 1, 1.1, velTone=.8)), P("Tambourine", "hat", tamb()), P("Cowbell", "perc", cowbellReal(800)),
          P("Conga", "perc", openHand(245, .38)), P("Bongo", "perc", [hand(430, .24, .58, .54, 1, .33, .42)]), P("Rim Shot", "perc", rim(1350, decay=.09)), P("Shaker", "hat", shakerAir(.07), eqMid=-4, eqMidHz=3500), P("Crash Splash", "cym", cym("Funk splash")),
-         P("Woodblock", "perc", woodblock()), P("Clap Room", "clap", clap(.5, .4), reverb=.4), P("Tom Room", "tom", tom(123.5, .55), reverb=.4), P("Kick Dirty", "kick", kickAcoustic(58, .3, drive=.6))])
+         P("Woodblock", "perc", woodblock()), P("Clap Room", "clap", BREAK["clapRoom"], reverb=.4), P("Tom Room", "tom", tom(123.5, .55), reverb=.4), P("Kick Dirty", "kick", kickAcoustic(58, .3, drive=.6))])
 
 # 11 Lo-fi / Chillout: soft, dark, dusty
 drumKit("Lo-fi Chill", dict(comp=.25, compPunch=.3, glue=.45, tape=.6, revSize=.55, revDecay=1.6, revTone=.3, dlyTime=4, dlyFeed=.3, dlyTone=.2),
@@ -1316,7 +1399,7 @@ def rimShot():
 CLOSER = {"GM Acoustic": (["Snare", "Snare 2"], "Pedal Hat", {}),
           "Jazz": (["Snare"], "Foot Hat", dict(low=.55, tone=.17, air=.36, ring=.27)), "Metal": (["Snare", "Snare 2", "Snare Crack"], "Pedal Hat", dict(low=.75, bright=.7, ring=.25))}
 # 1.7.0: a pad's level as the owner heard and approved it, in the kit and in a mix; levels.txt and the role's target don't touch it
-HEARD = {"Trance": TRANCE_LEVEL, "Pop Rock": ROCK_LEVEL}
+HEARD = {"Trance": TRANCE_LEVEL, "Pop Rock": ROCK_LEVEL, "Jungle": JUNGLE_LEVEL, "Breakbeat": BREAK_LEVEL}
 FOOT_LEVEL = {"GM Acoustic": -7.7, "Jazz": -7.7, "Metal": -7.5} # by ear, not by the loudest 10 ms: the clap is softer and longer than the tick was
 def closerToRecorded():
     for name, _, _, pads in KITS:
